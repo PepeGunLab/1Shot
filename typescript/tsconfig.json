@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "module": "NodeNext", "moduleResolution": "NodeNext", "lib": ["ES2022", "DOM", "DOM.Iterable"], "types": ["node"],
+    "strict": true, "noFallthroughCasesInSwitch": true, "exactOptionalPropertyTypes": false, "declaration": true, "sourceMap": false, "outDir": "dist/esm", "rootDir": "src",
+    "skipLibCheck": true, "forceConsistentCasingInFileNames": true, "verbatimModuleSyntax": true
+  },
+  "include": ["src/**/*.ts"]
+}

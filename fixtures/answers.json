@@ -1,0 +1,2644 @@
+{
+ "health": {
+  "method": "GET",
+  "path": "/v1/health",
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_c64f9169f9040938",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "status": "ok",
+   "time": 1798223202,
+   "gramUsd": null,
+   "listAgeS": 21
+  }
+ },
+ "tokens": {
+  "method": "GET",
+  "path": "/v1/tokens?limit=2",
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_6f69a60f1e55b66a",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "tokens": [
+    {
+     "address": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY",
+     "name": null,
+     "decimals": 9,
+     "gramLiquidityNano": "5000000000000",
+     "poolCount": 1,
+     "check": {
+      "verdict": "ok",
+      "buyTaxBps": 0,
+      "sellTaxBps": 0
+     },
+     "symbolRank": 1,
+     "symbolCount": 2,
+     "imitates": null,
+     "flags": {
+      "mintable": false,
+      "adminRevoked": true,
+      "walletStandard": true
+     }
+    },
+    {
+     "address": "0:b113a994b5024a16719f69139328eb759596c38a25f59028b146fecdc3621dfe",
+     "friendly": "EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs",
+     "symbol": "USD₮",
+     "name": null,
+     "decimals": 6,
+     "gramLiquidityNano": "900000000000",
+     "poolCount": 1,
+     "check": {
+      "verdict": "ok",
+      "buyTaxBps": 0,
+      "sellTaxBps": 0
+     },
+     "symbolRank": 1,
+     "symbolCount": 1,
+     "imitates": null,
+     "flags": {
+      "mintable": true,
+      "adminRevoked": false,
+      "walletStandard": true
+     }
+    }
+   ],
+   "nextCursor": "bzoy",
+   "gramUsd": null
+  }
+ },
+ "token": {
+  "method": "GET",
+  "path": "/v1/tokens/EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_7bde98c895ab3d8e",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "address": "0:0101010101010101010101010101010101010101010101010101010101010101",
+   "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+   "symbol": "JURY",
+   "name": null,
+   "decimals": 9,
+   "gramLiquidityNano": "5000000000000",
+   "poolCount": 1,
+   "check": {
+    "verdict": "ok",
+    "buyTaxBps": 0,
+    "sellTaxBps": 0
+   },
+   "symbolRank": 1,
+   "symbolCount": 2,
+   "imitates": null,
+   "flags": {
+    "mintable": false,
+    "adminRevoked": true,
+    "walletStandard": true
+   }
+  }
+ },
+ "tokens_launch": {
+  "method": "GET",
+  "path": "/v1/tokens?search=newbie",
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_e3e3cb5842f4ce16",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "tokens": [
+    {
+     "address": "0:0303030303030303030303030303030303030303030303030303030303030303",
+     "friendly": "EQADAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA8id",
+     "symbol": "NEWBIE",
+     "name": "The new one",
+     "decimals": 9,
+     "gramLiquidityNano": "0",
+     "poolCount": 0,
+     "check": {
+      "verdict": "ok",
+      "buyTaxBps": 0,
+      "sellTaxBps": 0
+     },
+     "symbolRank": 1,
+     "symbolCount": 1,
+     "imitates": null,
+     "flags": {
+      "mintable": null,
+      "adminRevoked": null,
+      "walletStandard": null
+     },
+     "launch": {
+      "launchpad": "stonks-curve",
+      "pad": "Stonks V2",
+      "soldBps": null,
+      "raisedNano": null,
+      "goalNano": null,
+      "feeBps": null
+     }
+    }
+   ],
+   "nextCursor": null,
+   "gramUsd": null
+  }
+ },
+ "pools": {
+  "method": "GET",
+  "path": "/v1/pools?token=EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_c92a6962223523e7",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "pools": [
+    {
+     "address": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+     "dex": "dedust",
+     "venue": "dedust-v2",
+     "assets": [
+      "native",
+      "0:0101010101010101010101010101010101010101010101010101010101010101"
+     ],
+     "reserves": [
+      "5000000000000",
+      "1000000000000000"
+     ],
+     "feeBps": 30,
+     "gramDepthNano": "5000000000000",
+     "locked": false,
+     "updatedAt": 1797374990
+    }
+   ],
+   "nextCursor": null
+  }
+ },
+ "venues": {
+  "method": "GET",
+  "path": "/v1/venues?from=native&to=EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j&amount=10000000000",
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_a65216369e75b2df",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "side": "buy",
+   "from": {
+    "asset": "native",
+    "symbol": "GRAM",
+    "decimals": 9
+   },
+   "to": {
+    "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+    "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+    "symbol": "JURY",
+    "decimals": 9,
+    "imitates": null,
+    "check": {
+     "verdict": "ok",
+     "buyTaxBps": 0,
+     "sellTaxBps": 0
+    }
+   },
+   "amountIn": "10000000000",
+   "venues": [
+    {
+     "dex": "dedust",
+     "status": "ok",
+     "best": {
+      "venue": "dedust-v2",
+      "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+      "amountOut": "400000000000",
+      "extraNetworkCostNano": "700000",
+      "netAmountOut": "400000000000",
+      "priceImpactBps": 37
+     }
+    },
+    {
+     "dex": "stonfi",
+     "status": "cannot_fill",
+     "best": null
+    },
+    {
+     "dex": "tonco",
+     "status": "no_pool",
+     "best": null
+    },
+    {
+     "dex": "bidask",
+     "status": "unread",
+     "best": null
+    },
+    {
+     "dex": "coffee",
+     "status": "no_pool",
+     "best": null
+    },
+    {
+     "dex": "moon",
+     "status": "no_pool",
+     "best": null
+    }
+   ],
+   "route": {
+    "kind": "single",
+    "amountOut": "400000000000",
+    "extraNetworkCostNano": "1200000",
+    "netAmountOut": "400000000000"
+   },
+   "defaultPool": {
+    "dex": "stonfi",
+    "venue": "stonfi-v2",
+    "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+    "amountOut": "388000000000"
+   },
+   "savedNano": "309278350",
+   "gramUsd": null,
+   "book": {
+    "time": 1797374999,
+    "side": "buy",
+    "complete": true,
+    "cutPpm": 0,
+    "maxParts": 3,
+    "paths": [
+     {
+      "dex": "dedust",
+      "venue": "dedust-v2",
+      "pools": [
+       "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163"
+      ],
+      "costNano": "0",
+      "partNano": "16000000",
+      "hops": [
+       {
+        "in": "5000000000000",
+        "out": "1000000000000000",
+        "feeInPpm": 2500,
+        "feeOutPpm": 0
+       }
+      ]
+     }
+    ]
+   },
+   "blockTime": 1797374999
+  }
+ },
+ "balances": {
+  "method": "GET",
+  "path": "/v1/wallets/UQAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIsAH/balances?assets=native,EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j,EQACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAsoi",
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_b454504a9c3c59c3",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "native": "12500000000",
+   "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j": "77",
+   "EQACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAsoi": null
+  }
+ },
+ "latest": {
+  "method": "GET",
+  "path": "/v1/swaps/latest",
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_68bcb2bfb1c47a1f",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "updatedAt": 1797374400,
+   "swaps": [
+    {
+     "from": {
+      "symbol": "GRAM",
+      "amount": 120
+     },
+     "to": {
+      "symbol": "JURY",
+      "amount": 470
+     },
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "dexes": [
+      "dedust",
+      "moon"
+     ],
+     "parts": 2,
+     "hubSymbol": null,
+     "savedNano": "40000000",
+     "minute": 1797373800
+    }
+   ]
+  }
+ },
+ "quote_show": {
+  "method": "GET",
+  "path": "/v1/quote?from=native&to=EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j&amount=10000000000",
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_71fb57626a5a5a08",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "quoteId": null,
+   "expiresAt": 1798223232,
+   "side": "buy",
+   "wallet": null,
+   "from": {
+    "asset": "native",
+    "symbol": "GRAM",
+    "decimals": 9
+   },
+   "to": {
+    "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+    "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+    "symbol": "JURY",
+    "decimals": 9,
+    "imitates": null,
+    "check": {
+     "verdict": "ok",
+     "buyTaxBps": 0,
+     "sellTaxBps": 0
+    }
+   },
+   "amountIn": "10000000000",
+   "amountOut": "400000000000",
+   "minAmountOut": "396000000000",
+   "slippageBps": 100,
+   "priceImpactBps": 37,
+   "route": {
+    "kind": "single",
+    "extraNetworkCostNano": "1200000",
+    "legs": [
+     {
+      "dex": "dedust",
+      "venue": "dedust-v2",
+      "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+      "amountIn": "10000000000",
+      "amountOut": "400000000000",
+      "minAmountOut": "396000000000",
+      "priceImpactBps": 37,
+      "feeBps": 25
+     }
+    ]
+   },
+   "defaultPool": {
+    "dex": "stonfi",
+    "venue": "stonfi-v2",
+    "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+    "amountOut": "388000000000"
+   },
+   "savedNano": "309278350",
+   "transaction": {
+    "messageCount": 2,
+    "attachedNano": "10260000000",
+    "requiredBalanceNano": "10280000000",
+    "networkFeeNano": "20000000"
+   },
+   "fees": {
+    "platformFeeNano": "10000000",
+    "partnerFeeNano": "0",
+    "how": "separate-message"
+   },
+   "gramUsd": null,
+   "mustAccept": [],
+   "warnings": [],
+   "blockTime": 1797374999,
+   "launch": null
+  }
+ },
+ "quote_sell": {
+  "method": "GET",
+  "path": "/v1/quote?from=EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j&to=native&amount=4000000000000&wallet=UQAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIsAH",
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_ebcb120996f3b349",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "quoteId": "q2.oN7q6igPIijn8xtlG2nAsrvO_rIi_2nQB2XLMMi0DJ1dgwIQHG3RBKCWsqoFplEX8aJbzIaccCrhhEY2qr2YV83DZ04lL36vCnP2LjX0khnv55HyZdS22Z9nUj6M81lyxKJq75OKvKznYubrZbvVLnrhnEkRahqlGllAfx0OhW87EA462jVWpHBb6JSIvia4uFrniCqn5rmr2ImJEMvMP4eVg4T9CiUP5Z6nturmEz2j3-2LciGoQUi42C-X8Z-r3Acfiya20Xezxkx4XoKYlxami0UFBA28KnRoWzrby7vtXBNHGs3nADdaJmv9mI1dZPCzIm4l0wg2LNzwUbsWrDynhUyGjMx25wCGbrNcrLUiJsk4QKbQVnM61OdO_Oq8aJNQWOcQElJ9wH1RBvm4rGcFN8M_IqPO9XIdQthtzipk-uB9A2YswploUFu_xAlktRw_Dc4CWegJeBa1E71VijZsyWICIxdgXP1TJVQYeTp7zk4tti-4BpccZquRB8_I9nmIqPHwIxABCn-DQiPp59YALVeTzqMFu-8iS9ARgRorHrVHp4Oq6qtP8Xqh8UUYPiy18imtieCwODmQiTb1NJrW_-9d8tBYe4o5d1xRCylg-1eBhYIAPtAq6vgu97HyDDpyGQzls_w0F8Fvmjpw9kb8Ut-1elLo-fLCYfB5y9xshKwxpn8Mvbbx",
+   "expiresAt": 1798223232,
+   "side": "sell",
+   "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+   "from": {
+    "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+    "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+    "symbol": "JURY",
+    "decimals": 9,
+    "imitates": null,
+    "check": {
+     "verdict": "ok",
+     "buyTaxBps": 0,
+     "sellTaxBps": 0
+    }
+   },
+   "to": {
+    "asset": "native",
+    "symbol": "GRAM",
+    "decimals": 9
+   },
+   "amountIn": "4000000000000",
+   "amountOut": "79920000000",
+   "minAmountOut": "79120000000",
+   "slippageBps": 100,
+   "priceImpactBps": 37,
+   "route": {
+    "kind": "single",
+    "extraNetworkCostNano": "1200000",
+    "legs": [
+     {
+      "dex": "dedust",
+      "venue": "dedust-v2",
+      "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+      "amountIn": "4000000000000",
+      "amountOut": "80000000000",
+      "minAmountOut": "79200000000",
+      "priceImpactBps": 37,
+      "feeBps": 25
+     }
+    ]
+   },
+   "defaultPool": {
+    "dex": "stonfi",
+    "venue": "stonfi-v2",
+    "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+    "amountOut": "77600000000"
+   },
+   "savedNano": "2400000000",
+   "transaction": {
+    "messageCount": 2,
+    "attachedNano": "380000000",
+    "requiredBalanceNano": "400000000",
+    "networkFeeNano": "16000000"
+   },
+   "fees": {
+    "platformFeeNano": "80000000",
+    "partnerFeeNano": "0",
+    "how": "separate-message"
+   },
+   "gramUsd": null,
+   "mustAccept": [],
+   "warnings": [],
+   "blockTime": 1797374999,
+   "launch": null
+  }
+ },
+ "quote_partner": {
+  "method": "GET",
+  "path": "/v1/quote?from=native&to=EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j&amount=10000000000&wallet=UQAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIsAH",
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_a7f5fc583245af65",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "quoteId": "q2.ykIzARhrhzX2Qr3wkeBqatvK0dWJlh97kIshkv9CESn63lVaxjCyFGYo9ScQUf41ut_Q2MUD6RfoSkEIr2x3u4YOhLn4Nv2xbrjudQk1acexorkUurTa8kJaYFXDi45hxDUiKH0ek1ZX2hMvsXB2-38lA7XU-9Yj5Iyk-SoQSD-FkP_0pD3cHHuYmsacOrBUwGwm8RGl_s76P8gvoMGVfdeFPsMxKES1ZETgKE5fskYRZ6ihEcOkYOdpN2RHcNvYpYIzr2cffqQE67jbS2b6djxhD_jokPLS7HMv6r4re6oyLJNy8RaJDdJiO9CZYxJEs6FqHWNkQ_WUKLKNp6bmHPmBFylAHrsTBAb89HRLoUE-NXL0LggFfWyuq7BPkfepsUXFv6ieUY_hS1oATeCqolkrEqX-YCpcQGRxRr1w-6GOQ8WnUhs5IwU-pUKiJFesgcuGDtg09QOPjrLfR5opFbzaPNdXUiy8spcMkyGxZB-b_AR-onFCcv8CAtU6SOvg0B6gyqdRb4jTIoeqelIP0DSD48xIkTdz19qeXJBs2IRK-Uh-9vjkhM_g3zx5NIDlsf6Yhfgd4HtvCrm5HN1Pwtvk1zT4kesRyWC5Vej0hXBLrRNU-zgxZybXgNfCwr-SNjrFcj856bkV_6m1LsXsojXTFi8BGZqXuPgHgv4T62ZruD_OrGXUX0QZvcbzdfCM",
+   "expiresAt": 1798223232,
+   "side": "buy",
+   "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+   "from": {
+    "asset": "native",
+    "symbol": "GRAM",
+    "decimals": 9
+   },
+   "to": {
+    "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+    "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+    "symbol": "JURY",
+    "decimals": 9,
+    "imitates": null,
+    "check": {
+     "verdict": "ok",
+     "buyTaxBps": 0,
+     "sellTaxBps": 0
+    }
+   },
+   "amountIn": "10000000000",
+   "amountOut": "400000000000",
+   "minAmountOut": "396000000000",
+   "slippageBps": 100,
+   "priceImpactBps": 37,
+   "route": {
+    "kind": "single",
+    "extraNetworkCostNano": "1200000",
+    "legs": [
+     {
+      "dex": "dedust",
+      "venue": "dedust-v2",
+      "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+      "amountIn": "10000000000",
+      "amountOut": "400000000000",
+      "minAmountOut": "396000000000",
+      "priceImpactBps": 37,
+      "feeBps": 25
+     }
+    ]
+   },
+   "defaultPool": {
+    "dex": "stonfi",
+    "venue": "stonfi-v2",
+    "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+    "amountOut": "388000000000"
+   },
+   "savedNano": "309278350",
+   "transaction": {
+    "messageCount": 3,
+    "attachedNano": "10310000000",
+    "requiredBalanceNano": "10340000000",
+    "networkFeeNano": "20000000"
+   },
+   "fees": {
+    "platformFeeNano": "10000000",
+    "partnerFeeNano": "50000000",
+    "how": "separate-message"
+   },
+   "gramUsd": null,
+   "mustAccept": [],
+   "warnings": [],
+   "blockTime": 1797374999,
+   "launch": null
+  }
+ },
+ "quote_launch": {
+  "method": "GET",
+  "path": "/v1/quote?from=native&to=EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j&amount=10000000004&wallet=UQAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIsAH",
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_3aeb7485bb6f62a8",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "quoteId": "q2.NzA-d4-PwqaBlbsA3Z93NuX1gpzlTS3CrbsVk5PoKkuF2ux6IE0s5zRF5h9BIiN3i0LuM3UKuFH-6Urcd6-eVI4CE9Knl_zW2p3qrjPwBXQk-S5GDVATpQQ28MJv905JcEQK3biOoigIamD8VHfCY5N5OagPvotR1EzcLt7zBS6WOxJZ6S0mLAar3AEDGJsV21ZL7bLfTAE7-FzIiJywxTOzDBNmMz8NGkTn9AKzJY0acn7kaODiDpIEY4y6Y6e1wJJ545TGOAQxsJTJRKNNOIiIAaICcQsF2FT-crtzSDBV_0uNVi8J6O1PMZxLHZQvCkpabH_qUTw_Kt76jI8GCBVTmoPMnV1tSU087zs_Io5xSQFFeJvHJFYuaVaHyvQKDhmTfWP5kkvJKaCE8Ie2bUYclyysy1N2x0INzlTJl0UCUp95l32x1ZxT0pMmO-1T2mNGtDQP5p3ygestMN1trrvLEIvnHPvygbCA8jK4I2dfw6GTvHjXixRrd6CIBSSN7MLPNPsTLqkhRP3X8hGPQJwhcQN6qCmm9HGIIzzqIagLBrWQau7ntSXFrxiNvg92_d0YdK8wLVz-N0j8I_9jqr46Vc3_mApjXQpII9Do-xS4YYH5PdHN2hfCPTZdZhMtBG0a5Ey5sfWMC28YEDVB_0LJs-qkJuD_v0_mRh5SZ91m4x0wAA",
+   "expiresAt": 1798223232,
+   "side": "buy",
+   "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+   "from": {
+    "asset": "native",
+    "symbol": "GRAM",
+    "decimals": 9
+   },
+   "to": {
+    "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+    "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+    "symbol": "JURY",
+    "decimals": 9,
+    "imitates": null,
+    "check": {
+     "verdict": "ok",
+     "buyTaxBps": 0,
+     "sellTaxBps": 0
+    }
+   },
+   "amountIn": "5000000004",
+   "amountOut": "400000000160",
+   "minAmountOut": "396000000159",
+   "slippageBps": 100,
+   "priceImpactBps": 37,
+   "route": {
+    "kind": "curve",
+    "extraNetworkCostNano": null,
+    "legs": [
+     {
+      "dex": "stonks-curve",
+      "venue": "curve-stonks-curve",
+      "pool": "0:0303030303030303030303030303030303030303030303030303030303030303",
+      "amountIn": "5000000004",
+      "amountOut": "400000000160",
+      "minAmountOut": "396000000159",
+      "priceImpactBps": 37,
+      "feeBps": 25
+     }
+    ]
+   },
+   "defaultPool": null,
+   "savedNano": null,
+   "transaction": {
+    "messageCount": 2,
+    "attachedNano": "10260000004",
+    "requiredBalanceNano": "10280000004",
+    "networkFeeNano": "120000000"
+   },
+   "fees": {
+    "platformFeeNano": "10000000",
+    "partnerFeeNano": "0",
+    "how": "separate-message"
+   },
+   "gramUsd": null,
+   "mustAccept": [],
+   "warnings": [
+    "amount_clamped"
+   ],
+   "blockTime": 1797374999,
+   "launch": {
+    "pad": "Stonks V2",
+    "soldBps": 9800,
+    "raisedNano": "1900000000000",
+    "goalNano": "2000000000000",
+    "feeBps": 40,
+    "cut": "end",
+    "askedAmountIn": "10000000004",
+    "perWallet": null,
+    "walletLeft": null,
+    "ends": true
+   }
+  }
+ },
+ "quote_trap": {
+  "method": "GET",
+  "path": "/v1/quote?from=native&to=EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j&amount=10000000003&wallet=UQAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIsAH",
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_4f08b3bf7c8a64aa",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "quoteId": "q2.3J7BthW6EPoKdF_TXdfUqQ9D92KXDIe7XSFH3yoCqzrt3e5HVCJDw7AInRSPZwjsdOyfs2FMvtairMK_7UdjsAcfLe_Ahc-WEb1KpvN1RpOp78A9w1fevg6gwHFyI5LybCCM2L1cX8wnPdr7Y1w8DRyyq7-j9d6TEE8ylQmqdtRxT-KjlS4Ytfd4TzNF5gfb2PqrosEp6Q9Qdora4CTIDmBniiQ0GaWzLoxfegU24PY4ud3nbBxPDzh3Hr-PonEF4883N0oklkzjuu6MafXrKCEOeJnc25OG47UvqyTYeOCoB-zJ-Yx-UkJq-jxkrX30jn__uFD3boCtNthkZ_py4PPC5xl6k3PxKHRjZ2B48g_uvojbPnbx3BpHyKpTzfNU58RHFSKv8LgZv9_bB-e1GApOBEYLfAogT-nuj0Qagow5mU8QFLjOX3Mp-yeuOfZvSzjpXjbVCp9G0q8vYpFDowrKrLcn-IpUgtC-eF4MRKz3DK4XWIZWEf7UacANCLKNyBkQ5P5EH7Tkx3tHk3wrERaBSRgFW5nq-brMe_e0m9zSTnMMXqavndOLIOWLePeX7f_n0t7cHaEEocAcaLWxIFDnptaFmaC4zIudIIZognzQ3BrWZ4oYX6682Eh8TtHsKr1Tq-HJJwuBjynigIryb6QPv0OCJlS2TG-UsvkN1r9teEKRcYZ4WmdVLMyJga1n",
+   "expiresAt": 1798223232,
+   "side": "buy",
+   "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+   "from": {
+    "asset": "native",
+    "symbol": "GRAM",
+    "decimals": 9
+   },
+   "to": {
+    "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+    "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+    "symbol": "JURY",
+    "decimals": 9,
+    "imitates": null,
+    "check": {
+     "verdict": "honeypot",
+     "buyTaxBps": 0,
+     "sellTaxBps": null
+    }
+   },
+   "amountIn": "10000000003",
+   "amountOut": "400000000120",
+   "minAmountOut": "396000000119",
+   "slippageBps": 100,
+   "priceImpactBps": 37,
+   "route": {
+    "kind": "single",
+    "extraNetworkCostNano": "1200000",
+    "legs": [
+     {
+      "dex": "dedust",
+      "venue": "dedust-v2",
+      "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+      "amountIn": "10000000003",
+      "amountOut": "400000000120",
+      "minAmountOut": "396000000119",
+      "priceImpactBps": 37,
+      "feeBps": 25
+     }
+    ]
+   },
+   "defaultPool": {
+    "dex": "stonfi",
+    "venue": "stonfi-v2",
+    "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+    "amountOut": "388000000116"
+   },
+   "savedNano": "309278350",
+   "transaction": {
+    "messageCount": 2,
+    "attachedNano": "10260000003",
+    "requiredBalanceNano": "10280000003",
+    "networkFeeNano": "20000000"
+   },
+   "fees": {
+    "platformFeeNano": "10000000",
+    "partnerFeeNano": "0",
+    "how": "separate-message"
+   },
+   "gramUsd": null,
+   "mustAccept": [
+    "honeypot"
+   ],
+   "warnings": [
+    "honeypot"
+   ],
+   "blockTime": 1797374999,
+   "launch": null
+  }
+ },
+ "quote_success": {
+  "method": "GET",
+  "path": "/v1/quote?from=native&to=EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j&amount=10000000000&wallet=UQAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIsAH",
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_9e06795f11877a07",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4998",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "quoteId": "q2.ikJI-u5P015xc0NrNbgZKJzN-AcsHCVkAzo5gEigW4X5kCV8zmeSbbiVN4e1eXz4zWslIUgxFiQXb4RAozbvJVJKtYiqjGRe7IPzwzVgiwC7gd3MnMWFSSXu_gWknG9LYFVRHPLlDM6Nte-TQR1aRJjezGkpO5EEJDLgPIzblqAf_J6ikk8ojDyHskSBIwWhKhU9_HeZNDV9Bwg6rthoR-Zvgq1YYIEQ2-OtTJAJh0NKcQ0wKqPypKKlbDbIJP3UvyPStYNmaXsI86HoIfvHKUqxNPk3w3aBGveWrtrXSO8E-kHO5Dl6ho4aZAGpmIOX-Ae2Lfll5rJnBhhhEoFbhG4Lzs95XypEwLZu5Lp22KPL7Ydm3K7JyEKW4F7FjJkc8-Ao0xrITto4POd3ZeQGOl5BLhiG3_FcNrExiktNj10UfMqizYHU2mevkK1kjlQpUatRpUQobSecbG5f33AeqCYckVt4mY71_RM-tZUQ7M5b2xWgc7pgC8zADGm5cHZY2WbB_HoSdqDAKX53UDeCrFFb2dlhyaqGeYEJDpa_x2sNQCzlXkHW_iDCEi-uWD008zZpfXBnsR1-kkOplkGLyCkByyuUtAVSlwAAcgxrlZz_yYUbHv3Iio4IGcJqb1Eabln7fML0MnkZ2z7G2epGQY5poEEyDHTMxmbnl0q_XmM6-nmfx7Y",
+   "expiresAt": 1798223232,
+   "side": "buy",
+   "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+   "from": {
+    "asset": "native",
+    "symbol": "GRAM",
+    "decimals": 9
+   },
+   "to": {
+    "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+    "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+    "symbol": "JURY",
+    "decimals": 9,
+    "imitates": null,
+    "check": {
+     "verdict": "ok",
+     "buyTaxBps": 0,
+     "sellTaxBps": 0
+    }
+   },
+   "amountIn": "10000000000",
+   "amountOut": "400000000000",
+   "minAmountOut": "396000000000",
+   "slippageBps": 100,
+   "priceImpactBps": 37,
+   "route": {
+    "kind": "single",
+    "extraNetworkCostNano": "1200000",
+    "legs": [
+     {
+      "dex": "dedust",
+      "venue": "dedust-v2",
+      "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+      "amountIn": "10000000000",
+      "amountOut": "400000000000",
+      "minAmountOut": "396000000000",
+      "priceImpactBps": 37,
+      "feeBps": 25
+     }
+    ]
+   },
+   "defaultPool": {
+    "dex": "stonfi",
+    "venue": "stonfi-v2",
+    "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+    "amountOut": "388000000000"
+   },
+   "savedNano": "309278350",
+   "transaction": {
+    "messageCount": 2,
+    "attachedNano": "10260000000",
+    "requiredBalanceNano": "10280000000",
+    "networkFeeNano": "20000000"
+   },
+   "fees": {
+    "platformFeeNano": "10000000",
+    "partnerFeeNano": "0",
+    "how": "separate-message"
+   },
+   "gramUsd": null,
+   "mustAccept": [],
+   "warnings": [],
+   "blockTime": 1797374999,
+   "launch": null
+  }
+ },
+ "build_success": {
+  "method": "POST",
+  "path": "/v1/swap/build",
+  "body": {
+   "quoteId": "q2.ikJI-u5P015xc0NrNbgZKJzN-AcsHCVkAzo5gEigW4X5kCV8zmeSbbiVN4e1eXz4zWslIUgxFiQXb4RAozbvJVJKtYiqjGRe7IPzwzVgiwC7gd3MnMWFSSXu_gWknG9LYFVRHPLlDM6Nte-TQR1aRJjezGkpO5EEJDLgPIzblqAf_J6ikk8ojDyHskSBIwWhKhU9_HeZNDV9Bwg6rthoR-Zvgq1YYIEQ2-OtTJAJh0NKcQ0wKqPypKKlbDbIJP3UvyPStYNmaXsI86HoIfvHKUqxNPk3w3aBGveWrtrXSO8E-kHO5Dl6ho4aZAGpmIOX-Ae2Lfll5rJnBhhhEoFbhG4Lzs95XypEwLZu5Lp22KPL7Ydm3K7JyEKW4F7FjJkc8-Ao0xrITto4POd3ZeQGOl5BLhiG3_FcNrExiktNj10UfMqizYHU2mevkK1kjlQpUatRpUQobSecbG5f33AeqCYckVt4mY71_RM-tZUQ7M5b2xWgc7pgC8zADGm5cHZY2WbB_HoSdqDAKX53UDeCrFFb2dlhyaqGeYEJDpa_x2sNQCzlXkHW_iDCEi-uWD008zZpfXBnsR1-kkOplkGLyCkByyuUtAVSlwAAcgxrlZz_yYUbHv3Iio4IGcJqb1Eabln7fML0MnkZ2z7G2epGQY5poEEyDHTMxmbnl0q_XmM6-nmfx7Y",
+   "wallet": "UQAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIsAH"
+  },
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_0fc1b58aeabc7ce0",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "quoteId": "q2.ikJI-u5P015xc0NrNbgZKJzN-AcsHCVkAzo5gEigW4X5kCV8zmeSbbiVN4e1eXz4zWslIUgxFiQXb4RAozbvJVJKtYiqjGRe7IPzwzVgiwC7gd3MnMWFSSXu_gWknG9LYFVRHPLlDM6Nte-TQR1aRJjezGkpO5EEJDLgPIzblqAf_J6ikk8ojDyHskSBIwWhKhU9_HeZNDV9Bwg6rthoR-Zvgq1YYIEQ2-OtTJAJh0NKcQ0wKqPypKKlbDbIJP3UvyPStYNmaXsI86HoIfvHKUqxNPk3w3aBGveWrtrXSO8E-kHO5Dl6ho4aZAGpmIOX-Ae2Lfll5rJnBhhhEoFbhG4Lzs95XypEwLZu5Lp22KPL7Ydm3K7JyEKW4F7FjJkc8-Ao0xrITto4POd3ZeQGOl5BLhiG3_FcNrExiktNj10UfMqizYHU2mevkK1kjlQpUatRpUQobSecbG5f33AeqCYckVt4mY71_RM-tZUQ7M5b2xWgc7pgC8zADGm5cHZY2WbB_HoSdqDAKX53UDeCrFFb2dlhyaqGeYEJDpa_x2sNQCzlXkHW_iDCEi-uWD008zZpfXBnsR1-kkOplkGLyCkByyuUtAVSlwAAcgxrlZz_yYUbHv3Iio4IGcJqb1Eabln7fML0MnkZ2z7G2epGQY5poEEyDHTMxmbnl0q_XmM6-nmfx7Y",
+   "buildId": "44a5542b-f289-4aed-b8ba-00aa7c87b57d",
+   "trackId": "t1.koF_-kBHf13lGlo7I9UpfDwtSYe23ckLoz-_HZvuO4Ag78Ow8jIZahr1d-_004wu7eHlu-ZkFk1pgdsQu4CZU0AayXzGHBovrR1B-sLpvN1AGmAIftJMlvhtaSY9B0aC9EEPr6a3FZ7_C2fBIqmBy7Scl5_EaZJu-4dCVU0iEJO9ZsWPwcU-TTXg4MpPMb3NoKGTdswMopL_QxLLpIQRBZCtyYHjGmy0MNCHXH-7Ra3iM7O46q6aJTFX9ccbnyFEB7OncDOpa64ekyfWfVd0rS15LJ-mf7cRfk_eBMbAsffwDFVXglUmPsJ9hCyFqLJrkXuuEsurQ4nYHrD2xFejOMoTQ7ILemHeBWX3NrIYmrAsUhiota12VsH2Dn1EbmfffMz-Rh2DnsVK6sEj3v6xQA9i3zAk_yKNKnNWjI3HmYo8657a-rGQbFCuA_xdgPHYucVcKjMGxHkx0TzDlYudzixkT3Lxnpc-Bb8bvkfWDiQ79DMpRk9Z_5d9TEs4wOYvo72PTN4ppu_UahciDInUkacuIofwEnrMyUdvQjz371GeOcz3ZftsUQ5bwxPRrupx8d6taQIgGX4qjJHM9HBWQNPtQjDAwD5IKXDNW-w",
+   "wallet": {
+    "address": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "friendly": "UQAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIsAH"
+   },
+   "side": "buy",
+   "amountIn": "10000000000",
+   "amountOut": "400000000000",
+   "minAmountOut": "396000000000",
+   "priceImpactBps": 37,
+   "route": {
+    "kind": "single",
+    "extraNetworkCostNano": "1200000",
+    "legs": [
+     {
+      "dex": "dedust",
+      "venue": "dedust-v2",
+      "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+      "amountIn": "10000000000",
+      "amountOut": "400000000000",
+      "minAmountOut": "396000000000",
+      "priceImpactBps": 37,
+      "feeBps": 25
+     }
+    ]
+   },
+   "queryIds": [
+    "309153269591610542"
+   ],
+   "fees": {
+    "platformFeeNano": "10000000",
+    "partnerFeeNano": "0",
+    "how": "separate-message"
+   },
+   "attachedNano": "10260000000",
+   "requiredBalanceNano": "10280000000",
+   "networkFeeNano": "20000000",
+   "transaction": {
+    "validUntil": 1798223322,
+    "from": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "network": "-239",
+    "messages": [
+     {
+      "address": "EQDa4VOnTYlLvDJ0gZjNYm5PXfSmmtL6Vs6A_CZEtXCNICq_",
+      "amount": "10250000000",
+      "payload": "te6cckEBAgEAQwABceoGGF0ESlVCvyiUrlAlQL5ACACrDF/G7mdotyvOhqJeqodaC3zXUPYpcJXqSjaBITLixlXDNweABAEACQAAAAACfS3nMQ=="
+     },
+     {
+      "address": "EQB3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3dxGx",
+      "amount": "10000000",
+      "payload": "te6cckEBAQEANwAAagAAAAAxU2hvdCBmZWUgwrcgNDRhNTU0MmItZjI4OS00YWVkLWI4YmEtMDBhYTdjODdiNTdkrFg41w=="
+     }
+    ]
+   },
+   "warnings": []
+  }
+ },
+ "track_success_first": {
+  "method": "POST",
+  "path": "/v1/swap/track",
+  "body": {
+   "trackId": "t1.koF_-kBHf13lGlo7I9UpfDwtSYe23ckLoz-_HZvuO4Ag78Ow8jIZahr1d-_004wu7eHlu-ZkFk1pgdsQu4CZU0AayXzGHBovrR1B-sLpvN1AGmAIftJMlvhtaSY9B0aC9EEPr6a3FZ7_C2fBIqmBy7Scl5_EaZJu-4dCVU0iEJO9ZsWPwcU-TTXg4MpPMb3NoKGTdswMopL_QxLLpIQRBZCtyYHjGmy0MNCHXH-7Ra3iM7O46q6aJTFX9ccbnyFEB7OncDOpa64ekyfWfVd0rS15LJ-mf7cRfk_eBMbAsffwDFVXglUmPsJ9hCyFqLJrkXuuEsurQ4nYHrD2xFejOMoTQ7ILemHeBWX3NrIYmrAsUhiota12VsH2Dn1EbmfffMz-Rh2DnsVK6sEj3v6xQA9i3zAk_yKNKnNWjI3HmYo8657a-rGQbFCuA_xdgPHYucVcKjMGxHkx0TzDlYudzixkT3Lxnpc-Bb8bvkfWDiQ79DMpRk9Z_5d9TEs4wOYvo72PTN4ppu_UahciDInUkacuIofwEnrMyUdvQjz371GeOcz3ZftsUQ5bwxPRrupx8d6taQIgGX4qjJHM9HBWQNPtQjDAwD5IKXDNW-w"
+  },
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_30f7733d837c778c",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "status": "pending",
+   "final": false,
+   "received": [],
+   "returned": [],
+   "legs": [
+    {
+     "queryId": "309153269591610542",
+     "dex": "dedust",
+     "status": "pending",
+     "received": null,
+     "reason": null
+    }
+   ],
+   "txHash": null,
+   "validUntil": 1798223322,
+   "updatedAt": 1798223202
+  }
+ },
+ "track_success": {
+  "method": "POST",
+  "path": "/v1/swap/track",
+  "body": {
+   "trackId": "t1.koF_-kBHf13lGlo7I9UpfDwtSYe23ckLoz-_HZvuO4Ag78Ow8jIZahr1d-_004wu7eHlu-ZkFk1pgdsQu4CZU0AayXzGHBovrR1B-sLpvN1AGmAIftJMlvhtaSY9B0aC9EEPr6a3FZ7_C2fBIqmBy7Scl5_EaZJu-4dCVU0iEJO9ZsWPwcU-TTXg4MpPMb3NoKGTdswMopL_QxLLpIQRBZCtyYHjGmy0MNCHXH-7Ra3iM7O46q6aJTFX9ccbnyFEB7OncDOpa64ekyfWfVd0rS15LJ-mf7cRfk_eBMbAsffwDFVXglUmPsJ9hCyFqLJrkXuuEsurQ4nYHrD2xFejOMoTQ7ILemHeBWX3NrIYmrAsUhiota12VsH2Dn1EbmfffMz-Rh2DnsVK6sEj3v6xQA9i3zAk_yKNKnNWjI3HmYo8657a-rGQbFCuA_xdgPHYucVcKjMGxHkx0TzDlYudzixkT3Lxnpc-Bb8bvkfWDiQ79DMpRk9Z_5d9TEs4wOYvo72PTN4ppu_UahciDInUkacuIofwEnrMyUdvQjz371GeOcz3ZftsUQ5bwxPRrupx8d6taQIgGX4qjJHM9HBWQNPtQjDAwD5IKXDNW-w"
+  },
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_47f5682926462d42",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "status": "success",
+   "final": true,
+   "received": [
+    {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "symbol": "JURY",
+     "decimals": 9,
+     "amount": "400000000000",
+     "exact": true
+    }
+   ],
+   "returned": [],
+   "legs": [
+    {
+     "queryId": "309153269591610542",
+     "dex": "dedust",
+     "status": "success",
+     "received": {
+      "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+      "symbol": "JURY",
+      "decimals": 9,
+      "amount": "400000000000",
+      "exact": true
+     },
+     "reason": null
+    }
+   ],
+   "txHash": "abababababababababababababababababababababababababababababababab",
+   "validUntil": 1798223322,
+   "updatedAt": 1798223202
+  }
+ },
+ "quote_stopped": {
+  "method": "GET",
+  "path": "/v1/quote?from=native&to=EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j&amount=10000000001&wallet=UQAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIsAH",
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_978d916f034b6c1d",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "quoteId": "q2.JXuzh5VAuGss42WWJvOEBOt9e8NbzXicFf1qmzM8uBKVCmVrfVGtBc4mPOq3fJHS8lVFu_mqKsNVCLeb9g1Dgbnq1acIIAWtnTgO3Jw-7PvD3r0yjPr241R3fU_QC0K228UniOxtcKMJVa0QGX3b0T84kUkWdicI-9JwG9Ltak8xcBALEIUw7KvDjw7r_FmtSaU5tMn2vmp2bIGb0xqPsQkmKuCklIsEE3IjgsyZ2xVqf6oX8WHwNC85w5TG9sJ1u0wGqQeYpMDmFY7lieTuuJJRy4DSfrH4BCKiStN_SHDBx9JgfqmJAxqd5mey5HtDSvGTzECsHGM6zWAS0TODsZnpf0SgpR-vbYZpSejSuf0ZgQABHJk9snBqQ7wtrZW2otqs83s36q5s8FeNSs8ZZgBKxNHVYJ4Y7CUUVWz4hVs31PVARDNspKVaJzRqL7hkCjx8rU971Z62e6dVQTOkAf-HuPasdthhdHaWr0CVZjPXXuCnr8xb3a4Y3XRM3zay75b4V8NBSIf5OStH02bLFwh4HfwOKaAZ_m8EtxzdbKRf8aylrjY_jlqqQAuukD1Rqmvv7pNDreXrBmQ2wJBFF8TnrTehrbto3Cm6Fn3Y-K9iNIHSdIuOjPirs_pG9A63qR4PkVQZ44Cen-0KG6clejLvMQQAcm7vHIZW-gXJo6rTnCb4",
+   "expiresAt": 1798223232,
+   "side": "buy",
+   "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+   "from": {
+    "asset": "native",
+    "symbol": "GRAM",
+    "decimals": 9
+   },
+   "to": {
+    "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+    "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+    "symbol": "JURY",
+    "decimals": 9,
+    "imitates": null,
+    "check": {
+     "verdict": "ok",
+     "buyTaxBps": 0,
+     "sellTaxBps": 0
+    }
+   },
+   "amountIn": "10000000001",
+   "amountOut": "400000000040",
+   "minAmountOut": "396000000040",
+   "slippageBps": 100,
+   "priceImpactBps": 37,
+   "route": {
+    "kind": "multihop",
+    "extraNetworkCostNano": "1200000",
+    "legs": [
+     {
+      "dex": "dedust",
+      "venue": "route",
+      "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+      "amountIn": "10000000001",
+      "amountOut": "400000000040",
+      "minAmountOut": "396000000040",
+      "priceImpactBps": 37,
+      "feeBps": 25,
+      "hops": [
+       {
+        "pool": "0:3131313131313131313131313131313131313131313131313131313131313131",
+        "venue": "dedust-v2",
+        "assetIn": "native",
+        "assetOut": "0:b113a994b5024a16719f69139328eb759596c38a25f59028b146fecdc3621dfe",
+        "amountOut": "7000000",
+        "minAmountOut": "6900000",
+        "feeBps": 10
+       },
+       {
+        "pool": "0:3232323232323232323232323232323232323232323232323232323232323232",
+        "venue": "dedust-v2",
+        "assetIn": "0:b113a994b5024a16719f69139328eb759596c38a25f59028b146fecdc3621dfe",
+        "assetOut": "0:0101010101010101010101010101010101010101010101010101010101010101",
+        "amountOut": "400000000040",
+        "minAmountOut": "396000000040",
+        "feeBps": 25
+       }
+      ],
+      "stop": {
+       "asset": "0:b113a994b5024a16719f69139328eb759596c38a25f59028b146fecdc3621dfe",
+       "symbol": "USD₮",
+       "decimals": 6,
+       "minAmount": "6900000",
+       "expectedAmount": "7000000"
+      }
+     }
+    ]
+   },
+   "defaultPool": {
+    "dex": "stonfi",
+    "venue": "stonfi-v2",
+    "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+    "amountOut": "388000000038"
+   },
+   "savedNano": "309278350",
+   "transaction": {
+    "messageCount": 2,
+    "attachedNano": "10260000001",
+    "requiredBalanceNano": "10280000001",
+    "networkFeeNano": "26000000"
+   },
+   "fees": {
+    "platformFeeNano": "10000000",
+    "partnerFeeNano": "0",
+    "how": "separate-message"
+   },
+   "gramUsd": null,
+   "mustAccept": [],
+   "warnings": [
+    "may_stop_at_hub"
+   ],
+   "blockTime": 1797374999,
+   "launch": null
+  }
+ },
+ "build_stopped": {
+  "method": "POST",
+  "path": "/v1/swap/build",
+  "body": {
+   "quoteId": "q2.JXuzh5VAuGss42WWJvOEBOt9e8NbzXicFf1qmzM8uBKVCmVrfVGtBc4mPOq3fJHS8lVFu_mqKsNVCLeb9g1Dgbnq1acIIAWtnTgO3Jw-7PvD3r0yjPr241R3fU_QC0K228UniOxtcKMJVa0QGX3b0T84kUkWdicI-9JwG9Ltak8xcBALEIUw7KvDjw7r_FmtSaU5tMn2vmp2bIGb0xqPsQkmKuCklIsEE3IjgsyZ2xVqf6oX8WHwNC85w5TG9sJ1u0wGqQeYpMDmFY7lieTuuJJRy4DSfrH4BCKiStN_SHDBx9JgfqmJAxqd5mey5HtDSvGTzECsHGM6zWAS0TODsZnpf0SgpR-vbYZpSejSuf0ZgQABHJk9snBqQ7wtrZW2otqs83s36q5s8FeNSs8ZZgBKxNHVYJ4Y7CUUVWz4hVs31PVARDNspKVaJzRqL7hkCjx8rU971Z62e6dVQTOkAf-HuPasdthhdHaWr0CVZjPXXuCnr8xb3a4Y3XRM3zay75b4V8NBSIf5OStH02bLFwh4HfwOKaAZ_m8EtxzdbKRf8aylrjY_jlqqQAuukD1Rqmvv7pNDreXrBmQ2wJBFF8TnrTehrbto3Cm6Fn3Y-K9iNIHSdIuOjPirs_pG9A63qR4PkVQZ44Cen-0KG6clejLvMQQAcm7vHIZW-gXJo6rTnCb4",
+   "wallet": "UQAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIsAH"
+  },
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_aac328a92a53da10",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "quoteId": "q2.JXuzh5VAuGss42WWJvOEBOt9e8NbzXicFf1qmzM8uBKVCmVrfVGtBc4mPOq3fJHS8lVFu_mqKsNVCLeb9g1Dgbnq1acIIAWtnTgO3Jw-7PvD3r0yjPr241R3fU_QC0K228UniOxtcKMJVa0QGX3b0T84kUkWdicI-9JwG9Ltak8xcBALEIUw7KvDjw7r_FmtSaU5tMn2vmp2bIGb0xqPsQkmKuCklIsEE3IjgsyZ2xVqf6oX8WHwNC85w5TG9sJ1u0wGqQeYpMDmFY7lieTuuJJRy4DSfrH4BCKiStN_SHDBx9JgfqmJAxqd5mey5HtDSvGTzECsHGM6zWAS0TODsZnpf0SgpR-vbYZpSejSuf0ZgQABHJk9snBqQ7wtrZW2otqs83s36q5s8FeNSs8ZZgBKxNHVYJ4Y7CUUVWz4hVs31PVARDNspKVaJzRqL7hkCjx8rU971Z62e6dVQTOkAf-HuPasdthhdHaWr0CVZjPXXuCnr8xb3a4Y3XRM3zay75b4V8NBSIf5OStH02bLFwh4HfwOKaAZ_m8EtxzdbKRf8aylrjY_jlqqQAuukD1Rqmvv7pNDreXrBmQ2wJBFF8TnrTehrbto3Cm6Fn3Y-K9iNIHSdIuOjPirs_pG9A63qR4PkVQZ44Cen-0KG6clejLvMQQAcm7vHIZW-gXJo6rTnCb4",
+   "buildId": "70c247a3-77fe-47db-baa7-353ebc0e2711",
+   "trackId": "t1.UeikZfHlQoJ6IhNfLzpDYsmGN6427BfWIbJY-1N0hPt4EnsD9xlKQ5a-QgPXmfZjCwd7HLDWAUEJucb2HtdQ_YNL8Eiop1GuLuI9ziiRVR8H8PU2jb5OTIPFWFT9NDukGP_OsdrRVllMfXkFL47xEbP6SeRXklZ_8GTWA1ONzOkRiK9SJ9EmymqGaOXxhXmDyKPTw8-MDk4RW9gwkjAdjvOeIt-lOrJQsUWqxwhbonfIlOpuHXcCb2Iuodux7mRFma6F1hsRKTuaqxLLo1mYLbI5RNtstLOiDuwbxRQ93JCupT514AbFSsDOezzJCrRVe21lDsT4WMBYa1G_85XxxEaFQFL-Ues1eIeyYrE_b6aW48W48vJTPBGzRhjOms2TegaQLd7u8LEmjT15mi3F1xyD_dx1LHdMPhE-4ZNTYbsjTudX4MsvVrvy0rrXf6z_6-4SEcX8VK8rWAPJL8eVJtnhU69NP5YTEs3qzbLD_-1FE291S8kXl9vCqfrbPT-lRiPqpcQ7nSnChfU6btDIR5iR1O7jNlJoQCMkCz7PnJAmbTBLqJwUdnEztWQ3L7tKVI_9y_c6opauNlLJNJk20ghdMpVnbs454RsUTVBvSlG9PC71Hz3dXW5NcmHoMQ0gRAf2cN9-Vs-dlpIobAz4qXAhzqvVNSgg-SYV6vaGdjje0TDaGITB6xn-xnK3XNubnLyYaASiRgC7hcdxE8rENkSdQA7uqf5irPWkyg4qz3ubIk8hX5F70NdeBhSGeHOaJML0P407LDtFK3oXak131U1IjYBX86NDNVC2v8uQQKFqoh8Ir8ETCSL_WZBNSLEpWhCoGPFIwwUnDy3-diHhEoMTdTGa5x5VGFtfqaUYJ0Sypcv9P-Eh3DBrTtOBvpb2ct1nvDdgqsaMQZJWfba4M7wauEA",
+   "wallet": {
+    "address": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "friendly": "UQAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIsAH"
+   },
+   "side": "buy",
+   "amountIn": "10000000001",
+   "amountOut": "400000000040",
+   "minAmountOut": "396000000040",
+   "priceImpactBps": 37,
+   "route": {
+    "kind": "multihop",
+    "extraNetworkCostNano": "1200000",
+    "legs": [
+     {
+      "dex": "dedust",
+      "venue": "route",
+      "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+      "amountIn": "10000000001",
+      "amountOut": "400000000040",
+      "minAmountOut": "396000000040",
+      "priceImpactBps": 37,
+      "feeBps": 25,
+      "hops": [
+       {
+        "pool": "0:3131313131313131313131313131313131313131313131313131313131313131",
+        "venue": "dedust-v2",
+        "assetIn": "native",
+        "assetOut": "0:b113a994b5024a16719f69139328eb759596c38a25f59028b146fecdc3621dfe",
+        "amountOut": "7000000",
+        "minAmountOut": "6900000",
+        "feeBps": 10
+       },
+       {
+        "pool": "0:3232323232323232323232323232323232323232323232323232323232323232",
+        "venue": "dedust-v2",
+        "assetIn": "0:b113a994b5024a16719f69139328eb759596c38a25f59028b146fecdc3621dfe",
+        "assetOut": "0:0101010101010101010101010101010101010101010101010101010101010101",
+        "amountOut": "400000000040",
+        "minAmountOut": "396000000040",
+        "feeBps": 25
+       }
+      ],
+      "stop": {
+       "asset": "0:b113a994b5024a16719f69139328eb759596c38a25f59028b146fecdc3621dfe",
+       "symbol": "USD₮",
+       "decimals": 6,
+       "minAmount": "6900000",
+       "expectedAmount": "7000000"
+      }
+     }
+    ]
+   },
+   "queryIds": [
+    "507820965321761917"
+   ],
+   "fees": {
+    "platformFeeNano": "10000000",
+    "partnerFeeNano": "0",
+    "how": "separate-message"
+   },
+   "attachedNano": "10260000001",
+   "requiredBalanceNano": "10280000001",
+   "networkFeeNano": "26000000",
+   "transaction": {
+    "validUntil": 1798223322,
+    "from": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "network": "-239",
+    "messages": [
+     {
+      "address": "EQDa4VOnTYlLvDJ0gZjNYm5PXfSmmtL6Vs6A_CZEtXCNICq_",
+      "amount": "10250000001",
+      "payload": "te6cckEBAgEAQwABceoGGF0HDCR6N3/kfVAlQL5AGACrDF/G7mdotyvOhqJeqodaC3zXUPYpcJXqSjaBITLixlXDNweChAEACQAAAAACxcUpfg=="
+     },
+     {
+      "address": "EQB3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3dxGx",
+      "amount": "10000000",
+      "payload": "te6cckEBAQEANwAAagAAAAAxU2hvdCBmZWUgwrcgNzBjMjQ3YTMtNzdmZS00N2RiLWJhYTctMzUzZWJjMGUyNzExS/QShw=="
+     }
+    ]
+   },
+   "warnings": [
+    "may_stop_at_hub"
+   ]
+  }
+ },
+ "track_stopped_first": {
+  "method": "POST",
+  "path": "/v1/swap/track",
+  "body": {
+   "trackId": "t1.UeikZfHlQoJ6IhNfLzpDYsmGN6427BfWIbJY-1N0hPt4EnsD9xlKQ5a-QgPXmfZjCwd7HLDWAUEJucb2HtdQ_YNL8Eiop1GuLuI9ziiRVR8H8PU2jb5OTIPFWFT9NDukGP_OsdrRVllMfXkFL47xEbP6SeRXklZ_8GTWA1ONzOkRiK9SJ9EmymqGaOXxhXmDyKPTw8-MDk4RW9gwkjAdjvOeIt-lOrJQsUWqxwhbonfIlOpuHXcCb2Iuodux7mRFma6F1hsRKTuaqxLLo1mYLbI5RNtstLOiDuwbxRQ93JCupT514AbFSsDOezzJCrRVe21lDsT4WMBYa1G_85XxxEaFQFL-Ues1eIeyYrE_b6aW48W48vJTPBGzRhjOms2TegaQLd7u8LEmjT15mi3F1xyD_dx1LHdMPhE-4ZNTYbsjTudX4MsvVrvy0rrXf6z_6-4SEcX8VK8rWAPJL8eVJtnhU69NP5YTEs3qzbLD_-1FE291S8kXl9vCqfrbPT-lRiPqpcQ7nSnChfU6btDIR5iR1O7jNlJoQCMkCz7PnJAmbTBLqJwUdnEztWQ3L7tKVI_9y_c6opauNlLJNJk20ghdMpVnbs454RsUTVBvSlG9PC71Hz3dXW5NcmHoMQ0gRAf2cN9-Vs-dlpIobAz4qXAhzqvVNSgg-SYV6vaGdjje0TDaGITB6xn-xnK3XNubnLyYaASiRgC7hcdxE8rENkSdQA7uqf5irPWkyg4qz3ubIk8hX5F70NdeBhSGeHOaJML0P407LDtFK3oXak131U1IjYBX86NDNVC2v8uQQKFqoh8Ir8ETCSL_WZBNSLEpWhCoGPFIwwUnDy3-diHhEoMTdTGa5x5VGFtfqaUYJ0Sypcv9P-Eh3DBrTtOBvpb2ct1nvDdgqsaMQZJWfba4M7wauEA"
+  },
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_8d3377ae4b8d1804",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "status": "pending",
+   "final": false,
+   "received": [],
+   "returned": [],
+   "legs": [
+    {
+     "queryId": "507820965321761917",
+     "dex": "dedust",
+     "status": "pending",
+     "received": null,
+     "reason": null
+    }
+   ],
+   "txHash": null,
+   "validUntil": 1798223322,
+   "updatedAt": 1798223202
+  }
+ },
+ "track_stopped": {
+  "method": "POST",
+  "path": "/v1/swap/track",
+  "body": {
+   "trackId": "t1.UeikZfHlQoJ6IhNfLzpDYsmGN6427BfWIbJY-1N0hPt4EnsD9xlKQ5a-QgPXmfZjCwd7HLDWAUEJucb2HtdQ_YNL8Eiop1GuLuI9ziiRVR8H8PU2jb5OTIPFWFT9NDukGP_OsdrRVllMfXkFL47xEbP6SeRXklZ_8GTWA1ONzOkRiK9SJ9EmymqGaOXxhXmDyKPTw8-MDk4RW9gwkjAdjvOeIt-lOrJQsUWqxwhbonfIlOpuHXcCb2Iuodux7mRFma6F1hsRKTuaqxLLo1mYLbI5RNtstLOiDuwbxRQ93JCupT514AbFSsDOezzJCrRVe21lDsT4WMBYa1G_85XxxEaFQFL-Ues1eIeyYrE_b6aW48W48vJTPBGzRhjOms2TegaQLd7u8LEmjT15mi3F1xyD_dx1LHdMPhE-4ZNTYbsjTudX4MsvVrvy0rrXf6z_6-4SEcX8VK8rWAPJL8eVJtnhU69NP5YTEs3qzbLD_-1FE291S8kXl9vCqfrbPT-lRiPqpcQ7nSnChfU6btDIR5iR1O7jNlJoQCMkCz7PnJAmbTBLqJwUdnEztWQ3L7tKVI_9y_c6opauNlLJNJk20ghdMpVnbs454RsUTVBvSlG9PC71Hz3dXW5NcmHoMQ0gRAf2cN9-Vs-dlpIobAz4qXAhzqvVNSgg-SYV6vaGdjje0TDaGITB6xn-xnK3XNubnLyYaASiRgC7hcdxE8rENkSdQA7uqf5irPWkyg4qz3ubIk8hX5F70NdeBhSGeHOaJML0P407LDtFK3oXak131U1IjYBX86NDNVC2v8uQQKFqoh8Ir8ETCSL_WZBNSLEpWhCoGPFIwwUnDy3-diHhEoMTdTGa5x5VGFtfqaUYJ0Sypcv9P-Eh3DBrTtOBvpb2ct1nvDdgqsaMQZJWfba4M7wauEA"
+  },
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_831d56aac529d3f6",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "status": "stopped",
+   "final": true,
+   "received": [
+    {
+     "asset": "0:b113a994b5024a16719f69139328eb759596c38a25f59028b146fecdc3621dfe",
+     "symbol": "USD₮",
+     "decimals": 6,
+     "amount": "6950000",
+     "exact": true
+    }
+   ],
+   "returned": [],
+   "legs": [
+    {
+     "queryId": "507820965321761917",
+     "dex": "dedust",
+     "status": "stopped",
+     "received": {
+      "asset": "0:b113a994b5024a16719f69139328eb759596c38a25f59028b146fecdc3621dfe",
+      "symbol": "USD₮",
+      "decimals": 6,
+      "amount": "6950000",
+      "exact": true
+     },
+     "reason": null
+    }
+   ],
+   "txHash": "abababababababababababababababababababababababababababababababab",
+   "validUntil": 1798223322,
+   "updatedAt": 1798223202
+  }
+ },
+ "quote_partial": {
+  "method": "GET",
+  "path": "/v1/quote?from=native&to=EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j&amount=10000000002&wallet=UQAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIsAH",
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_226cf72d29a16d98",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "quoteId": "q2.2mCoTccQgi8UoXbiA-7pMUC0le60PIihciheAx0DsImo5oTEgP0yUFV-hfJDeeM8b6XBseoDzlfd8xHazpz9FDcmSP_PWhpX_A6v6nNe8YOIGj8Kd5EuneK93L8Yyyt5rlYim2I1H5RbY2jVlPJT1pwhvxHtInL5Y4NKFKg0oX92v-X8UjJ3RKthkCXhnVBVMk7t6Jm4hn2njjXTKJMnI63kRxyAyTkvmx15jWDnHXLWbacHj8wdyCe4tRXX1MV6inBYcr1N-Pf7xop1XkTetW7Dx6NvBEeph9787aPDEO2QtDl6zxColczAzSQ4aCUIiVxNoPxO1WnpgKQhIV_wkLJJuyfasHRx2D-4epE9tWGbouqNoAal3g6XlAEKSEdfpelzoV4q9t1C8b6lJeGvnhO_zqrUQTtmZIfY1zJOiipatdzYRsaEt2wS7MdNpHYffyuiHrzDEXo4udkInBLMh_CxXmCjaR7J7tWuGNqghOq76ER1l_GtrjIv6eMXIl29HACFDxsVBAFEowtefCdBFSz_k9S3fYbeJDIJ26F2knX3gub_v1XQBcpOmpk42KlWyGi-nizbOcCMkPlPkDI_NGiz5Qcawcplc6CBQpXZCZcmsMJXoLh0-L5pgx5fKqIAx7FZM_8BF4jVVHij1GuixcNjLOdCTgArw63kUJN8gvPqYreGt7Vy1MOvaqmG3ARs1bVN4JSLno9vm3WITHTeUJrvjX0dx-P-VQTPjBH02YtiocCFWsybkk_FpU4beWth5mPDxv3889dWvHzkjss8dgHh7cb5RiQK-WKM2ysYaAkzholEpxBeGUhiDtThjg6tK4Rv0ZlBRGy-y1GFgN2jB1wQrHnJVj4JTxsGcazkDpy9MVsg0Tizld13KA4zK6xFZW_TZFghpEBU81mxvWuBZUZ4XZkZ0q8JZ8rFRoGLEMwuvcr4mTztO8sLtZVbRCqvgE2et7u8r5ckmaK_",
+   "expiresAt": 1798223232,
+   "side": "buy",
+   "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+   "from": {
+    "asset": "native",
+    "symbol": "GRAM",
+    "decimals": 9
+   },
+   "to": {
+    "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+    "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+    "symbol": "JURY",
+    "decimals": 9,
+    "imitates": null,
+    "check": {
+     "verdict": "ok",
+     "buyTaxBps": 0,
+     "sellTaxBps": 0
+    }
+   },
+   "amountIn": "10000000002",
+   "amountOut": "400000000080",
+   "minAmountOut": "396000000080",
+   "slippageBps": 100,
+   "priceImpactBps": 37,
+   "route": {
+    "kind": "split",
+    "extraNetworkCostNano": "1200000",
+    "legs": [
+     {
+      "dex": "dedust",
+      "venue": "dedust-v2",
+      "pool": "0:4141414141414141414141414141414141414141414141414141414141414141",
+      "amountIn": "5000000002",
+      "amountOut": "200000000040",
+      "minAmountOut": "198000000040",
+      "priceImpactBps": 37,
+      "feeBps": 25
+     },
+     {
+      "dex": "stonfi",
+      "venue": "stonfi-v2",
+      "pool": "0:4242424242424242424242424242424242424242424242424242424242424242",
+      "amountIn": "3000000000",
+      "amountOut": "120000000024",
+      "minAmountOut": "118800000024",
+      "priceImpactBps": 37,
+      "feeBps": 25
+     },
+     {
+      "dex": "moon",
+      "venue": "moon-cpmm",
+      "pool": "0:4343434343434343434343434343434343434343434343434343434343434343",
+      "amountIn": "2000000000",
+      "amountOut": "80000000016",
+      "minAmountOut": "79200000016",
+      "priceImpactBps": 37,
+      "feeBps": 25
+     }
+    ]
+   },
+   "defaultPool": {
+    "dex": "stonfi",
+    "venue": "stonfi-v2",
+    "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+    "amountOut": "388000000077"
+   },
+   "savedNano": "309278350",
+   "transaction": {
+    "messageCount": 4,
+    "attachedNano": "10860000002",
+    "requiredBalanceNano": "10900000002",
+    "networkFeeNano": "60000000"
+   },
+   "fees": {
+    "platformFeeNano": "10000000",
+    "partnerFeeNano": "0",
+    "how": "separate-message"
+   },
+   "gramUsd": null,
+   "mustAccept": [],
+   "warnings": [],
+   "blockTime": 1797374999,
+   "launch": null
+  }
+ },
+ "build_partial": {
+  "method": "POST",
+  "path": "/v1/swap/build",
+  "body": {
+   "quoteId": "q2.2mCoTccQgi8UoXbiA-7pMUC0le60PIihciheAx0DsImo5oTEgP0yUFV-hfJDeeM8b6XBseoDzlfd8xHazpz9FDcmSP_PWhpX_A6v6nNe8YOIGj8Kd5EuneK93L8Yyyt5rlYim2I1H5RbY2jVlPJT1pwhvxHtInL5Y4NKFKg0oX92v-X8UjJ3RKthkCXhnVBVMk7t6Jm4hn2njjXTKJMnI63kRxyAyTkvmx15jWDnHXLWbacHj8wdyCe4tRXX1MV6inBYcr1N-Pf7xop1XkTetW7Dx6NvBEeph9787aPDEO2QtDl6zxColczAzSQ4aCUIiVxNoPxO1WnpgKQhIV_wkLJJuyfasHRx2D-4epE9tWGbouqNoAal3g6XlAEKSEdfpelzoV4q9t1C8b6lJeGvnhO_zqrUQTtmZIfY1zJOiipatdzYRsaEt2wS7MdNpHYffyuiHrzDEXo4udkInBLMh_CxXmCjaR7J7tWuGNqghOq76ER1l_GtrjIv6eMXIl29HACFDxsVBAFEowtefCdBFSz_k9S3fYbeJDIJ26F2knX3gub_v1XQBcpOmpk42KlWyGi-nizbOcCMkPlPkDI_NGiz5Qcawcplc6CBQpXZCZcmsMJXoLh0-L5pgx5fKqIAx7FZM_8BF4jVVHij1GuixcNjLOdCTgArw63kUJN8gvPqYreGt7Vy1MOvaqmG3ARs1bVN4JSLno9vm3WITHTeUJrvjX0dx-P-VQTPjBH02YtiocCFWsybkk_FpU4beWth5mPDxv3889dWvHzkjss8dgHh7cb5RiQK-WKM2ysYaAkzholEpxBeGUhiDtThjg6tK4Rv0ZlBRGy-y1GFgN2jB1wQrHnJVj4JTxsGcazkDpy9MVsg0Tizld13KA4zK6xFZW_TZFghpEBU81mxvWuBZUZ4XZkZ0q8JZ8rFRoGLEMwuvcr4mTztO8sLtZVbRCqvgE2et7u8r5ckmaK_",
+   "wallet": "UQAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIsAH"
+  },
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_c503b25a45875aa7",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "quoteId": "q2.2mCoTccQgi8UoXbiA-7pMUC0le60PIihciheAx0DsImo5oTEgP0yUFV-hfJDeeM8b6XBseoDzlfd8xHazpz9FDcmSP_PWhpX_A6v6nNe8YOIGj8Kd5EuneK93L8Yyyt5rlYim2I1H5RbY2jVlPJT1pwhvxHtInL5Y4NKFKg0oX92v-X8UjJ3RKthkCXhnVBVMk7t6Jm4hn2njjXTKJMnI63kRxyAyTkvmx15jWDnHXLWbacHj8wdyCe4tRXX1MV6inBYcr1N-Pf7xop1XkTetW7Dx6NvBEeph9787aPDEO2QtDl6zxColczAzSQ4aCUIiVxNoPxO1WnpgKQhIV_wkLJJuyfasHRx2D-4epE9tWGbouqNoAal3g6XlAEKSEdfpelzoV4q9t1C8b6lJeGvnhO_zqrUQTtmZIfY1zJOiipatdzYRsaEt2wS7MdNpHYffyuiHrzDEXo4udkInBLMh_CxXmCjaR7J7tWuGNqghOq76ER1l_GtrjIv6eMXIl29HACFDxsVBAFEowtefCdBFSz_k9S3fYbeJDIJ26F2knX3gub_v1XQBcpOmpk42KlWyGi-nizbOcCMkPlPkDI_NGiz5Qcawcplc6CBQpXZCZcmsMJXoLh0-L5pgx5fKqIAx7FZM_8BF4jVVHij1GuixcNjLOdCTgArw63kUJN8gvPqYreGt7Vy1MOvaqmG3ARs1bVN4JSLno9vm3WITHTeUJrvjX0dx-P-VQTPjBH02YtiocCFWsybkk_FpU4beWth5mPDxv3889dWvHzkjss8dgHh7cb5RiQK-WKM2ysYaAkzholEpxBeGUhiDtThjg6tK4Rv0ZlBRGy-y1GFgN2jB1wQrHnJVj4JTxsGcazkDpy9MVsg0Tizld13KA4zK6xFZW_TZFghpEBU81mxvWuBZUZ4XZkZ0q8JZ8rFRoGLEMwuvcr4mTztO8sLtZVbRCqvgE2et7u8r5ckmaK_",
+   "buildId": "8050d88a-8ade-4864-9d58-5f35c8e28631",
+   "trackId": "t1.ov_2_BZVqvkikpeefHcT3HfFMuNWyC7DAwYSDK7GLtuZBvFHTXSVGWahdA5L1cI8WeWSBGIpE42yzlvlgXD0jCPchw3OgACgCLNH-BaH-sHz0WR5Par5eeCsjxI07QGfmUvp0XfPaF7H9LCkY2m_06rZc7NWYDmBgAkM05y0SQYss_R0UlYoHWD6FuvIwHnyjE5aQh9BKwKg-DS92rpOZgO5v3E6DZh4xhZ6PrDvNNhmwEskkoLOhV3KVtmGTOl2O8EnM_IMB6rzLzkFmmf2BUljLHNJPnd83HfWG6alJ65bDptlJ5-PR7AqagIBeGR-ZFiaHXn7vCxL0mPML-lYnItkNzSDkM4mOgJKMJH2mH-b_W2qBB3rvNxVssgxt0Oro1FmJPQAUFACxQWL-YuADTaI_ykmEJiyYkoHINSUGCKYoBWsZrzH8aNw2nSRm_wuPPZltfrXH6ZqECi081_yqjLKLstP0EfWOEaTkVrErWJC02yM0lemARn3XWYaXyoxjBXYnjStozjaTZNXwXDQDqprM9vrZolGR4AwLgYO_Tbqc98AXSX9zGVvuiOQK_QQTjQF0PJfRWUHvPM131SgwtnFOiJu96ah5x2qBQS3lHQ5njHZ2rqFwE4crZbgHTDBCfWP70PCribqEapa73GndA0uYeKPmgg-LnZ5XECrr22JnDmgeTXy-tqesetWVRqG1Kwah8SwOqi8rNBbvu24PSUJFItZtCZwUBDBdNtiJOYy9IhWmP36JCv7xYta_XEy0WZCSBnYIV-C5AeUKDCD1yeOJFG5XrvtV8p-irSuKCGeTB70cMMNfQmu7d83obTsxCF1uyExJlsO23uQdQAvMSADS-QdXx9cY3sO4NM6sE09cHWOR91H8PjvBx2fKm1t0Umor770BY-79-GlPdyRKrzYOB8lde-0fhHIjmskZjxJQnqh4sB1qjX_zCo3WqC71wB-jVszfaaVakoc8ZLVFV6Knwp5pfSdEWYKCcybJNP6UDYhmUjM1X5AsEQcamlq0SMU3Q",
+   "wallet": {
+    "address": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "friendly": "UQAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIsAH"
+   },
+   "side": "buy",
+   "amountIn": "10000000002",
+   "amountOut": "400000000080",
+   "minAmountOut": "396000000080",
+   "priceImpactBps": 37,
+   "route": {
+    "kind": "split",
+    "extraNetworkCostNano": "1200000",
+    "legs": [
+     {
+      "dex": "dedust",
+      "venue": "dedust-v2",
+      "pool": "0:4141414141414141414141414141414141414141414141414141414141414141",
+      "amountIn": "5000000002",
+      "amountOut": "200000000040",
+      "minAmountOut": "198000000040",
+      "priceImpactBps": 37,
+      "feeBps": 25
+     },
+     {
+      "dex": "stonfi",
+      "venue": "stonfi-v2",
+      "pool": "0:4242424242424242424242424242424242424242424242424242424242424242",
+      "amountIn": "3000000000",
+      "amountOut": "120000000024",
+      "minAmountOut": "118800000024",
+      "priceImpactBps": 37,
+      "feeBps": 25
+     },
+     {
+      "dex": "moon",
+      "venue": "moon-cpmm",
+      "pool": "0:4343434343434343434343434343434343434343434343434343434343434343",
+      "amountIn": "2000000000",
+      "amountOut": "80000000016",
+      "minAmountOut": "79200000016",
+      "priceImpactBps": 37,
+      "feeBps": 25
+     }
+    ]
+   },
+   "queryIds": [
+    "577883007783658630",
+    "577883007783658631",
+    "577883007783658632"
+   ],
+   "fees": {
+    "platformFeeNano": "10000000",
+    "partnerFeeNano": "0",
+    "how": "separate-message"
+   },
+   "attachedNano": "10760000002",
+   "requiredBalanceNano": "10800000002",
+   "networkFeeNano": "60000000",
+   "transaction": {
+    "validUntil": 1798223322,
+    "from": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "network": "-239",
+    "messages": [
+     {
+      "address": "EQDa4VOnTYlLvDJ0gZjNYm5PXfSmmtL6Vs6A_CZEtXCNICq_",
+      "amount": "5250000002",
+      "payload": "te6cckEBAgEAQwABceoGGF0IBQ2IqK3khlASoF8gKACrDF/G7mdotyvOhqJeqodaC3zXUPYpcJXqSjaBITLixlLhm4PChAEACQAAAAACc+Q5jw=="
+     },
+     {
+      "address": "EQDa4VOnTYlLvDJ0gZjNYm5PXfSmmtL6Vs6A_CZEtXCNICq_",
+      "amount": "3250000000",
+      "payload": "te6cckEBAgEAQgABb+oGGF0IBQ2IqK3kh0stBeAIAKsMX8buZ2i3K86Gol6qh1oLfNdQ9ilwlepKNoEhMuLGUbqQgkGEAQAJAAAAAAJ5aVEv"
+     },
+     {
+      "address": "EQDa4VOnTYlLvDJ0gZjNYm5PXfSmmtL6Vs6A_CZEtXCNICq_",
+      "amount": "2250000000",
+      "payload": "te6cckEBAgEAQgABb+oGGF0IBQ2IqK3kiEdzWUAIAKsMX8buZ2i3K86Gol6qh1oLfNdQ9ilwlepKNoEhMuLGUScLAYEEAQAJAAAAAAL0JJ1I"
+     },
+     {
+      "address": "EQB3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3dxGx",
+      "amount": "10000000",
+      "payload": "te6cckEBAQEANwAAagAAAAAxU2hvdCBmZWUgwrcgODA1MGQ4OGEtOGFkZS00ODY0LTlkNTgtNWYzNWM4ZTI4NjMxcRWCoQ=="
+     }
+    ]
+   },
+   "warnings": []
+  }
+ },
+ "track_partial_first": {
+  "method": "POST",
+  "path": "/v1/swap/track",
+  "body": {
+   "trackId": "t1.ov_2_BZVqvkikpeefHcT3HfFMuNWyC7DAwYSDK7GLtuZBvFHTXSVGWahdA5L1cI8WeWSBGIpE42yzlvlgXD0jCPchw3OgACgCLNH-BaH-sHz0WR5Par5eeCsjxI07QGfmUvp0XfPaF7H9LCkY2m_06rZc7NWYDmBgAkM05y0SQYss_R0UlYoHWD6FuvIwHnyjE5aQh9BKwKg-DS92rpOZgO5v3E6DZh4xhZ6PrDvNNhmwEskkoLOhV3KVtmGTOl2O8EnM_IMB6rzLzkFmmf2BUljLHNJPnd83HfWG6alJ65bDptlJ5-PR7AqagIBeGR-ZFiaHXn7vCxL0mPML-lYnItkNzSDkM4mOgJKMJH2mH-b_W2qBB3rvNxVssgxt0Oro1FmJPQAUFACxQWL-YuADTaI_ykmEJiyYkoHINSUGCKYoBWsZrzH8aNw2nSRm_wuPPZltfrXH6ZqECi081_yqjLKLstP0EfWOEaTkVrErWJC02yM0lemARn3XWYaXyoxjBXYnjStozjaTZNXwXDQDqprM9vrZolGR4AwLgYO_Tbqc98AXSX9zGVvuiOQK_QQTjQF0PJfRWUHvPM131SgwtnFOiJu96ah5x2qBQS3lHQ5njHZ2rqFwE4crZbgHTDBCfWP70PCribqEapa73GndA0uYeKPmgg-LnZ5XECrr22JnDmgeTXy-tqesetWVRqG1Kwah8SwOqi8rNBbvu24PSUJFItZtCZwUBDBdNtiJOYy9IhWmP36JCv7xYta_XEy0WZCSBnYIV-C5AeUKDCD1yeOJFG5XrvtV8p-irSuKCGeTB70cMMNfQmu7d83obTsxCF1uyExJlsO23uQdQAvMSADS-QdXx9cY3sO4NM6sE09cHWOR91H8PjvBx2fKm1t0Umor770BY-79-GlPdyRKrzYOB8lde-0fhHIjmskZjxJQnqh4sB1qjX_zCo3WqC71wB-jVszfaaVakoc8ZLVFV6Knwp5pfSdEWYKCcybJNP6UDYhmUjM1X5AsEQcamlq0SMU3Q"
+  },
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_0ec1842c446d1eb9",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "status": "pending",
+   "final": false,
+   "received": [],
+   "returned": [],
+   "legs": [
+    {
+     "queryId": "577883007783658630",
+     "dex": "dedust",
+     "status": "pending",
+     "received": null,
+     "reason": null
+    },
+    {
+     "queryId": "577883007783658631",
+     "dex": "stonfi",
+     "status": "pending",
+     "received": null,
+     "reason": null
+    },
+    {
+     "queryId": "577883007783658632",
+     "dex": "moon",
+     "status": "pending",
+     "received": null,
+     "reason": null
+    }
+   ],
+   "txHash": null,
+   "validUntil": 1798223322,
+   "updatedAt": 1798223202
+  }
+ },
+ "track_partial": {
+  "method": "POST",
+  "path": "/v1/swap/track",
+  "body": {
+   "trackId": "t1.ov_2_BZVqvkikpeefHcT3HfFMuNWyC7DAwYSDK7GLtuZBvFHTXSVGWahdA5L1cI8WeWSBGIpE42yzlvlgXD0jCPchw3OgACgCLNH-BaH-sHz0WR5Par5eeCsjxI07QGfmUvp0XfPaF7H9LCkY2m_06rZc7NWYDmBgAkM05y0SQYss_R0UlYoHWD6FuvIwHnyjE5aQh9BKwKg-DS92rpOZgO5v3E6DZh4xhZ6PrDvNNhmwEskkoLOhV3KVtmGTOl2O8EnM_IMB6rzLzkFmmf2BUljLHNJPnd83HfWG6alJ65bDptlJ5-PR7AqagIBeGR-ZFiaHXn7vCxL0mPML-lYnItkNzSDkM4mOgJKMJH2mH-b_W2qBB3rvNxVssgxt0Oro1FmJPQAUFACxQWL-YuADTaI_ykmEJiyYkoHINSUGCKYoBWsZrzH8aNw2nSRm_wuPPZltfrXH6ZqECi081_yqjLKLstP0EfWOEaTkVrErWJC02yM0lemARn3XWYaXyoxjBXYnjStozjaTZNXwXDQDqprM9vrZolGR4AwLgYO_Tbqc98AXSX9zGVvuiOQK_QQTjQF0PJfRWUHvPM131SgwtnFOiJu96ah5x2qBQS3lHQ5njHZ2rqFwE4crZbgHTDBCfWP70PCribqEapa73GndA0uYeKPmgg-LnZ5XECrr22JnDmgeTXy-tqesetWVRqG1Kwah8SwOqi8rNBbvu24PSUJFItZtCZwUBDBdNtiJOYy9IhWmP36JCv7xYta_XEy0WZCSBnYIV-C5AeUKDCD1yeOJFG5XrvtV8p-irSuKCGeTB70cMMNfQmu7d83obTsxCF1uyExJlsO23uQdQAvMSADS-QdXx9cY3sO4NM6sE09cHWOR91H8PjvBx2fKm1t0Umor770BY-79-GlPdyRKrzYOB8lde-0fhHIjmskZjxJQnqh4sB1qjX_zCo3WqC71wB-jVszfaaVakoc8ZLVFV6Knwp5pfSdEWYKCcybJNP6UDYhmUjM1X5AsEQcamlq0SMU3Q"
+  },
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_ab9f0823dbcbd21e",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4998",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "status": "partial",
+   "final": true,
+   "received": [
+    {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "symbol": "JURY",
+     "decimals": 9,
+     "amount": "160000000032",
+     "exact": true
+    }
+   ],
+   "returned": [
+    {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9,
+     "amount": "5000000002",
+     "exact": false
+    }
+   ],
+   "legs": [
+    {
+     "queryId": "577883007783658630",
+     "dex": "dedust",
+     "status": "refunded",
+     "received": {
+      "asset": "native",
+      "symbol": "GRAM",
+      "decimals": 9,
+      "amount": "5000000002",
+      "exact": false
+     },
+     "reason": null
+    },
+    {
+     "queryId": "577883007783658631",
+     "dex": "stonfi",
+     "status": "success",
+     "received": {
+      "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+      "symbol": "JURY",
+      "decimals": 9,
+      "amount": "80000000016",
+      "exact": true
+     },
+     "reason": null
+    },
+    {
+     "queryId": "577883007783658632",
+     "dex": "moon",
+     "status": "success",
+     "received": {
+      "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+      "symbol": "JURY",
+      "decimals": 9,
+      "amount": "80000000016",
+      "exact": true
+     },
+     "reason": null
+    }
+   ],
+   "txHash": "abababababababababababababababababababababababababababababababab",
+   "validUntil": 1798223322,
+   "updatedAt": 1798223202
+  }
+ },
+ "quote_refunded": {
+  "method": "GET",
+  "path": "/v1/quote?from=native&to=EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j&amount=10000000008&wallet=UQAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIsAH",
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_1d1a0475dffb845d",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "quoteId": "q2.oVGtwf_Y-t3cXlInLEYGY2HQ6zPj2SnEsDMgfNPFsAI2PwOEy6kZfmOSaG-Vr4ERHyG8jnSunDAmJ6Gg270DIBLzfD0XKOySiMP52GiYmHo1FrAYZ8-qbLnO41XtaptOLPluQHsvJI_UNovWSCN6PHESarBg0F3Jh1iDp-dNHzmbLs3ePPWJF_eUKOUGra76ikmUqMQVzkjnLdEmFqxznT1R00ERvdZJeDc-yZRkjka2YdAHztLLnWj4s6wxepjrk8X-ESOfE8aWEdMmKUHEOxMZ7LNumbBWy7YQIeSI6CshFA46Ei_R6-_boV--6uXsjT9209AhSevBU5KbW8CT-7pzof_FzUULobQY2s5skOdHkoF5FIoaUcj06drd1UARKGmGU7db5xhzGKNlPf2k0DhPj84r3PXP8-fkXSyqQh1GQu62mmIg6fhFAbf6e_EuLeP25psLLV8dn1lZ3SSkVHmulzsxU4_7Iq-1ZO7FG9AM29gnZtDtXLc_cy0wjspHDtmyvt0b5i0D0DHop8aGId6UNdeQPyA2IN8Lt-6J3UBOKjfLzOCj8d1cmIwsMa2gwOnqEaUO_LgjYGZbYU2SEcJXLE0Q6FZbVOEgpSKPVcDdufiXOOufVFPhBc9s908ZMcvlT5DRxTsojWTjV7daR6TjjLBYgGrXAMitRlSkHRFEATSZ6k4",
+   "expiresAt": 1798223232,
+   "side": "buy",
+   "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+   "from": {
+    "asset": "native",
+    "symbol": "GRAM",
+    "decimals": 9
+   },
+   "to": {
+    "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+    "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+    "symbol": "JURY",
+    "decimals": 9,
+    "imitates": null,
+    "check": {
+     "verdict": "ok",
+     "buyTaxBps": 0,
+     "sellTaxBps": 0
+    }
+   },
+   "amountIn": "10000000008",
+   "amountOut": "400000000320",
+   "minAmountOut": "396000000317",
+   "slippageBps": 100,
+   "priceImpactBps": 37,
+   "route": {
+    "kind": "single",
+    "extraNetworkCostNano": "1200000",
+    "legs": [
+     {
+      "dex": "dedust",
+      "venue": "dedust-v2",
+      "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+      "amountIn": "10000000008",
+      "amountOut": "400000000320",
+      "minAmountOut": "396000000317",
+      "priceImpactBps": 37,
+      "feeBps": 25
+     }
+    ]
+   },
+   "defaultPool": {
+    "dex": "stonfi",
+    "venue": "stonfi-v2",
+    "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+    "amountOut": "388000000310"
+   },
+   "savedNano": "309278350",
+   "transaction": {
+    "messageCount": 2,
+    "attachedNano": "10260000008",
+    "requiredBalanceNano": "10280000008",
+    "networkFeeNano": "20000000"
+   },
+   "fees": {
+    "platformFeeNano": "10000000",
+    "partnerFeeNano": "0",
+    "how": "separate-message"
+   },
+   "gramUsd": null,
+   "mustAccept": [],
+   "warnings": [],
+   "blockTime": 1797374999,
+   "launch": null
+  }
+ },
+ "build_refunded": {
+  "method": "POST",
+  "path": "/v1/swap/build",
+  "body": {
+   "quoteId": "q2.oVGtwf_Y-t3cXlInLEYGY2HQ6zPj2SnEsDMgfNPFsAI2PwOEy6kZfmOSaG-Vr4ERHyG8jnSunDAmJ6Gg270DIBLzfD0XKOySiMP52GiYmHo1FrAYZ8-qbLnO41XtaptOLPluQHsvJI_UNovWSCN6PHESarBg0F3Jh1iDp-dNHzmbLs3ePPWJF_eUKOUGra76ikmUqMQVzkjnLdEmFqxznT1R00ERvdZJeDc-yZRkjka2YdAHztLLnWj4s6wxepjrk8X-ESOfE8aWEdMmKUHEOxMZ7LNumbBWy7YQIeSI6CshFA46Ei_R6-_boV--6uXsjT9209AhSevBU5KbW8CT-7pzof_FzUULobQY2s5skOdHkoF5FIoaUcj06drd1UARKGmGU7db5xhzGKNlPf2k0DhPj84r3PXP8-fkXSyqQh1GQu62mmIg6fhFAbf6e_EuLeP25psLLV8dn1lZ3SSkVHmulzsxU4_7Iq-1ZO7FG9AM29gnZtDtXLc_cy0wjspHDtmyvt0b5i0D0DHop8aGId6UNdeQPyA2IN8Lt-6J3UBOKjfLzOCj8d1cmIwsMa2gwOnqEaUO_LgjYGZbYU2SEcJXLE0Q6FZbVOEgpSKPVcDdufiXOOufVFPhBc9s908ZMcvlT5DRxTsojWTjV7daR6TjjLBYgGrXAMitRlSkHRFEATSZ6k4",
+   "wallet": "UQAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIsAH"
+  },
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_f473f24c238c4208",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "quoteId": "q2.oVGtwf_Y-t3cXlInLEYGY2HQ6zPj2SnEsDMgfNPFsAI2PwOEy6kZfmOSaG-Vr4ERHyG8jnSunDAmJ6Gg270DIBLzfD0XKOySiMP52GiYmHo1FrAYZ8-qbLnO41XtaptOLPluQHsvJI_UNovWSCN6PHESarBg0F3Jh1iDp-dNHzmbLs3ePPWJF_eUKOUGra76ikmUqMQVzkjnLdEmFqxznT1R00ERvdZJeDc-yZRkjka2YdAHztLLnWj4s6wxepjrk8X-ESOfE8aWEdMmKUHEOxMZ7LNumbBWy7YQIeSI6CshFA46Ei_R6-_boV--6uXsjT9209AhSevBU5KbW8CT-7pzof_FzUULobQY2s5skOdHkoF5FIoaUcj06drd1UARKGmGU7db5xhzGKNlPf2k0DhPj84r3PXP8-fkXSyqQh1GQu62mmIg6fhFAbf6e_EuLeP25psLLV8dn1lZ3SSkVHmulzsxU4_7Iq-1ZO7FG9AM29gnZtDtXLc_cy0wjspHDtmyvt0b5i0D0DHop8aGId6UNdeQPyA2IN8Lt-6J3UBOKjfLzOCj8d1cmIwsMa2gwOnqEaUO_LgjYGZbYU2SEcJXLE0Q6FZbVOEgpSKPVcDdufiXOOufVFPhBc9s908ZMcvlT5DRxTsojWTjV7daR6TjjLBYgGrXAMitRlSkHRFEATSZ6k4",
+   "buildId": "64e1df32-2c30-4e4f-8ef6-7d73ceda4580",
+   "trackId": "t1.Sew8qGDEf1kpqhoMILPtnneGrXmOC9JxfP167O6NWNJcmaw3LvwH5Q7VbtDHr607n-YtHL0TFAgQS2ch6qkALsLxRMPPQ6KyJAVXB2dR_FCjzId2D7S4G842s0MXBayZkF4ALowWNo-SRukOx9_UHtCGT4Pq3563pr1BDcYX2N0_bZ0NiV_Yn6aW81nYDjOCvTqt4Gu0Khn2siFlMXq5e0v6GLIBjKCvGVttl8CrQ8vISByLS1fg1HEUEddCENRg39ns-Y5X5KQTbUTJ__9TRjNIA6pI7unzgLMherDhXwZGT-42Zq3S-Ee8kxPvU-lNCRMMhUPuvidPcTJTvsWV4ZzwioJ8sIheEYk1ZMQT9-7kQUTgiyGnjYsy0QWCT-JMnLaCh5mbuBRBKn5rmo661MxpknWvtj4QQ5C0cOHZA9sBXectLuul-gkGGSXwplBzHR0_xhUJ6Bi8YdZgzGhmBecrSz59H5Fe7dHLFRm1R1e89XEY1OYlyZilV1fbDGnovS-XwdzmgVg9XjLwcKnhN8i3HBpDEYWR1K0yFf3sFM4qFTykG_Fphkg0mwVHXBbPkrO2fxv-Hbv5NMIR4Pm4Kb4EEn__dGml_PPEp1E",
+   "wallet": {
+    "address": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "friendly": "UQAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIsAH"
+   },
+   "side": "buy",
+   "amountIn": "10000000008",
+   "amountOut": "400000000320",
+   "minAmountOut": "396000000317",
+   "priceImpactBps": 37,
+   "route": {
+    "kind": "single",
+    "extraNetworkCostNano": "1200000",
+    "legs": [
+     {
+      "dex": "dedust",
+      "venue": "dedust-v2",
+      "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+      "amountIn": "10000000008",
+      "amountOut": "400000000320",
+      "minAmountOut": "396000000317",
+      "priceImpactBps": 37,
+      "feeBps": 25
+     }
+    ]
+   },
+   "queryIds": [
+    "454333542508463332"
+   ],
+   "fees": {
+    "platformFeeNano": "10000000",
+    "partnerFeeNano": "0",
+    "how": "separate-message"
+   },
+   "attachedNano": "10260000008",
+   "requiredBalanceNano": "10280000008",
+   "networkFeeNano": "20000000",
+   "transaction": {
+    "validUntil": 1798223322,
+    "from": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "network": "-239",
+    "messages": [
+     {
+      "address": "EQDa4VOnTYlLvDJ0gZjNYm5PXfSmmtL6Vs6A_CZEtXCNICq_",
+      "amount": "10250000008",
+      "payload": "te6cckEBAgEAQwABceoGGF0GTh3zIsME5FAlQL5AiACrDF/G7mdotyvOhqJeqodaC3zXUPYpcJXqSjaBITLixlXDNweT1AEACQAAAAACVrudYQ=="
+     },
+     {
+      "address": "EQB3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3dxGx",
+      "amount": "10000000",
+      "payload": "te6cckEBAQEANwAAagAAAAAxU2hvdCBmZWUgwrcgNjRlMWRmMzItMmMzMC00ZTRmLThlZjYtN2Q3M2NlZGE0NTgwqphIwQ=="
+     }
+    ]
+   },
+   "warnings": []
+  }
+ },
+ "track_refunded_first": {
+  "method": "POST",
+  "path": "/v1/swap/track",
+  "body": {
+   "trackId": "t1.Sew8qGDEf1kpqhoMILPtnneGrXmOC9JxfP167O6NWNJcmaw3LvwH5Q7VbtDHr607n-YtHL0TFAgQS2ch6qkALsLxRMPPQ6KyJAVXB2dR_FCjzId2D7S4G842s0MXBayZkF4ALowWNo-SRukOx9_UHtCGT4Pq3563pr1BDcYX2N0_bZ0NiV_Yn6aW81nYDjOCvTqt4Gu0Khn2siFlMXq5e0v6GLIBjKCvGVttl8CrQ8vISByLS1fg1HEUEddCENRg39ns-Y5X5KQTbUTJ__9TRjNIA6pI7unzgLMherDhXwZGT-42Zq3S-Ee8kxPvU-lNCRMMhUPuvidPcTJTvsWV4ZzwioJ8sIheEYk1ZMQT9-7kQUTgiyGnjYsy0QWCT-JMnLaCh5mbuBRBKn5rmo661MxpknWvtj4QQ5C0cOHZA9sBXectLuul-gkGGSXwplBzHR0_xhUJ6Bi8YdZgzGhmBecrSz59H5Fe7dHLFRm1R1e89XEY1OYlyZilV1fbDGnovS-XwdzmgVg9XjLwcKnhN8i3HBpDEYWR1K0yFf3sFM4qFTykG_Fphkg0mwVHXBbPkrO2fxv-Hbv5NMIR4Pm4Kb4EEn__dGml_PPEp1E"
+  },
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_7b4b2c3b47f90bf7",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "status": "pending",
+   "final": false,
+   "received": [],
+   "returned": [],
+   "legs": [
+    {
+     "queryId": "454333542508463332",
+     "dex": "dedust",
+     "status": "pending",
+     "received": null,
+     "reason": null
+    }
+   ],
+   "txHash": null,
+   "validUntil": 1798223322,
+   "updatedAt": 1798223202
+  }
+ },
+ "track_refunded": {
+  "method": "POST",
+  "path": "/v1/swap/track",
+  "body": {
+   "trackId": "t1.Sew8qGDEf1kpqhoMILPtnneGrXmOC9JxfP167O6NWNJcmaw3LvwH5Q7VbtDHr607n-YtHL0TFAgQS2ch6qkALsLxRMPPQ6KyJAVXB2dR_FCjzId2D7S4G842s0MXBayZkF4ALowWNo-SRukOx9_UHtCGT4Pq3563pr1BDcYX2N0_bZ0NiV_Yn6aW81nYDjOCvTqt4Gu0Khn2siFlMXq5e0v6GLIBjKCvGVttl8CrQ8vISByLS1fg1HEUEddCENRg39ns-Y5X5KQTbUTJ__9TRjNIA6pI7unzgLMherDhXwZGT-42Zq3S-Ee8kxPvU-lNCRMMhUPuvidPcTJTvsWV4ZzwioJ8sIheEYk1ZMQT9-7kQUTgiyGnjYsy0QWCT-JMnLaCh5mbuBRBKn5rmo661MxpknWvtj4QQ5C0cOHZA9sBXectLuul-gkGGSXwplBzHR0_xhUJ6Bi8YdZgzGhmBecrSz59H5Fe7dHLFRm1R1e89XEY1OYlyZilV1fbDGnovS-XwdzmgVg9XjLwcKnhN8i3HBpDEYWR1K0yFf3sFM4qFTykG_Fphkg0mwVHXBbPkrO2fxv-Hbv5NMIR4Pm4Kb4EEn__dGml_PPEp1E"
+  },
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_a50c2ddb45639dba",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4998",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "status": "refunded",
+   "final": true,
+   "received": [],
+   "returned": [
+    {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9,
+     "amount": "10000000008",
+     "exact": true
+    }
+   ],
+   "legs": [
+    {
+     "queryId": "454333542508463332",
+     "dex": "dedust",
+     "status": "refunded",
+     "received": {
+      "asset": "native",
+      "symbol": "GRAM",
+      "decimals": 9,
+      "amount": "10000000008",
+      "exact": true
+     },
+     "reason": null
+    }
+   ],
+   "txHash": "abababababababababababababababababababababababababababababababab",
+   "validUntil": 1798223322,
+   "updatedAt": 1798223202
+  }
+ },
+ "quote_expired": {
+  "method": "GET",
+  "path": "/v1/quote?from=native&to=EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j&amount=10000000009&wallet=UQAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIsAH",
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_dbcd5ec6ec62d7b4",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "quoteId": "q2.b11FfeLYhctQ1N-v3dE63zyxsms050m36uHGcW3hk1nkLT3W_BHUGv0mF7Co7Z3-Fv8mS-LGvPcsOHOaJxPvs-H4smzRbstpcb99ejq4N_CQF6RrBsKEZuMmZ1Ua_bi9AOnOH48BPal6GjCZQqgXL6t48Nr0z5dLzvSnsKOOlfGWyGoivL5ZmBS4yBRUGaMIeooweMpO_b3fLXvI6vqvjkwuUnc1whPPZDCXlOavsSsjv700Z59xATU6BwcTDEetFZnLmnLTIiXGYFu8aoZqhZA7zO1kQAUknfnLj0brN6unZuHaR0puyrzdmPp9sCxf33yrp7w3W5yOAgDXyV0cyZw_-EOjkpKibkvr1-drxzQPWOsY9XDBtml3saX03GN2n3_WSIwyyNrKoX8pBZXFbsX7knSru4ngz3REiK7gU0QTe_k0_ILaecGK3tdealZgh0ldHI4ztsJDDXrs8EVlo4GzivBTUjvw0F4dxD71SNhCde-n4nT3T1ZP-2UFskCFD86UaaPn2eBEYic4jZ-wxK6b7MOIC-dVfFl5Mh_YKKnvRSu-yXzkKr-9silSFCTChcJoXl3cfZ74qf7gXujJ6GVT5JdPxVKtyvPvQeiTQ62gAWhm8_HNIUa51a1CBgNGJIwcRF7G6jrEAn6swbXT0kar9q8IlH1ON8DUYzdzFPf98eaaPFY",
+   "expiresAt": 1798223232,
+   "side": "buy",
+   "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+   "from": {
+    "asset": "native",
+    "symbol": "GRAM",
+    "decimals": 9
+   },
+   "to": {
+    "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+    "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+    "symbol": "JURY",
+    "decimals": 9,
+    "imitates": null,
+    "check": {
+     "verdict": "ok",
+     "buyTaxBps": 0,
+     "sellTaxBps": 0
+    }
+   },
+   "amountIn": "10000000009",
+   "amountOut": "400000000360",
+   "minAmountOut": "396000000357",
+   "slippageBps": 100,
+   "priceImpactBps": 37,
+   "route": {
+    "kind": "single",
+    "extraNetworkCostNano": "1200000",
+    "legs": [
+     {
+      "dex": "dedust",
+      "venue": "dedust-v2",
+      "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+      "amountIn": "10000000009",
+      "amountOut": "400000000360",
+      "minAmountOut": "396000000357",
+      "priceImpactBps": 37,
+      "feeBps": 25
+     }
+    ]
+   },
+   "defaultPool": {
+    "dex": "stonfi",
+    "venue": "stonfi-v2",
+    "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+    "amountOut": "388000000349"
+   },
+   "savedNano": "309278350",
+   "transaction": {
+    "messageCount": 2,
+    "attachedNano": "10260000009",
+    "requiredBalanceNano": "10280000009",
+    "networkFeeNano": "20000000"
+   },
+   "fees": {
+    "platformFeeNano": "10000000",
+    "partnerFeeNano": "0",
+    "how": "separate-message"
+   },
+   "gramUsd": null,
+   "mustAccept": [],
+   "warnings": [],
+   "blockTime": 1797374999,
+   "launch": null
+  }
+ },
+ "build_expired": {
+  "method": "POST",
+  "path": "/v1/swap/build",
+  "body": {
+   "quoteId": "q2.b11FfeLYhctQ1N-v3dE63zyxsms050m36uHGcW3hk1nkLT3W_BHUGv0mF7Co7Z3-Fv8mS-LGvPcsOHOaJxPvs-H4smzRbstpcb99ejq4N_CQF6RrBsKEZuMmZ1Ua_bi9AOnOH48BPal6GjCZQqgXL6t48Nr0z5dLzvSnsKOOlfGWyGoivL5ZmBS4yBRUGaMIeooweMpO_b3fLXvI6vqvjkwuUnc1whPPZDCXlOavsSsjv700Z59xATU6BwcTDEetFZnLmnLTIiXGYFu8aoZqhZA7zO1kQAUknfnLj0brN6unZuHaR0puyrzdmPp9sCxf33yrp7w3W5yOAgDXyV0cyZw_-EOjkpKibkvr1-drxzQPWOsY9XDBtml3saX03GN2n3_WSIwyyNrKoX8pBZXFbsX7knSru4ngz3REiK7gU0QTe_k0_ILaecGK3tdealZgh0ldHI4ztsJDDXrs8EVlo4GzivBTUjvw0F4dxD71SNhCde-n4nT3T1ZP-2UFskCFD86UaaPn2eBEYic4jZ-wxK6b7MOIC-dVfFl5Mh_YKKnvRSu-yXzkKr-9silSFCTChcJoXl3cfZ74qf7gXujJ6GVT5JdPxVKtyvPvQeiTQ62gAWhm8_HNIUa51a1CBgNGJIwcRF7G6jrEAn6swbXT0kar9q8IlH1ON8DUYzdzFPf98eaaPFY",
+   "wallet": "UQAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIsAH"
+  },
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_3155b2693a530d44",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "quoteId": "q2.b11FfeLYhctQ1N-v3dE63zyxsms050m36uHGcW3hk1nkLT3W_BHUGv0mF7Co7Z3-Fv8mS-LGvPcsOHOaJxPvs-H4smzRbstpcb99ejq4N_CQF6RrBsKEZuMmZ1Ua_bi9AOnOH48BPal6GjCZQqgXL6t48Nr0z5dLzvSnsKOOlfGWyGoivL5ZmBS4yBRUGaMIeooweMpO_b3fLXvI6vqvjkwuUnc1whPPZDCXlOavsSsjv700Z59xATU6BwcTDEetFZnLmnLTIiXGYFu8aoZqhZA7zO1kQAUknfnLj0brN6unZuHaR0puyrzdmPp9sCxf33yrp7w3W5yOAgDXyV0cyZw_-EOjkpKibkvr1-drxzQPWOsY9XDBtml3saX03GN2n3_WSIwyyNrKoX8pBZXFbsX7knSru4ngz3REiK7gU0QTe_k0_ILaecGK3tdealZgh0ldHI4ztsJDDXrs8EVlo4GzivBTUjvw0F4dxD71SNhCde-n4nT3T1ZP-2UFskCFD86UaaPn2eBEYic4jZ-wxK6b7MOIC-dVfFl5Mh_YKKnvRSu-yXzkKr-9silSFCTChcJoXl3cfZ74qf7gXujJ6GVT5JdPxVKtyvPvQeiTQ62gAWhm8_HNIUa51a1CBgNGJIwcRF7G6jrEAn6swbXT0kar9q8IlH1ON8DUYzdzFPf98eaaPFY",
+   "buildId": "0579f157-276e-45ab-a39b-c63fe44753a8",
+   "trackId": "t1.gHZ9CpYrwGt9ubU0j74AuWpFSs1CvwYoha3niG2nSczcIfDXqWlvorm-BtCwtxbaT4QVxplGJ3Rrif6Cxm0mejkNHUPoZebfsSQR-uaQL-IJdC_gc_ay4MMXsB7g8FheDvLd5cCRwCEciAKiKdVNylz4IbmaVcybndDTDzK3QtSOziNEi0b6tpJm6qD-VQOU8gUujDc9PnYPYGpMgNccb7u-gbb8EBKu1S551xxhiojl7f7DjIeqJ3vieKMg5yIxOXbdB-JxsxuPiP4P_2fNe6Tcqf6ylm84VRyYkPSWXBMJitOvQDixcm0w9fiWMjF4Rn9XmA7EL_IoLe5B3SqsVx0cBJj1mgOyItgKJITfnX731rnOoI1GEBfITtJlipAOXNq-EQkyr54u42SFBiAKm0k8sOG1I1ReVmYROyRvwJII9-L6HPMi8VuRhZs7cL4Ix67PxAj1WtLGiFUt0YtpSHeeZmK_YpypVW6DsvTauvfrNIZ9jeC_SLQf0t6LjlXp13brhMuIcqyicGNA_HTd6-i0PFR2YVLGunsNlFay2DduaBZMtpqpu5V5IOi6FYvBrvaQJSGv5in-Pg0NEvvr4xqmDORYC2kKsPLSNg",
+   "wallet": {
+    "address": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "friendly": "UQAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIsAH"
+   },
+   "side": "buy",
+   "amountIn": "10000000009",
+   "amountOut": "400000000360",
+   "minAmountOut": "396000000357",
+   "priceImpactBps": 37,
+   "route": {
+    "kind": "single",
+    "extraNetworkCostNano": "1200000",
+    "legs": [
+     {
+      "dex": "dedust",
+      "venue": "dedust-v2",
+      "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+      "amountIn": "10000000009",
+      "amountOut": "400000000360",
+      "minAmountOut": "396000000357",
+      "priceImpactBps": 37,
+      "feeBps": 25
+     }
+    ]
+   },
+   "queryIds": [
+    "24663237437351002"
+   ],
+   "fees": {
+    "platformFeeNano": "10000000",
+    "partnerFeeNano": "0",
+    "how": "separate-message"
+   },
+   "attachedNano": "10260000009",
+   "requiredBalanceNano": "10280000009",
+   "networkFeeNano": "20000000",
+   "transaction": {
+    "validUntil": 1798223322,
+    "from": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "network": "-239",
+    "messages": [
+     {
+      "address": "EQDa4VOnTYlLvDJ0gZjNYm5PXfSmmtL6Vs6A_CZEtXCNICq_",
+      "amount": "10250000009",
+      "payload": "te6cckEBAgEAQwABceoGGF0AV58VcnbkWlAlQL5AmACrDF/G7mdotyvOhqJeqodaC3zXUPYpcJXqSjaBITLixlXDNweWVAEACQAAAAACBuQ+rQ=="
+     },
+     {
+      "address": "EQB3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3dxGx",
+      "amount": "10000000",
+      "payload": "te6cckEBAQEANwAAagAAAAAxU2hvdCBmZWUgwrcgMDU3OWYxNTctMjc2ZS00NWFiLWEzOWItYzYzZmU0NDc1M2E4hWNJiw=="
+     }
+    ]
+   },
+   "warnings": []
+  }
+ },
+ "track_expired_first": {
+  "method": "POST",
+  "path": "/v1/swap/track",
+  "body": {
+   "trackId": "t1.gHZ9CpYrwGt9ubU0j74AuWpFSs1CvwYoha3niG2nSczcIfDXqWlvorm-BtCwtxbaT4QVxplGJ3Rrif6Cxm0mejkNHUPoZebfsSQR-uaQL-IJdC_gc_ay4MMXsB7g8FheDvLd5cCRwCEciAKiKdVNylz4IbmaVcybndDTDzK3QtSOziNEi0b6tpJm6qD-VQOU8gUujDc9PnYPYGpMgNccb7u-gbb8EBKu1S551xxhiojl7f7DjIeqJ3vieKMg5yIxOXbdB-JxsxuPiP4P_2fNe6Tcqf6ylm84VRyYkPSWXBMJitOvQDixcm0w9fiWMjF4Rn9XmA7EL_IoLe5B3SqsVx0cBJj1mgOyItgKJITfnX731rnOoI1GEBfITtJlipAOXNq-EQkyr54u42SFBiAKm0k8sOG1I1ReVmYROyRvwJII9-L6HPMi8VuRhZs7cL4Ix67PxAj1WtLGiFUt0YtpSHeeZmK_YpypVW6DsvTauvfrNIZ9jeC_SLQf0t6LjlXp13brhMuIcqyicGNA_HTd6-i0PFR2YVLGunsNlFay2DduaBZMtpqpu5V5IOi6FYvBrvaQJSGv5in-Pg0NEvvr4xqmDORYC2kKsPLSNg"
+  },
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_c0b0c41d24449934",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "status": "pending",
+   "final": false,
+   "received": [],
+   "returned": [],
+   "legs": [
+    {
+     "queryId": "24663237437351002",
+     "dex": "dedust",
+     "status": "pending",
+     "received": null,
+     "reason": null
+    }
+   ],
+   "txHash": null,
+   "validUntil": 1798223322,
+   "updatedAt": 1798223202
+  }
+ },
+ "track_expired": {
+  "method": "POST",
+  "path": "/v1/swap/track",
+  "body": {
+   "trackId": "t1.gHZ9CpYrwGt9ubU0j74AuWpFSs1CvwYoha3niG2nSczcIfDXqWlvorm-BtCwtxbaT4QVxplGJ3Rrif6Cxm0mejkNHUPoZebfsSQR-uaQL-IJdC_gc_ay4MMXsB7g8FheDvLd5cCRwCEciAKiKdVNylz4IbmaVcybndDTDzK3QtSOziNEi0b6tpJm6qD-VQOU8gUujDc9PnYPYGpMgNccb7u-gbb8EBKu1S551xxhiojl7f7DjIeqJ3vieKMg5yIxOXbdB-JxsxuPiP4P_2fNe6Tcqf6ylm84VRyYkPSWXBMJitOvQDixcm0w9fiWMjF4Rn9XmA7EL_IoLe5B3SqsVx0cBJj1mgOyItgKJITfnX731rnOoI1GEBfITtJlipAOXNq-EQkyr54u42SFBiAKm0k8sOG1I1ReVmYROyRvwJII9-L6HPMi8VuRhZs7cL4Ix67PxAj1WtLGiFUt0YtpSHeeZmK_YpypVW6DsvTauvfrNIZ9jeC_SLQf0t6LjlXp13brhMuIcqyicGNA_HTd6-i0PFR2YVLGunsNlFay2DduaBZMtpqpu5V5IOi6FYvBrvaQJSGv5in-Pg0NEvvr4xqmDORYC2kKsPLSNg"
+  },
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_fc1d006765f92a88",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4998",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "status": "expired",
+   "final": true,
+   "received": [],
+   "returned": [],
+   "legs": [
+    {
+     "queryId": "24663237437351002",
+     "dex": "dedust",
+     "status": "failed",
+     "received": null,
+     "reason": null
+    }
+   ],
+   "txHash": null,
+   "validUntil": 1798223322,
+   "updatedAt": 1798223202
+  }
+ },
+ "unlock": {
+  "method": "POST",
+  "path": "/v1/swap/unlock",
+  "body": {
+   "wallet": "0:2e4a61b7b4b9b637efb2dc19b9158b82a564621481c0a7fee13af49a22e31a82",
+   "token": "0:44968a2626903b56b78d15342fc639cfd02e4ea4119264196be614d67866b862"
+  },
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_6b59899988f1e6eb",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "locked": true,
+   "transaction": {
+    "validUntil": 1798223502,
+    "from": "0:2e4a61b7b4b9b637efb2dc19b9158b82a564621481c0a7fee13af49a22e31a82",
+    "network": "-239",
+    "messages": [
+     {
+      "address": "EQArxMw2LxDeoqaTnG8ZG2Ap3qHA0qvhIb_ZGryetkDNkN5B",
+      "amount": "50000000",
+      "payload": "te6cckEBAQEADgAAGPD9ULsv9tRkU4FDlGX8/o8="
+     }
+    ]
+   },
+   "trackId": "t1.9TgLq-UjjLRLzYy2tBRte2gQB7D9xwjSSzihv1iuWgGg5d6jSwmiwfN7V2wc6pN8vSb4D760Cfeu4HoaAOIz0y5ORj--fn80L3k_7frISpfoAl2mGdF2J4ZcjGgWN7O9gbHvX4QyaelebDajhI9xQ-DVFik_N4ijauDbVBQ72BGN8_wO0xyeuAAtcYIcSvM3mTu1pDu4_adQTyAkwydgsiyotm3RqcF-v06IyvPOOLxC7EY3KtY5IwjNSgyRkb6no3snrz78izHgC4v0jVYURx6quvFyCEBV2qsHmI1rMpFYf3qMiqQZyO_R3SsOF4ZrNY1Km6bBAroq_-aL2YUGjAmWfDeztbPHGEPkH1pGpT8lXb3DSFt4UMrD8x6mn7PtqV4zgcU3bs_-r344qo7ucPCCsMA6DHIu6G1PnntGXoe_q7yIkBanvxL04V4CwyR4E0KsOV31-6VZXo3MRe5mSi57DR4BAoIR8R7sxsKoteQgdzEeXVkZCA"
+  }
+ },
+ "unlock_none": {
+  "method": "POST",
+  "path": "/v1/swap/unlock",
+  "body": {
+   "wallet": "UQAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIsAH",
+   "token": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j"
+  },
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_f64d4dae905b940a",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "locked": false,
+   "transaction": null,
+   "trackId": null
+  }
+ },
+ "track_unlock_first": {
+  "method": "POST",
+  "path": "/v1/swap/track",
+  "body": {
+   "trackId": "t1.9TgLq-UjjLRLzYy2tBRte2gQB7D9xwjSSzihv1iuWgGg5d6jSwmiwfN7V2wc6pN8vSb4D760Cfeu4HoaAOIz0y5ORj--fn80L3k_7frISpfoAl2mGdF2J4ZcjGgWN7O9gbHvX4QyaelebDajhI9xQ-DVFik_N4ijauDbVBQ72BGN8_wO0xyeuAAtcYIcSvM3mTu1pDu4_adQTyAkwydgsiyotm3RqcF-v06IyvPOOLxC7EY3KtY5IwjNSgyRkb6no3snrz78izHgC4v0jVYURx6quvFyCEBV2qsHmI1rMpFYf3qMiqQZyO_R3SsOF4ZrNY1Km6bBAroq_-aL2YUGjAmWfDeztbPHGEPkH1pGpT8lXb3DSFt4UMrD8x6mn7PtqV4zgcU3bs_-r344qo7ucPCCsMA6DHIu6G1PnntGXoe_q7yIkBanvxL04V4CwyR4E0KsOV31-6VZXo3MRe5mSi57DR4BAoIR8R7sxsKoteQgdzEeXVkZCA"
+  },
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_3d20281adfde17c6",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "status": "pending",
+   "final": false,
+   "received": [],
+   "returned": [],
+   "legs": [
+    {
+     "queryId": "3456183291416232852",
+     "dex": "blum-unlock",
+     "status": "pending",
+     "received": null,
+     "reason": null
+    }
+   ],
+   "txHash": null,
+   "validUntil": 1798223502,
+   "updatedAt": 1798223202
+  }
+ },
+ "track_unlock": {
+  "method": "POST",
+  "path": "/v1/swap/track",
+  "body": {
+   "trackId": "t1.9TgLq-UjjLRLzYy2tBRte2gQB7D9xwjSSzihv1iuWgGg5d6jSwmiwfN7V2wc6pN8vSb4D760Cfeu4HoaAOIz0y5ORj--fn80L3k_7frISpfoAl2mGdF2J4ZcjGgWN7O9gbHvX4QyaelebDajhI9xQ-DVFik_N4ijauDbVBQ72BGN8_wO0xyeuAAtcYIcSvM3mTu1pDu4_adQTyAkwydgsiyotm3RqcF-v06IyvPOOLxC7EY3KtY5IwjNSgyRkb6no3snrz78izHgC4v0jVYURx6quvFyCEBV2qsHmI1rMpFYf3qMiqQZyO_R3SsOF4ZrNY1Km6bBAroq_-aL2YUGjAmWfDeztbPHGEPkH1pGpT8lXb3DSFt4UMrD8x6mn7PtqV4zgcU3bs_-r344qo7ucPCCsMA6DHIu6G1PnntGXoe_q7yIkBanvxL04V4CwyR4E0KsOV31-6VZXo3MRe5mSi57DR4BAoIR8R7sxsKoteQgdzEeXVkZCA"
+  },
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_ba16a791e55e925c",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "status": "success",
+   "final": true,
+   "received": [],
+   "returned": [],
+   "legs": [
+    {
+     "queryId": "3456183291416232852",
+     "dex": "blum-unlock",
+     "status": "success",
+     "received": null,
+     "reason": null
+    }
+   ],
+   "txHash": "abababababababababababababababababababababababababababababababab",
+   "validUntil": 1798223502,
+   "updatedAt": 1798223202
+  }
+ },
+ "me": {
+  "method": "GET",
+  "path": "/v1/me",
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_3e870580b2e6a023",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "kind": "partner",
+   "scopes": [
+    "catalog",
+    "quote",
+    "build",
+    "track"
+   ],
+   "limits": {
+    "quote": {
+     "limit": 5000,
+     "windowSeconds": 5
+    },
+    "venues": {
+     "limit": 5000,
+     "windowSeconds": 5
+    },
+    "build": {
+     "limit": 5000,
+     "windowSeconds": 5
+    },
+    "track": {
+     "limit": 5000,
+     "windowSeconds": 5
+    },
+    "balances": {
+     "limit": 5000,
+     "windowSeconds": 5
+    },
+    "catalog": {
+     "limit": 5000,
+     "windowSeconds": 5
+    },
+    "newCoin": {
+     "limit": 5000,
+     "windowSeconds": 5
+    },
+    "atOnce": 100
+   },
+   "fee": {
+    "platformBps": 10,
+    "platformMinNano": "10000000",
+    "partnerBps": 50,
+    "partnerFeeTo": "0:7878787878787878787878787878787878787878787878787878787878787878"
+   },
+   "used": null
+  }
+ },
+ "me_free": {
+  "method": "GET",
+  "path": "/v1/me",
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_279834d02e87827e",
+   "ratelimit-limit": "1",
+   "ratelimit-remaining": "0",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "kind": "free",
+   "scopes": [
+    "catalog"
+   ],
+   "limits": {
+    "quote": {
+     "limit": 5000,
+     "windowSeconds": 5
+    },
+    "venues": {
+     "limit": 5000,
+     "windowSeconds": 5
+    },
+    "build": {
+     "limit": 5000,
+     "windowSeconds": 5
+    },
+    "track": {
+     "limit": 5000,
+     "windowSeconds": 5
+    },
+    "balances": {
+     "limit": 5000,
+     "windowSeconds": 5
+    },
+    "catalog": {
+     "limit": 1,
+     "windowSeconds": 1
+    },
+    "newCoin": {
+     "limit": 5000,
+     "windowSeconds": 5
+    },
+    "atOnce": 100
+   },
+   "fee": {
+    "platformBps": 10,
+    "platformMinNano": "10000000",
+    "partnerBps": 0,
+    "partnerFeeTo": null
+   },
+   "used": null
+  }
+ },
+ "error_400": {
+  "method": "GET",
+  "path": "/v1/quote?from=native&to=EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j&amount=1.5",
+  "status": 400,
+  "headers": {
+   "x-request-id": "r_61cbac9ee7eea34d",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "error": {
+    "code": "invalid_request",
+    "message": "amount must be a positive integer string of base units (no sign, no decimals, no leading zeros)",
+    "requestId": "r_61cbac9ee7eea34d",
+    "details": {
+     "field": "amount"
+    }
+   }
+  }
+ },
+ "error_401": {
+  "method": "GET",
+  "path": "/v1/quote?from=native&to=EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j&amount=1000",
+  "status": 401,
+  "headers": {
+   "x-request-id": "r_7ed68f2608b0b12d"
+  },
+  "answer": {
+   "error": {
+    "code": "unauthorized",
+    "message": "a valid API key is required",
+    "requestId": "r_7ed68f2608b0b12d"
+   }
+  }
+ },
+ "error_403": {
+  "method": "GET",
+  "path": "/v1/pools?token=EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+  "status": 403,
+  "headers": {
+   "x-request-id": "r_b634b8f80e08d0ea"
+  },
+  "answer": {
+   "error": {
+    "code": "forbidden",
+    "message": "this caller may not do that",
+    "requestId": "r_b634b8f80e08d0ea",
+    "details": {
+     "reason": "scope"
+    }
+   }
+  }
+ },
+ "error_404": {
+  "method": "GET",
+  "path": "/v1/tokens/EQBERERERERERERERERERERERERERERERERERERERERERGpg",
+  "status": 404,
+  "headers": {
+   "x-request-id": "r_40cc14da88c11859",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "error": {
+    "code": "not_found",
+    "message": "no token with a GRAM market at this address",
+    "requestId": "r_40cc14da88c11859"
+   }
+  }
+ },
+ "error_422": {
+  "method": "GET",
+  "path": "/v1/quote?from=native&to=EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j&amount=10000000005",
+  "status": 422,
+  "headers": {
+   "x-request-id": "r_f7b54d83326cec22",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "error": {
+    "code": "no_market",
+    "message": "this coin has no market against GRAM",
+    "requestId": "r_f7b54d83326cec22"
+   }
+  }
+ },
+ "error_503": {
+  "method": "GET",
+  "path": "/v1/quote?from=native&to=EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j&amount=10000000006",
+  "status": 503,
+  "headers": {
+   "x-request-id": "r_25b3e068c36a62cd",
+   "retry-after": "1",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "error": {
+    "code": "unavailable",
+    "message": "cannot be answered right now, try again shortly",
+    "requestId": "r_25b3e068c36a62cd",
+    "details": {
+     "reason": "busy"
+    }
+   }
+  }
+ },
+ "quote_moving": {
+  "method": "GET",
+  "path": "/v1/quote?from=native&to=EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j&amount=10000000007&wallet=UQAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIsAH",
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_992b4ef021fc2dc6",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4998",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "quoteId": "q2.XsFCxxTRO98tnuGXFSX0XOaZSchSQLImp1UNJU284eLCOhUJ9w5gJJvqQQmQZzAGjWQzJ1iXhH1GJ6nyosWWuTXcx-pb9R_HPuFHNlmC4k1YjtXp7qB5TG_Jl0RDw1tI7MugZjyFv0xO4C2CdPeFADahfWANhx3va12LHgkC5nhY5WdGAIP32X-hXuCDP0lK973bVWbXwzocfEHWLri1Vbht-qKvNPsG5VGHFnLqq0eoVLggjVDhcNKTaq2m9wHRuKeV6y4uplWLW-g8cbHsMPk4pYDRSkpIcb6li1OwKMuvjcOujjd-b_BI2BpuMrVAv-WNJQR7lRcAZbyAobLpF4AtAPIr0OVeDG8KcYUqXpIdHFi-p7YyWsao2vP87_XppOgwAcQ-KepqHaatQ6zI8k9gBUfjuoXX1ZoCJyntrUgcWXidiYuipkPMtiITnX5I1Gm6Ki8nvU_pZ5TwKwwMHk4tm-tjcCLOCstzVPivuoHG7Z3278kWxfZg2JE7ezWfeGNHU0DtAFSjWet56fSxs5WqpczNWu2NWSDpGeHDr1VbxAusu_xf4IFlJrgeatWGHM4t67OZrnqAcl3jMf4PHWSJ_oaVy2wu6gFahQk4QmmuNMlc3wgZS03rV0J9siXU6_tqh2AjqAfdyKaeI5D9i3Et2absBjHFWtbULVdkCvvy4ezQdbI",
+   "expiresAt": 1798223232,
+   "side": "buy",
+   "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+   "from": {
+    "asset": "native",
+    "symbol": "GRAM",
+    "decimals": 9
+   },
+   "to": {
+    "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+    "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+    "symbol": "JURY",
+    "decimals": 9,
+    "imitates": null,
+    "check": {
+     "verdict": "ok",
+     "buyTaxBps": 0,
+     "sellTaxBps": 0
+    }
+   },
+   "amountIn": "10000000007",
+   "amountOut": "400000000280",
+   "minAmountOut": "396000000278",
+   "slippageBps": 100,
+   "priceImpactBps": 37,
+   "route": {
+    "kind": "single",
+    "extraNetworkCostNano": "1200000",
+    "legs": [
+     {
+      "dex": "dedust",
+      "venue": "dedust-v2",
+      "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+      "amountIn": "10000000007",
+      "amountOut": "400000000280",
+      "minAmountOut": "396000000278",
+      "priceImpactBps": 37,
+      "feeBps": 25
+     }
+    ]
+   },
+   "defaultPool": {
+    "dex": "stonfi",
+    "venue": "stonfi-v2",
+    "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+    "amountOut": "388000000271"
+   },
+   "savedNano": "309278350",
+   "transaction": {
+    "messageCount": 2,
+    "attachedNano": "10260000007",
+    "requiredBalanceNano": "10280000007",
+    "networkFeeNano": "20000000"
+   },
+   "fees": {
+    "platformFeeNano": "10000000",
+    "partnerFeeNano": "0",
+    "how": "separate-message"
+   },
+   "gramUsd": null,
+   "mustAccept": [],
+   "warnings": [],
+   "blockTime": 1797374999,
+   "launch": null
+  }
+ },
+ "error_409": {
+  "method": "POST",
+  "path": "/v1/swap/build",
+  "body": {
+   "quoteId": "q2.XsFCxxTRO98tnuGXFSX0XOaZSchSQLImp1UNJU284eLCOhUJ9w5gJJvqQQmQZzAGjWQzJ1iXhH1GJ6nyosWWuTXcx-pb9R_HPuFHNlmC4k1YjtXp7qB5TG_Jl0RDw1tI7MugZjyFv0xO4C2CdPeFADahfWANhx3va12LHgkC5nhY5WdGAIP32X-hXuCDP0lK973bVWbXwzocfEHWLri1Vbht-qKvNPsG5VGHFnLqq0eoVLggjVDhcNKTaq2m9wHRuKeV6y4uplWLW-g8cbHsMPk4pYDRSkpIcb6li1OwKMuvjcOujjd-b_BI2BpuMrVAv-WNJQR7lRcAZbyAobLpF4AtAPIr0OVeDG8KcYUqXpIdHFi-p7YyWsao2vP87_XppOgwAcQ-KepqHaatQ6zI8k9gBUfjuoXX1ZoCJyntrUgcWXidiYuipkPMtiITnX5I1Gm6Ki8nvU_pZ5TwKwwMHk4tm-tjcCLOCstzVPivuoHG7Z3278kWxfZg2JE7ezWfeGNHU0DtAFSjWet56fSxs5WqpczNWu2NWSDpGeHDr1VbxAusu_xf4IFlJrgeatWGHM4t67OZrnqAcl3jMf4PHWSJ_oaVy2wu6gFahQk4QmmuNMlc3wgZS03rV0J9siXU6_tqh2AjqAfdyKaeI5D9i3Et2absBjHFWtbULVdkCvvy4ezQdbI",
+   "wallet": "UQAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIsAH"
+  },
+  "status": 409,
+  "headers": {
+   "x-request-id": "r_da5e4f123d53d095",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "error": {
+    "code": "quote_moved",
+    "message": "the price moved: ask for a new quote",
+    "requestId": "r_da5e4f123d53d095",
+    "details": {
+     "reason": "price",
+     "amountOut": "1",
+     "minAmountOut": "2"
+    }
+   }
+  }
+ },
+ "quote_risk": {
+  "method": "GET",
+  "path": "/v1/quote?from=native&to=EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j&amount=10000001003&wallet=UQAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIsAH",
+  "status": 200,
+  "headers": {
+   "x-request-id": "r_1326b82bf1299ad1",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4998",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "quoteId": "q2.5XeNFSqisS6tlLiZK9kimIPjqqYj2nCNGKJ6HHYe6LZRmi28hmszoQoXRx4SKKppjY5ALt4DC7ek99vJOL_DAbjFeDGSWWm4-wFzyYRfXOFiFtVI5JfGCRAq5JV_nZijvR4DjwhwaKURQMg69t9Oxa473PTYNgKlJaAv7Zi_fSs8bJ5nHz5X_e9UM5l7ou8nVuoZbqUf6k8afKcSd2v53qQpw_NFYFVkY7VnCpZ1HvDI9QMRxPVrFPRmF-UcQyzItHKWcPJzBaIB0CTvblHCaRMrQTN_4g45fdffR5w2r1XpAIJ0o5CalUq7vaD3qbpG_DejYEAPP5yo_Dt_trUVfj_w-NEOeeVG2ift4eh2TVkCVSjLHHp9ub_Uf6IhnH9oOhm8dzniIQXHRe8KwnHRxHMAs9xtR5nFyLKMHXIys5cmyfcnmXu9AyQYfcXLDgi-3ymTcc5DSrMPtAz3om1rsLSkdJ1i7QDE_RwEj4YMp_PDhMzzc-WGuusq6NakX7DiyaM9_oBlmzZM9y-Iz_ccjtCMxQmZwNm7R8Gnrc8FWl1SMdP464rNO5HAkW7mpA4oqpRq0qEvDR4RvdRqr3ZqyJ_cmw_6P4Q9cm_WjLW-FVgOT_V-WLTM-9YDqwvBq09G_k7jG348iLeHScatk6cGVH0Lhe51eDZ7lZ_vWSdWaJ3-tzs3KGeW1_lh-7J9ui9N",
+   "expiresAt": 1798223232,
+   "side": "buy",
+   "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+   "from": {
+    "asset": "native",
+    "symbol": "GRAM",
+    "decimals": 9
+   },
+   "to": {
+    "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+    "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+    "symbol": "JURY",
+    "decimals": 9,
+    "imitates": null,
+    "check": {
+     "verdict": "honeypot",
+     "buyTaxBps": 0,
+     "sellTaxBps": null
+    }
+   },
+   "amountIn": "10000001003",
+   "amountOut": "400000040120",
+   "minAmountOut": "396000039719",
+   "slippageBps": 100,
+   "priceImpactBps": 37,
+   "route": {
+    "kind": "single",
+    "extraNetworkCostNano": "1200000",
+    "legs": [
+     {
+      "dex": "dedust",
+      "venue": "dedust-v2",
+      "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+      "amountIn": "10000001003",
+      "amountOut": "400000040120",
+      "minAmountOut": "396000039719",
+      "priceImpactBps": 37,
+      "feeBps": 25
+     }
+    ]
+   },
+   "defaultPool": {
+    "dex": "stonfi",
+    "venue": "stonfi-v2",
+    "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+    "amountOut": "388000038916"
+   },
+   "savedNano": "309278381",
+   "transaction": {
+    "messageCount": 2,
+    "attachedNano": "10260001004",
+    "requiredBalanceNano": "10280001004",
+    "networkFeeNano": "20000000"
+   },
+   "fees": {
+    "platformFeeNano": "10000001",
+    "partnerFeeNano": "0",
+    "how": "separate-message"
+   },
+   "gramUsd": null,
+   "mustAccept": [
+    "honeypot"
+   ],
+   "warnings": [
+    "honeypot"
+   ],
+   "blockTime": 1797374999,
+   "launch": null
+  }
+ },
+ "error_409_risk": {
+  "method": "POST",
+  "path": "/v1/swap/build",
+  "body": {
+   "quoteId": "q2.5XeNFSqisS6tlLiZK9kimIPjqqYj2nCNGKJ6HHYe6LZRmi28hmszoQoXRx4SKKppjY5ALt4DC7ek99vJOL_DAbjFeDGSWWm4-wFzyYRfXOFiFtVI5JfGCRAq5JV_nZijvR4DjwhwaKURQMg69t9Oxa473PTYNgKlJaAv7Zi_fSs8bJ5nHz5X_e9UM5l7ou8nVuoZbqUf6k8afKcSd2v53qQpw_NFYFVkY7VnCpZ1HvDI9QMRxPVrFPRmF-UcQyzItHKWcPJzBaIB0CTvblHCaRMrQTN_4g45fdffR5w2r1XpAIJ0o5CalUq7vaD3qbpG_DejYEAPP5yo_Dt_trUVfj_w-NEOeeVG2ift4eh2TVkCVSjLHHp9ub_Uf6IhnH9oOhm8dzniIQXHRe8KwnHRxHMAs9xtR5nFyLKMHXIys5cmyfcnmXu9AyQYfcXLDgi-3ymTcc5DSrMPtAz3om1rsLSkdJ1i7QDE_RwEj4YMp_PDhMzzc-WGuusq6NakX7DiyaM9_oBlmzZM9y-Iz_ccjtCMxQmZwNm7R8Gnrc8FWl1SMdP464rNO5HAkW7mpA4oqpRq0qEvDR4RvdRqr3ZqyJ_cmw_6P4Q9cm_WjLW-FVgOT_V-WLTM-9YDqwvBq09G_k7jG348iLeHScatk6cGVH0Lhe51eDZ7lZ_vWSdWaJ3-tzs3KGeW1_lh-7J9ui9N",
+   "wallet": "UQAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIsAH"
+  },
+  "status": 409,
+  "headers": {
+   "x-request-id": "r_66a12ff59312866b",
+   "ratelimit-limit": "5000",
+   "ratelimit-remaining": "4999",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "error": {
+    "code": "risk_not_accepted",
+    "message": "the risks in `mustAccept` were not accepted",
+    "requestId": "r_66a12ff59312866b",
+    "details": {
+     "needed": [
+      "honeypot"
+     ]
+    }
+   }
+  }
+ },
+ "tokens_slow": {
+  "method": "GET",
+  "path": "/v1/tokens?limit=1",
+  "status": 429,
+  "headers": {
+   "x-request-id": "r_75c53883cc3f325d",
+   "retry-after": "1",
+   "ratelimit-limit": "1",
+   "ratelimit-remaining": "0",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "error": {
+    "code": "rate_limited",
+    "message": "too many requests",
+    "requestId": "r_75c53883cc3f325d"
+   }
+  }
+ },
+ "error_429": {
+  "method": "GET",
+  "path": "/v1/tokens?limit=1",
+  "status": 429,
+  "headers": {
+   "x-request-id": "r_4a5b1ac22bc4ef00",
+   "retry-after": "1",
+   "ratelimit-limit": "1",
+   "ratelimit-remaining": "0",
+   "ratelimit-reset": "1"
+  },
+  "answer": {
+   "error": {
+    "code": "rate_limited",
+    "message": "too many requests",
+    "requestId": "r_4a5b1ac22bc4ef00"
+   }
+  }
+ }
+}

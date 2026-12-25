@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pepegun-1shot"
+version = "1.0.0rc1"
+description = "Swaps on TON at the best price over six exchanges at once: a quote, a transaction checked against the chain, and the end of it. Your wallet signs, nobody holds your coins."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+dependencies = []
+keywords = ["ton", "gram", "swap", "dex", "aggregator", "tonconnect", "jetton", "stonfi", "dedust", "1shot"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Framework :: AsyncIO",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3 :: Only",
+  "Typing :: Typed",
+]
+
+[project.optional-dependencies]
+# a wallet with a key of its own (pepegun_oneshot.ton): the signature
+ton = ["cryptography>=41"]
+
+[project.urls]
+Homepage = "https://pepegun.app"
+Documentation = "https://docs.pepegun.app/en/api"
+Source = "https://github.com/PepeGunLab/1Shot/tree/main/python"
+Changes = "https://github.com/PepeGunLab/1Shot/blob/main/python/CHANGELOG.md"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+pepegun_oneshot = ["py.typed", "verify/constants.json", "words.json"]
+
+[tool.ruff]
+line-length = 220
+target-version = "py39"
+
+[tool.mypy]
+strict = true
+warn_return_any = false  # (a flow is run by one driver for every answer: what it brings stands in the signatures of the clients)
+files = ["src"]
+
+[[tool.mypy.overrides]]
+module = ["aiohttp", "nacl.*", "cryptography.*"]  # yours, when you use them
+ignore_missing_imports = true

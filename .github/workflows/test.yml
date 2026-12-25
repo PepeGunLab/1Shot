@@ -1,0 +1,45 @@
+name: test
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: true }
+
+jobs:
+  typescript:
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { node: [20, 22, 24] } }
+    defaults: { run: { working-directory: typescript } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: "${{ matrix.node }}" }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: node -e "require('./dist/cjs/index.js'); import('./dist/esm/index.js').then((m) => { if (!m.OneShot) process.exit(1); })"
+
+  python:
+    runs-on: ${{ matrix.python == '3.9' && 'ubuntu-22.04' || 'ubuntu-latest' }} # (3.9 is not on the newest machines any more)
+    strategy: { fail-fast: false, matrix: { python: ["3.9", "3.11", "3.13", "3.14"] } }
+    defaults: { run: { working-directory: python } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "${{ matrix.python }}" }
+      - run: python -m unittest discover -s tests
+      - run: pip install build mypy && python -m build && mypy src/pepegun_oneshot || [ "${{ matrix.python }}" = "3.9" ]
+      - run: pip install "$(ls dist/*.whl)[ton]" && cd / && python -c "import pepegun_oneshot.ton, pepegun_oneshot.stream, pepegun_oneshot.verify"
+
+  go:
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { go: ["1.22", stable] } }
+    defaults: { run: { working-directory: go } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with: { go-version: "${{ matrix.go }}", cache: false }
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...

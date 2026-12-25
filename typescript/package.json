@@ -1,0 +1,35 @@
+{
+  "name": "@pepegun/1shot",
+  "version": "1.0.0-rc.1",
+  "description": "Swaps on TON at the best price over six exchanges at once: a quote, a transaction checked against the chain, and the end of it. Your wallet signs, nobody holds your coins.",
+  "keywords": ["ton", "gram", "swap", "dex", "aggregator", "tonconnect", "jetton", "stonfi", "dedust", "1shot"],
+  "homepage": "https://docs.pepegun.app/en/api",
+  "repository": { "type": "git", "url": "git+https://github.com/PepeGunLab/1Shot.git", "directory": "typescript" },
+  "bugs": "https://github.com/PepeGunLab/1Shot/issues",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "engines": { "node": ">=18" },
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/cjs/index.d.ts",
+  "typesVersions": { "*": { "verify": ["./dist/cjs/verify/index.d.ts"], "stream": ["./dist/cjs/stream.d.ts"], "words": ["./dist/cjs/words.d.ts"], "ton": ["./dist/cjs/ton.d.ts"] } },
+  "exports": {
+    ".": { "import": { "types": "./dist/esm/index.d.ts", "default": "./dist/esm/index.js" }, "require": { "types": "./dist/cjs/index.d.ts", "default": "./dist/cjs/index.js" } },
+    "./verify": { "import": { "types": "./dist/esm/verify/index.d.ts", "default": "./dist/esm/verify/index.js" }, "require": { "types": "./dist/cjs/verify/index.d.ts", "default": "./dist/cjs/verify/index.js" } },
+    "./stream": { "import": { "types": "./dist/esm/stream.d.ts", "default": "./dist/esm/stream.js" }, "require": { "types": "./dist/cjs/stream.d.ts", "default": "./dist/cjs/stream.js" } },
+    "./words": { "import": { "types": "./dist/esm/words.d.ts", "default": "./dist/esm/words.js" }, "require": { "types": "./dist/cjs/words.d.ts", "default": "./dist/cjs/words.js" } },
+    "./ton": { "import": { "types": "./dist/esm/ton.d.ts", "default": "./dist/esm/ton.js" }, "require": { "types": "./dist/cjs/ton.d.ts", "default": "./dist/cjs/ton.js" } },
+    "./package.json": "./package.json"
+  },
+  "files": ["dist", "README.md", "CHANGELOG.md", "LICENSE"],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --import tsx test/client-test.ts && node --import tsx test/verify-test.ts && node --import tsx test/reads-test.ts && node --import tsx test/answers-test.ts && node --import tsx test/words-test.ts && node --import tsx test/miniapp-test.ts && node --import tsx test/package-test.ts",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "peerDependencies": { "@ton/core": ">=0.60.0", "@ton/crypto": ">=3.2.0", "@ton/ton": ">=15.0.0" },
+  "peerDependenciesMeta": { "@ton/core": { "optional": true }, "@ton/crypto": { "optional": true }, "@ton/ton": { "optional": true } },
+  "devDependencies": { "@ton/core": "^0.63.0", "@ton/crypto": "^4.0.0", "@ton/ton": "^16.3.0", "@types/node": "^22.0.0", "tsx": "^4.20.0", "typescript": "^5.9.0" }
+}

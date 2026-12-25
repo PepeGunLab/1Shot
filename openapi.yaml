@@ -1,0 +1,1156 @@
+openapi: 3.1.0
+info:
+  title: PepeGun 1Shot API
+  version: 0.9.1
+  summary: Best-execution swaps on TON, non-custodial — quote, build unsigned messages, sign with your own wallet.
+  description: |
+    The 1Shot API gives wallets, bots, dApps and aggregators the swap execution of the PepeGun trading bot
+    ("1Shot": best pool, split across pools, hub routes, launchpad curves) as **unsigned messages** for the
+    caller's own wallet. PepeGun never holds a key and never broadcasts.
+
+    Flow: `GET /v1/quote` with the sender's `wallet` → `POST /v1/swap/build` → sign and send `transaction` with TonConnect
+    (`tonConnectUI.sendTransaction(transaction)`) or with your own key → `POST /v1/swap/track` until `final`.
+
+    Conventions:
+    * Amounts are **decimal strings of base units** (nanoGRAM for the native coin, raw jetton units).
+    * Assets: `native` (GRAM, the chain's native coin) or a jetton **master address** in any standard form.
+    * Addresses in responses: raw `0:<hex>` plus a user-friendly form.
+    * Times are unix seconds.
+    * Unknown request fields are rejected; clients must ignore unknown response fields and unknown enum values.
+    * An answer says nothing about the server: a refusal carries its `code`, one fixed text and, where it helps, a `reason` from a short list.
+
+    From a browser: a page of an allowed origin (`https://pepegun.app` and the previews the server is configured with) needs
+    **no key** — send none. The browser's own `Origin` header admits it; the limits are then per visitor address
+    (`429` + `Retry-After`), and another origin gets `403`. CORS answers `GET` and JSON `POST` with a preflight cached 10 minutes.
+
+    What the wallet receives: `amountOut` and `minAmountOut` of a quote and a build are **net of the fees** in `fees`.
+  contact:
+    name: PepeGun
+    url: https://pepegun.app
+  license:
+    name: Proprietary
+    identifier: LicenseRef-Pepegun-Proprietary
+servers:
+  - url: https://api.pepegun.app
+security:
+  - bearerAuth: []
+  - apiKeyHeader: []
+  - {} # a page of an allowed origin (see the description)
+tags:
+  - name: Health
+  - name: Catalog
+  - name: Swap
+  - name: Site
+    description: What the website's swap window asks beside a swap.
+paths:
+  /v1/health:
+    get:
+      tags: [Health]
+      operationId: getHealth
+      summary: Does it answer
+      security: []
+      responses:
+        '200':
+          description: The server answers. `status` is `degraded` when quotes or the list of coins cannot be answered now, or their data is too old.
+          headers:
+            X-Request-Id: { $ref: '#/components/headers/X-Request-Id' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+              example: { status: ok, time: 1797375000, gramUsd: 3.41 }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /v1/tokens:
+    get:
+      tags: [Catalog]
+      operationId: listTokens
+      summary: Tokens with a GRAM market
+      description: |
+        Tokens with at least one proven pool against GRAM, or one of STON.fi against USD₮ that a route can go through, ordered by
+        liquidity in GRAM (deepest first; a USD₮ side counts at today's rate). A token with a USD₮ pool alone whose contract nobody
+        has checked (`check.verdict` `unknown`) comes after all others: a quote tries it, and refuses it if it cannot be sold again.
+        A coin whose name leans on a much deeper one (`imitates`) comes last of all.
+      parameters:
+        - name: search
+          in: query
+          description: >-
+            A ticker (with or without `$`), a name or a part of it (three letters at the least), or a jetton master address in any form, also inside a link.
+            Upper and lower case alike, `₮` as `T`. The very ticker comes first, then the deepest coins.
+          schema: { type: string, maxLength: 300 }
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: A page of tokens.
+          headers:
+            X-Request-Id: { $ref: '#/components/headers/X-Request-Id' }
+            RateLimit-Limit: { $ref: '#/components/headers/RateLimit-Limit' }
+            RateLimit-Remaining: { $ref: '#/components/headers/RateLimit-Remaining' }
+            RateLimit-Reset: { $ref: '#/components/headers/RateLimit-Reset' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenPage' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /v1/tokens/{address}:
+    get:
+      tags: [Catalog]
+      operationId: getToken
+      summary: One token
+      description: 'A token that trades against GRAM, in a pool or on its launchpad. Any other address answers `404 not_found`; a quote for it answers `unknown_token` or `no_market`, save for a few coins that trade against USD₮ alone.'
+      parameters:
+        - name: address
+          in: path
+          required: true
+          description: Jetton master address (raw or user-friendly).
+          schema: { type: string }
+      responses:
+        '200':
+          description: The token.
+          headers:
+            X-Request-Id: { $ref: '#/components/headers/X-Request-Id' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Token' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /v1/pools:
+    get:
+      tags: [Catalog]
+      operationId: listPools
+      summary: Pools with reserves and fees (API keys only, never the website)
+      parameters:
+        - name: token
+          in: query
+          description: Only pools trading this jetton (master address, any form).
+          schema: { type: string }
+        - name: dex
+          in: query
+          description: Only pools of this DEX.
+          schema: { $ref: '#/components/schemas/Dex' }
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: A page of pools, deepest GRAM side first.
+          headers:
+            X-Request-Id: { $ref: '#/components/headers/X-Request-Id' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PoolPage' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /v1/quote:
+    get:
+      tags: [Swap]
+      operationId: getQuote
+      summary: Best execution for an exact input
+      description: |
+        Plans the swap on the chain's state of now and returns an expiring quote. v1: exactly one of `from` / `to` is `native`
+        (GRAM ⇄ jetton), exact input only.
+
+        Without `wallet` the quote is for showing: `quoteId` is `null` and nothing can be built from it. With `wallet` it is
+        made for that wallet, this pair and this amount only — ask again when the visitor connects. A coin on a launchpad whose
+        trades are not built here yet is shown at its rate: `quoteId` stays `null`, with the warning `launchpad`.
+      parameters:
+        - name: from
+          in: query
+          required: true
+          description: Asset you pay — `native` or a jetton master address.
+          schema: { type: string }
+          example: native
+        - name: to
+          in: query
+          required: true
+          description: Asset you receive — `native` or a jetton master address.
+          schema: { type: string }
+          example: EQBlqsm144Dq6SjbPI4jjZvA1hqTIP3CvHovbIfW_t-SCALE
+        - name: amount
+          in: query
+          required: true
+          description: Exact input in base units (decimal string, > 0).
+          schema: { $ref: '#/components/schemas/Amount' }
+          example: '10000000000'
+        - name: slippageBps
+          in: query
+          description: Tolerance on the expected output, basis points (1 = 0.01 %, 10000 = 100 %). Above 1500 the warning `high_slippage`.
+          schema: { type: integer, minimum: 1, maximum: 10000, default: 100 }
+        - name: wallet
+          in: query
+          description: The sender's wallet. Needed to build (`quoteId`); without it the quote is for showing.
+          schema: { type: string }
+        - name: exclude
+          in: query
+          description: Exchanges the route must not use, comma-separated. Holds for every leg and every hop.
+          schema: { type: string, pattern: '^(dedust|stonfi|tonco|bidask|coffee|moon)(,(dedust|stonfi|tonco|bidask|coffee|moon))*$' }
+          example: tonco,moon
+        - name: direct
+          in: query
+          description: '`true` = no hop through another coin (one pool, or a split over pools of this very pair).'
+          schema: { type: boolean, default: false }
+        - name: maxMessages
+          in: query
+          description: |
+            How many messages the wallet can sign in one request (TonConnect `SendTransaction.maxMessages`:
+            4 for v4 wallets, 255 for W5). Caps split legs plus our fee's message; a wallet that signs one only: `wallet_message_limit`.
+          schema: { type: integer, minimum: 1, maximum: 255, default: 4 }
+      responses:
+        '200':
+          description: The quote.
+          headers:
+            X-Request-Id: { $ref: '#/components/headers/X-Request-Id' }
+            RateLimit-Limit: { $ref: '#/components/headers/RateLimit-Limit' }
+            RateLimit-Remaining: { $ref: '#/components/headers/RateLimit-Remaining' }
+            RateLimit-Reset: { $ref: '#/components/headers/RateLimit-Reset' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Quote' }
+              example:
+                quoteId: null
+                expiresAt: 1797375030
+                side: buy
+                from: { asset: native, symbol: GRAM, decimals: 9 }
+                to: { asset: '0:65aac9b5e380eae928db3c8e238d9bc0d61a9320fdc2bc7a2f6c87d6fedf9208', friendly: EQBlqsm144Dq6SjbPI4jjZvA1hqTIP3CvHovbIfW_t-SCALE, symbol: DUST, decimals: 9 }
+                wallet: null
+                amountIn: '10000000000'
+                amountOut: '4123456789012'
+                minAmountOut: '4082222221121'
+                slippageBps: 100
+                priceImpactBps: 37
+                route:
+                  kind: single
+                  extraNetworkCostNano: '1200000'
+                  legs:
+                    - dex: stonfi
+                      venue: stonfi-v2
+                      pool: '0:5d9b5a4b2c6e1c2c1f0a8d7e3b9c4a6f2e1d0c9b8a7f6e5d4c3b2a1908172635'
+                      amountIn: '10000000000'
+                      amountOut: '4123456789012'
+                      minAmountOut: '4082222221121'
+                      priceImpactBps: 37
+                      feeBps: null
+                defaultPool: { dex: dedust, venue: dedust-v2, pool: '0:1c9b5a4b2c6e1c2c1f0a8d7e3b9c4a6f2e1d0c9b8a7f6e5d4c3b2a1908172699', amountOut: '4081000000000' }
+                savedNano: '104000000'
+                transaction: { messageCount: 2, attachedNano: '10310000000', requiredBalanceNano: '10330000000', networkFeeNano: '7000000' }
+                fees: { platformFeeNano: '10000000', partnerFeeNano: '0', how: separate-message }
+                gramUsd: 3.41
+                mustAccept: []
+                warnings: []
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '501': { $ref: '#/components/responses/NotImplemented' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /v1/swap/build:
+    post:
+      tags: [Swap]
+      operationId: buildSwap
+      summary: Unsigned messages for a quote and a wallet
+      description: |
+        Verifies the quote (signature, expiry, the same caller, the same wallet), then re-plans on fresh state with the quote's
+        parameters — the quoted route when it is still the best one, else the better one now (warning `route_changed`). The
+        answer's `transaction` is exactly TonConnect's `SendTransactionRequest`: hand it over unchanged. The messages never
+        promise less than the quote's `minAmountOut`. The fees are the quote's. Before it leaves, every message is read back and
+        checked against the chain and the quote (the contract it goes to, the amounts, the minimum inside each leg, whom the
+        result and the change come back to); a build that does not pass is refused (`unavailable`, reason `build-check`).
+        `transaction.validUntil` may be earlier than asked: never past a deadline inside the messages.
+
+        One quote gives one build: the same `quoteId` again within its life returns the same answer.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BuildRequest' }
+            example: { quoteId: q2.Zm9vYmFy, wallet: UQAbc..., validForSeconds: 120, accept: [] }
+      responses:
+        '200':
+          description: The transaction to sign.
+          headers:
+            X-Request-Id: { $ref: '#/components/headers/X-Request-Id' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Build' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409':
+          description: '`quote_moved` — the fresh output is below the quoted minimum (or the fee configuration changed, reason `fees-changed`; or the coin has left its launchpad since, reason `graduated`: its price is its pool''s now); re-quote. `risk_not_accepted` — the quote''s `mustAccept` is not in `accept`.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorBody' }
+        '410':
+          description: '`quote_expired` — re-quote.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorBody' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '501': { $ref: '#/components/responses/NotImplemented' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /v1/swap/unlock:
+    post:
+      tags: [Swap]
+      operationId: unlockCoins
+      summary: Unlock the coins of a wallet, once, so that they can be sold
+      description: |
+        The coins Blum's launchpad gave somebody are locked in his wallet: nobody can take them, an exchange neither, until
+        their owner says once, after the coin is listed, that they may leave it. `locked: false`: there is nothing to do (another
+        coin, a coin that is still on the launchpad, no coins, unlocked already).
+
+        `locked: true`: `transaction` is ready to be signed — one message to the visitor's own wallet of the coin, 0.05 GRAM, no
+        fee of ours. Follow it with `trackId` (`POST /v1/swap/track`): `success` once that wallet says it is open. Then ask for a
+        new quote. Check it before the signature as every build (`checkUnlock`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UnlockRequest' }
+      responses:
+        '200':
+          description: Whether the coins are locked, and what unlocks them.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Unlock' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /v1/swap/track:
+    post:
+      tags: [Swap]
+      operationId: trackSwap
+      summary: What became of a swap that was signed
+      description: |
+        The build's `trackId` is enough: the wallet's own transaction is found by the build's query ids. Add what the wallet
+        returned (`externalBoc`: TonConnect's `boc`) or the hash of the signed external message (`messageHash`) when the page
+        has it: then a wallet whose transaction ran but sent nothing is told at once (`failed`), not at the deadline (`expired`).
+        Ask every 2 s until `final`. The answer is read from the chain.
+
+        `pending` not on chain yet, or its trades are still running · `success` everything arrived · `partial` some legs of a
+        split arrived, the others came back · `stopped` a route ended at the coin in the middle: that coin is in the wallet
+        (`received`) · `refunded` the exchange returned the input · `failed` the wallet's own transaction did not send the
+        messages · `expired` not on chain by `validUntil`: it can never happen any more, nothing left the wallet · `unknown`
+        the messages left the wallet, but 10 minutes later no answer to them can be told apart: look at the wallet. Without a
+        `txHash`: nothing on chain by `validUntil`, but this wallet is ordered by a plugin (Tonkeeper's 2FA) or a relayer, whose
+        message has a deadline of its own: it may still happen.
+
+        A wallet whose transaction is started by its plugin, by a relayer that pays the network for it or by the last signature
+        of a multisig is found the same way: `externalBoc` may name another contract than the wallet.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TrackRequest' }
+      responses:
+        '200':
+          description: The swap's status.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Track' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '501': { $ref: '#/components/responses/NotImplemented' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /v1/venues:
+    get:
+      tags: [Site]
+      operationId: getVenues
+      summary: What each exchange's best single pool gives for the same trade
+      description: |
+        Six lines, always in this order: DeDust, STON.fi, TONCO, BidAsk, swap.coffee, moon.cx. Each is the best single pool of
+        that exchange for the whole amount, after the pool's own fees and before our fee. `netAmountOut` also takes off what a
+        swap there costs in network fee **beyond** a swap in the token's default pool — the measure `route` is given in too, so
+        the lines compare. Right after a quote of the same pair and amount it is that quote's own computation.
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string } }
+        - { name: to, in: query, required: true, schema: { type: string } }
+        - { name: amount, in: query, required: true, schema: { $ref: '#/components/schemas/Amount' } }
+        - { name: maxMessages, in: query, description: As in `/v1/quote` (the route's line only)., schema: { type: integer, minimum: 2, maximum: 255, default: 4 } }
+      responses:
+        '200':
+          description: The six lines and the route 1Shot takes.
+          headers:
+            X-Request-Id: { $ref: '#/components/headers/X-Request-Id' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Venues' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /v1/wallets/{address}/balances:
+    get:
+      tags: [Site]
+      operationId: getBalances
+      summary: A wallet's balances of up to 5 assets
+      description: Read from the chain now. Nothing else about the wallet is answered, nothing is logged with its address.
+      parameters:
+        - { name: address, in: path, required: true, description: Any standard form., schema: { type: string } }
+        - name: assets
+          in: query
+          required: true
+          description: '`native` and / or jetton masters, comma-separated, at most 5.'
+          schema: { type: string }
+          example: native,EQBlqsm144Dq6SjbPI4jjZvA1hqTIP3CvHovbIfW_t-SCALE
+      responses:
+        '200':
+          description: 'One entry per asset asked, under the very text it was asked with. `null`: it could not be read now (never told as 0).'
+          headers:
+            X-Request-Id: { $ref: '#/components/headers/X-Request-Id' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Balances' }
+              example: { native: '12500000000', EQBlqsm144Dq6SjbPI4jjZvA1hqTIP3CvHovbIfW_t-SCALE: '4100000000000' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /v1/swaps/latest:
+    get:
+      tags: [Site]
+      operationId: getLatestSwaps
+      summary: The latest confirmed swaps of the bot and of the site
+      description: |
+        At most 20, newest first, each at least 10 minutes old. Amounts rounded to 2 significant digits, the time down to 10 minutes.
+        Never a wallet, a user or a transaction. Coins our check calls a trap and coins with an unusual name are left out.
+      responses:
+        '200':
+          description: The list; empty when there is none or it cannot be read (`updatedAt` tells its age).
+          headers:
+            X-Request-Id: { $ref: '#/components/headers/X-Request-Id' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LatestSwaps' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /v1/me:
+    get:
+      tags: [Health]
+      operationId: getMe
+      summary: What the service knows of the key that asks
+      description: |
+        About the caller alone: what kind of key it is, how often it may ask, which fees its swaps carry, how much it asked today.
+        Any valid key may ask, whatever it is allowed besides. A page of ours asks without a key and hears the limits of its visitor's
+        address; elsewhere no key means `401`, as on every endpoint.
+
+        **Not a source of truth for the check of a build.** The check is there to doubt this very service: take the address your fee goes
+        to from your own settings, and use this answer to fill them in once and to notice when the two differ.
+      responses:
+        '200':
+          description: The key, as the service sees it now.
+          headers:
+            X-Request-Id: { $ref: '#/components/headers/X-Request-Id' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Me' }
+              example:
+                kind: partner
+                scopes: [catalog, quote, build, track]
+                limits:
+                  quote: { limit: 20, windowSeconds: 2 }
+                  venues: { limit: 10, windowSeconds: 2 }
+                  build: { limit: 6, windowSeconds: 2 }
+                  track: { limit: 6, windowSeconds: 2 }
+                  balances: { limit: 10, windowSeconds: 2 }
+                  catalog: { limit: 20, windowSeconds: 2 }
+                  newCoin: { limit: 30, windowSeconds: 30 }
+                  atOnce: 4
+                fee: { platformBps: 10, platformMinNano: '10000000', partnerBps: 50, partnerFeeTo: '0:1111111111111111111111111111111111111111111111111111111111111111' }
+                used: { today: 1234 }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: '`Authorization: Bearer p1s_sk_…` (secret key, server-side) or `p1s_pk_…` (publishable key, origin-locked).'
+    apiKeyHeader:
+      type: apiKey
+      in: header
+      name: X-API-Key
+  headers:
+    X-Request-Id:
+      description: The request's id (random; for a question to us about this very request).
+      schema: { type: string }
+    RateLimit-Limit:
+      description: The bucket's capacity for this endpoint class.
+      schema: { type: integer }
+    RateLimit-Remaining:
+      description: Requests left right now.
+      schema: { type: integer }
+    RateLimit-Reset:
+      description: Seconds until the bucket is full again.
+      schema: { type: integer }
+    Retry-After:
+      description: Seconds to wait before retrying.
+      schema: { type: integer }
+  parameters:
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+    Cursor:
+      name: cursor
+      in: query
+      description: Opaque cursor from the previous page's `nextCursor`.
+      schema: { type: string, maxLength: 64 }
+  responses:
+    BadRequest:
+      description: '`invalid_request` / `invalid_quote`.'
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorBody' }
+          example: { error: { code: invalid_request, message: 'amount must be a positive integer string', requestId: r_8f1c2d, details: { field: amount } } }
+    Unauthorized:
+      description: '`unauthorized` — no key where one is needed, or one we do not know.'
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorBody' }
+    Forbidden:
+      description: '`forbidden` — `details.reason`: `origin` (not allowed), `scope` (not for this caller), `quote-wallet` / `quote-caller` (the quote was made for another wallet / caller).'
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorBody' }
+    NotFound:
+      description: '`not_found`.'
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorBody' }
+    PayloadTooLarge:
+      description: '`payload_too_large` — body over 32 KiB.'
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorBody' }
+    UnsupportedMediaType:
+      description: '`unsupported_media_type` — the body is not JSON.'
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorBody' }
+    Unprocessable:
+      description: |
+        The swap cannot be quoted or built. Code, and `details.reason` where there is one:
+        `unknown_token` (`no-contract`, `not-a-jetton`) · `no_market` nothing to trade it in (`emptied`: it has pools, and the money was taken out of them) · `no_route` a market, but no route we can
+        build (`options` with what was left out; `two-steps` it would need a second transaction) · `taxed_token` its cut of transfers
+        cannot be counted exactly (`unmeasured`, `no-minimum` its wallet drops the exchange's minimum, `refuses-sale`, `refuses-buy`) ·
+        `unsupported_token` (`frozen` its shared code is gone, `tokenized-stock`, `priced-in-a-coin`, `new-launch`, `own-rules`) ·
+        `unsupported_pair` (`native-both`, `jetton-jetton`) · `amount_too_small` (`minimum` with `minNano`, `rounds-to-zero`, `network-cost`) ·
+        `amount_too_large` (`maximum` with `maxNano`; `market`; `vault` DeDust's vault holds fewer of the coins than its pool says, `maxNano`: the most
+        GRAM a purchase could spend now, where it can be told; `sold` more than the coin's launchpad has sold so far; `wallet` this wallet has bought all that one wallet may buy on that launchpad) · `insufficient_funds` (`requiredNano`, `balanceNano`; or `asset`, `required`,
+        `balance` of the coin sold) · `wallet_locked` the coins were bought on Blum's launchpad and their owner has not unlocked them yet (`POST /v1/swap/unlock`) · `wallet_message_limit` (`needed`, `limit`).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorBody' }
+          example: { error: { code: taxed_token, message: 'this coin takes a cut of transfers that cannot be counted exactly', requestId: r_77aa01, details: { reason: unmeasured } } }
+    RateLimited:
+      description: '`rate_limited`.'
+      headers:
+        Retry-After: { $ref: '#/components/headers/Retry-After' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorBody' }
+    NotImplemented:
+      description: '`not_implemented`.'
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorBody' }
+    Unavailable:
+      description: '`unavailable` — cannot be answered now; `details.reason`: `later` (try again shortly), `busy` (too much at once), `build-check` (the build did not pass its last check: a new quote), `graduated` (the coin has left its launchpad, its pool is not known yet: some seconds).'
+      headers:
+        Retry-After: { $ref: '#/components/headers/Retry-After' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorBody' }
+  schemas:
+    Amount:
+      type: string
+      pattern: '^[0-9]{1,40}$'
+      description: Base units as a decimal string.
+    RawAddress:
+      type: string
+      pattern: '^-?[0-9]+:[0-9a-f]{64}$'
+    AssetId:
+      type: string
+      description: '`native` or a jetton master address (raw `0:<hex>` in responses).'
+    Dex:
+      type: string
+      description: The DEX family. New values may appear.
+      examples: [stonfi, dedust, tonco, moon, coffee, bidask]
+    Venue:
+      type: string
+      description: |
+        The exact kind of market: `stonfi-v1`, `stonfi-v2`, `stonfi-stable`, `stonfi-weighted`, `dedust-v2`, `dedust-cpmm-v2`,
+        `dedust-stable`, `tonco-v1`, `tonco-v2`, `moon-cpmm`, `moon-clmm`, `coffee`, `bidask-dlmm`, `bidask-damm`,
+        `curve-<launchpad>`, and `route` for a route through another coin. New values may appear.
+    GramUsd:
+      type: [number, 'null']
+      description: US dollars per GRAM, from the deepest GRAM/USD₮ pool on chain; null when it cannot be told now.
+    Health:
+      type: object
+      required: [status, time, gramUsd, listAgeS]
+      properties:
+        status: { type: string, enum: [ok, degraded] }
+        time: { type: integer }
+        gramUsd: { $ref: '#/components/schemas/GramUsd' }
+        listAgeS:
+          type: [integer, 'null']
+          minimum: 0
+          description: How old our list of pools is, in seconds. An older one still tells which pools to look at; only `no_pool` needs a fresh one (`unread` until then). null when it cannot be told.
+    AssetInfo:
+      type: object
+      required: [asset, symbol, decimals]
+      properties:
+        asset: { $ref: '#/components/schemas/AssetId' }
+        friendly: { type: string, description: User-friendly master address (jettons only). }
+        imitates: { $ref: '#/components/schemas/Imitates' }
+        symbol: { type: [string, 'null'] }
+        decimals: { type: [integer, 'null'], minimum: 0, maximum: 255, description: null when it is not known. }
+        check: { $ref: '#/components/schemas/TokenCheck' }
+    TokenCheck:
+      type: object
+      required: [verdict, buyTaxBps, sellTaxBps]
+      description: |
+        Our own verdict about a jetton. `ok` its wallet code is an audited or proven one, or our emulated buy and sale of it went
+        through whole · `taxed` a cut is taken (`buyTaxBps` / `sellTaxBps`) · `honeypot` a sale (or a buy) of it is refused · `unknown` not
+        checked. Not given for `native`.
+      properties:
+        verdict: { type: string, enum: [ok, taxed, honeypot, unknown] }
+        buyTaxBps: { type: [integer, 'null'], minimum: 0, maximum: 10000 }
+        sellTaxBps: { type: [integer, 'null'], minimum: 0, maximum: 10000 }
+    Imitates:
+      type: [object, 'null']
+      description: |
+        The much deeper coin whose name this one carries: the same name once capitals, spaces, signs and accents are gone and look-alike
+        letters read as one (`₮` = `T`, `0` = `O`, Cyrillic = Latin), or that name with words beside it that say nothing (`USDT TON`,
+        `JURY Token`). The deeper one is a checked coin with at least twenty times the GRAM in its pools. `address` is `native` when the
+        name is that of GRAM itself (`TON`, `Toncoin`). null: nobody's. Not given for `native`. `check` says nothing about it: a copy's
+        contract can be clean.
+      required: [address, symbol]
+      properties:
+        address: { $ref: '#/components/schemas/AssetId' }
+        symbol: { type: string }
+    Token:
+      type: object
+      required: [address, friendly, symbol, name, decimals, gramLiquidityNano, poolCount, flags, check, symbolRank, symbolCount, imitates]
+      properties:
+        address: { $ref: '#/components/schemas/RawAddress' }
+        friendly: { type: string }
+        symbol: { type: [string, 'null'] }
+        name: { type: [string, 'null'], description: 'Its full name, as the coin itself gives it; null when it has none or it is the ticker again.' }
+        decimals: { type: [integer, 'null'] }
+        gramLiquidityNano: { $ref: '#/components/schemas/Amount' }
+        poolCount: { type: integer }
+        check: { $ref: '#/components/schemas/TokenCheck' }
+        symbolRank: { type: integer, minimum: 1, description: '1 = the deepest of the listed coins with this symbol (upper / lower case alike); 2, 3 … are the copies.' }
+        symbolCount: { type: integer, minimum: 1, description: How many listed coins use this symbol. }
+        imitates: { $ref: '#/components/schemas/Imitates' }
+        launch:
+          type: object
+          description: 'The coin is still on its launchpad and has no pool (absent for every other coin). How much is sold and raised stands in its contract alone: it is read for one coin, asked for by its address (`gramLiquidityNano` is then what is raised), and null in a list (`gramLiquidityNano` 0). Such coins come after all that have a pool, the newest first.'
+          required: [launchpad, pad, soldBps, raisedNano, goalNano, feeBps]
+          properties:
+            launchpad: { type: string, description: 'Whose contract it trades on, as in `curve-<launchpad>`: `uranus`, `topblast`, `groypad`, `stonks-curve`, `moon`, `blum`, `topblast2`, `meridian`.' }
+            pad: { type: [string, 'null'], maxLength: 24, description: 'The launchpad by the name people know, as in `Launch.pad`.' }
+            soldBps: { type: [integer, 'null'], minimum: 0, maximum: 10000 }
+            raisedNano: { type: [string, 'null'], pattern: '^[0-9]{1,40}$' }
+            goalNano: { type: [string, 'null'], pattern: '^[0-9]{1,40}$' }
+            feeBps: { type: [integer, 'null'], minimum: 0 }
+        flags:
+          type: object
+          properties:
+            mintable: { type: [boolean, 'null'] }
+            adminRevoked: { type: [boolean, 'null'] }
+            walletStandard: { type: [boolean, 'null'], description: The jetton wallet runs a standard (or LayerZero OFT) code. }
+    TokenPage:
+      type: object
+      required: [tokens, nextCursor, gramUsd]
+      properties:
+        tokens: { type: array, items: { $ref: '#/components/schemas/Token' } }
+        nextCursor: { type: [string, 'null'] }
+        gramUsd: { $ref: '#/components/schemas/GramUsd' }
+    Pool:
+      type: object
+      required: [address, dex, venue, assets, reserves, feeBps, gramDepthNano, locked, updatedAt]
+      properties:
+        address: { $ref: '#/components/schemas/RawAddress' }
+        dex: { $ref: '#/components/schemas/Dex' }
+        venue: { $ref: '#/components/schemas/Venue' }
+        assets:
+          type: array
+          minItems: 2
+          maxItems: 2
+          items: { type: [string, 'null'] }
+        reserves:
+          type: [array, 'null']
+          items: { $ref: '#/components/schemas/Amount' }
+        feeBps: { type: [integer, 'null'] }
+        gramDepthNano: { type: [string, 'null'] }
+        locked: { type: [boolean, 'null'] }
+        updatedAt: { type: [integer, 'null'] }
+    PoolPage:
+      type: object
+      required: [pools, nextCursor]
+      properties:
+        pools: { type: array, items: { $ref: '#/components/schemas/Pool' } }
+        nextCursor: { type: [string, 'null'] }
+    Hop:
+      type: object
+      required: [pool, venue, assetIn, assetOut, amountOut, minAmountOut]
+      properties:
+        pool: { $ref: '#/components/schemas/RawAddress' }
+        venue: { $ref: '#/components/schemas/Venue' }
+        assetIn: { $ref: '#/components/schemas/AssetId' }
+        assetOut: { $ref: '#/components/schemas/AssetId' }
+        amountOut: { $ref: '#/components/schemas/Amount' }
+        minAmountOut: { $ref: '#/components/schemas/Amount' }
+        feeBps: { type: [integer, 'null'], description: 'The pool''s own fee, already in the amounts.' }
+    Leg:
+      type: object
+      required: [dex, venue, pool, amountIn, amountOut, minAmountOut, priceImpactBps]
+      properties:
+        dex: { $ref: '#/components/schemas/Dex' }
+        venue: { $ref: '#/components/schemas/Venue' }
+        pool: { $ref: '#/components/schemas/RawAddress' }
+        amountIn: { $ref: '#/components/schemas/Amount' }
+        amountOut: { $ref: '#/components/schemas/Amount' }
+        minAmountOut: { $ref: '#/components/schemas/Amount' }
+        priceImpactBps: { type: integer }
+        feeBps: { type: [integer, 'null'], description: 'The pool''s own fee, already in the amounts; of a leg through another coin both pools'' together. null: not known.' }
+        hops:
+          type: array
+          description: Present for a multi-hop leg (one message through a hub).
+          items: { $ref: '#/components/schemas/Hop' }
+        stop: { $ref: '#/components/schemas/Stop' }
+    Stop:
+      type: object
+      required: [asset, symbol, decimals, minAmount, expectedAmount]
+      description: >-
+        Present on a leg that routes through a hub token and may STOP there. If the second hop's floor is not met when it
+        executes (the price moved past the slippage), the route ends after the first hop and the wallet receives the hub token
+        instead of the asset asked: at least `minAmount` (the first hop's floor), `expectedAmount` on the quoted state. Nothing
+        is lost: sell it back with `GET /v1/quote?from=<asset>&to=native`. The quote's warnings then include `may_stop_at_hub`.
+      properties:
+        asset: { $ref: '#/components/schemas/RawAddress' }
+        symbol: { type: [string, 'null'] }
+        decimals: { type: [integer, 'null'] }
+        minAmount: { $ref: '#/components/schemas/Amount' }
+        expectedAmount: { $ref: '#/components/schemas/Amount' }
+    Route:
+      type: object
+      required: [kind, legs]
+      properties:
+        kind: { type: string, enum: [single, split, multihop, curve], description: '`curve`: the coin is still on its launchpad.' }
+        extraNetworkCostNano: { type: [string, 'null'], pattern: '^[0-9]{1,40}$', description: What this route costs in network fee beyond one swap in the default pool; null when there is no default pool. }
+        legs: { type: array, minItems: 1, items: { $ref: '#/components/schemas/Leg' }, description: 'The amounts of a leg are the exchange''s own: before our fee.' }
+    Fees:
+      type: object
+      required: [platformFeeNano, partnerFeeNano, how]
+      description: |
+        Our fee is 0.1 % of the GRAM in the swap, at least the minimum the server is set to (0.01 GRAM). `how` is always
+        `separate-message`: one more transfer in the same approval, paid from the wallet's GRAM **at once**. So for a buy it comes on
+        top of `amountIn`; for a sale it is not cut out of the proceeds but paid beside them — the wallet must hold that GRAM before
+        the sale — and `amountOut` / `minAmountOut` are already given less it. It goes even when the exchange returns the swap.
+      properties:
+        platformFeeNano: { $ref: '#/components/schemas/Amount' }
+        partnerFeeNano: { $ref: '#/components/schemas/Amount' }
+        how: { type: string, enum: [separate-message] }
+    TxSummary:
+      type: object
+      required: [messageCount, attachedNano, requiredBalanceNano, networkFeeNano]
+      properties:
+        messageCount: { type: integer, description: The swap's messages and the fee's. }
+        attachedNano: { type: string, pattern: '^[0-9]{1,40}$', description: 'Everything the messages carry: a buy''s amount, the exchanges'' gas (most of it comes back), the fee.' }
+        requiredBalanceNano: { type: string, pattern: '^[0-9]{1,40}$', description: The GRAM the wallet must hold for it (that plus the network fee's floor). MAX for a buy = balance − (requiredBalanceNano − amountIn). }
+        networkFeeNano: { type: string, pattern: '^[0-9]{1,40}$', description: 'About what the network keeps of what is attached, everything else comes back: measured on real swaps by the kind of coin, not a promise.' }
+    SinglePool:
+      type: object
+      required: [dex, venue, pool, amountOut]
+      properties:
+        dex: { $ref: '#/components/schemas/Dex' }
+        venue: { $ref: '#/components/schemas/Venue' }
+        pool: { $ref: '#/components/schemas/RawAddress' }
+        amountOut: { type: string, pattern: '^[0-9]{1,40}$', description: 'The pool''s own output for the whole amount, before our fee.' }
+    Quote:
+      type: object
+      required: [quoteId, expiresAt, side, wallet, from, to, amountIn, amountOut, minAmountOut, slippageBps, priceImpactBps, route, defaultPool, savedNano, transaction, fees, gramUsd, mustAccept, warnings, blockTime, launch]
+      properties:
+        quoteId: { type: [string, 'null'], description: 'Opaque sealed token for /v1/swap/build; null for a quote without `wallet`, and for a coin on a launchpad whose trades are not built here yet (warning `launchpad`).' }
+        expiresAt: { type: integer }
+        side: { type: string, enum: [buy, sell], description: '`buy` = GRAM → jetton, `sell` = jetton → GRAM.' }
+        wallet: { type: [string, 'null'], description: The wallet it was made for (raw). }
+        from: { $ref: '#/components/schemas/AssetInfo' }
+        to: { $ref: '#/components/schemas/AssetInfo' }
+        amountIn: { type: string, pattern: '^[0-9]{1,40}$', description: 'What the swap will really spend: the amount asked, or less (warning `amount_clamped`, `launch.cut` says why).' }
+        amountOut: { type: string, pattern: '^[0-9]{1,40}$', description: 'What the wallet should receive, net of `fees` (a sale) and of the coin''s own transfer tax.' }
+        minAmountOut: { type: string, pattern: '^[0-9]{1,40}$', description: 'The least it receives, net the same way; else the exchange returns the input.' }
+        slippageBps: { type: integer }
+        priceImpactBps: { type: integer, description: 'How far this swap moves the price. Of a swap in several parts never less than its parts stay behind their shares of `minAmountOut`, all together: the check of the build allows them as much as this number says (3 % at the least), so give it the number of the quote.' }
+        route: { $ref: '#/components/schemas/Route' }
+        defaultPool:
+          description: One swap in the coin's deepest proven pool — what `savedNano` is counted against. null for a coin on its launchpad or with no pool of its own.
+          oneOf: [{ $ref: '#/components/schemas/SinglePool' }, { type: 'null' }]
+        savedNano: { type: [string, 'null'], pattern: '^[0-9]{1,40}$', description: 'What the route brings over that one swap, in nanoGRAM, its extra network cost taken off; "0": the route is that swap (or no better); null: no default pool.' }
+        transaction: { $ref: '#/components/schemas/TxSummary' }
+        fees: { $ref: '#/components/schemas/Fees' }
+        gramUsd: { $ref: '#/components/schemas/GramUsd' }
+        mustAccept:
+          type: array
+          description: Risks the visitor must accept in so many words before a build; send the same list as `accept`. Today `honeypot` and `minimum_not_kept`.
+          items: { type: string }
+        warnings:
+          type: array
+          description: >-
+            Strings; new ones may appear. `honeypot` (our check says this coin cannot be sold or bought — see `mustAccept`) · `taxed`
+            (the coin takes a cut of transfers: already in the numbers) · `high_slippage` (over 15 %) · `high_price_impact` (≥ 500 bps) ·
+            `impact_unknown` (a launchpad curve names none) ·
+            `amount_clamped` (less is spent than asked: `amountIn` is all that leaves the wallet for the swap, `launch.cut` says why) ·
+            `may_stop_at_hub` (a leg's `stop`) ·
+            `launchpad` (the coin is still on a launchpad whose trades are not built here yet: its rate alone) · `minimum_not_kept` (a sale of a coin whose own
+            wallet takes the least amount out of the order: the exchange pays whatever its pool gives at that moment, `minAmountOut` is asked for but
+            nobody is held to it — see `mustAccept`) · `wallet_locked` (a sale, `wallet` given: this wallet has to unlock the coins once before it can sell
+            them, `POST /v1/swap/unlock`; a stream may say it a moment after its first quote).
+          items: { type: string }
+        blockTime: { type: [integer, 'null'], description: 'The time (unix s) of the block it was computed on.' }
+        launch:
+          description: A coin that has no pool yet and is traded with its launchpad's own contract (`route.kind` is `curve`). null for every other coin.
+          oneOf: [{ $ref: '#/components/schemas/Launch' }, { type: 'null' }]
+    Launch:
+      type: object
+      required: [pad, soldBps, raisedNano, goalNano, feeBps, cut, askedAmountIn, perWallet, walletLeft, ends]
+      properties:
+        pad: { type: [string, 'null'], maxLength: 24, description: 'The launchpad by the name people know: `FishPad`, `Uranus`, `TopBlast`, `Groypad`, `Stonks V2`, `moon.cx`, `Blum`, `TopBlast V2`, `Meridian` … Several of them run on the same contracts. null: not known.' }
+        soldBps: { type: integer, minimum: 0, maximum: 10000, description: 'How much of the coins for sale is sold. The first coins are the cheapest, so this runs ahead of the GRAM raised: for "raised so far" take `raisedNano` ÷ `goalNano`.' }
+        raisedNano: { type: string, pattern: '^[0-9]{1,40}$', description: What it has raised. }
+        goalNano: { type: string, pattern: '^[0-9]{1,40}$', description: What it will have raised when it ends. }
+        feeBps: { type: integer, minimum: 0, description: 'What the launchpad keeps of each trade, its maker''s share in it: already in the amounts.' }
+        cut:
+          type: [string, 'null']
+          enum: [end, limit, wallet, null]
+          description: 'Why `amountIn` is below the amount asked: `end` it buys the last coins for sale · `limit` the most one purchase may take there · `wallet` the most one wallet may buy there (`perWallet`), less what the `wallet` of the question has bought already. null: all of it is spent.'
+        askedAmountIn: { type: [string, 'null'], pattern: '^[0-9]{1,40}$', description: 'The amount asked, when less is spent.' }
+        perWallet: { type: [string, 'null'], pattern: '^[0-9]{1,40}$', description: 'The most of this coin one wallet may buy on its launchpad, all its purchases together, selling some gives no new room (in the coin''s smallest units; TopBlast V2: 2 % of all coins). null: as much as it likes.' }
+        walletLeft: { type: [string, 'null'], pattern: '^[0-9]{1,40}$', description: 'How much of `perWallet` is left for the `wallet` of the question, before this swap (the same units); `0`: it may buy no more. null: no `wallet` was named, there is no such limit (nor for the wallet that made the launch), or it could not be read now. On a stream it may come a moment after the first quote.' }
+        ends: { type: boolean, description: 'This purchase ends the launch: the coin goes to its pool with it.' }
+    BuildRequest:
+      type: object
+      additionalProperties: false
+      required: [quoteId, wallet]
+      properties:
+        quoteId: { type: string, maxLength: 4096 }
+        wallet: { type: string, description: The sender wallet (any standard form). }
+        validForSeconds: { type: integer, minimum: 30, maximum: 600, default: 120 }
+        accept: { type: array, maxItems: 8, items: { type: string }, default: [], description: 'The quote''s `mustAccept`, once the visitor accepted them.' }
+    TonConnectMessage:
+      type: object
+      required: [address, amount]
+      properties:
+        address: { type: string, description: User-friendly destination; its bounce flag is the message's. }
+        amount: { $ref: '#/components/schemas/Amount' }
+        payload: { type: string, description: Base64 BoC of the message body. }
+        stateInit: { type: string, description: Base64 BoC of a state init. }
+    SendTransactionRequest:
+      type: object
+      required: [validUntil, messages]
+      properties:
+        validUntil: { type: integer }
+        from: { $ref: '#/components/schemas/RawAddress' }
+        network: { type: string, enum: ['-239'], description: TON mainnet. }
+        messages: { type: array, minItems: 1, items: { $ref: '#/components/schemas/TonConnectMessage' } }
+    Build:
+      type: object
+      required: [quoteId, buildId, trackId, wallet, side, amountIn, amountOut, minAmountOut, priceImpactBps, route, queryIds, fees, attachedNano, requiredBalanceNano, networkFeeNano, transaction, warnings]
+      properties:
+        quoteId: { type: string }
+        buildId: { type: string, format: uuid }
+        trackId: { type: string, description: Opaque sealed token for /v1/swap/track. }
+        wallet:
+          type: object
+          required: [address, friendly]
+          properties:
+            address: { $ref: '#/components/schemas/RawAddress' }
+            friendly: { type: string }
+        side: { type: string, enum: [buy, sell] }
+        amountIn: { $ref: '#/components/schemas/Amount' }
+        amountOut: { type: string, pattern: '^[0-9]{1,40}$', description: As the quote's (net). }
+        minAmountOut: { type: string, pattern: '^[0-9]{1,40}$', description: As the quote's (net); never below the quote's. }
+        priceImpactBps: { type: integer }
+        route: { $ref: '#/components/schemas/Route' }
+        queryIds:
+          type: array
+          description: The on-chain query_id of each swap message (decimal strings), in leg order.
+          items: { type: string }
+        fees: { $ref: '#/components/schemas/Fees' }
+        attachedNano: { type: string, pattern: '^[0-9]{1,40}$', description: The sum of the messages' amounts. }
+        networkFeeNano: { type: string, pattern: '^[0-9]{1,40}$', description: As in the quote. }
+        requiredBalanceNano: { $ref: '#/components/schemas/Amount' }
+        transaction: { $ref: '#/components/schemas/SendTransactionRequest' }
+        warnings:
+          type: array
+          description: >-
+            As the quote's, plus `slippage_tightened` (one re-plan lifted the floors to the quote's minimum), `route_changed`
+            (the quoted route was not the best any more), `balance_unverified` (the wallet's balances could not be read).
+          items: { type: string }
+    UnlockRequest:
+      type: object
+      additionalProperties: false
+      required: [wallet, token]
+      properties:
+        wallet: { type: string, description: The visitor's wallet (any standard form). }
+        token: { type: string, description: 'The coin (its master, any standard form).' }
+    Unlock:
+      type: object
+      required: [locked, transaction, trackId]
+      properties:
+        locked: { type: boolean, description: The wallet holds coins of this kind and has not unlocked them. }
+        transaction:
+          description: To be signed as it is; null when nothing is locked.
+          oneOf: [{ $ref: '#/components/schemas/SendTransactionRequest' }, { type: 'null' }]
+        trackId: { type: [string, 'null'], maxLength: 4096, description: 'For `POST /v1/swap/track`; its answer has nothing `received`, its one leg''s `dex` is `blum-unlock`.' }
+    TrackRequest:
+      type: object
+      additionalProperties: false
+      required: [trackId]
+      properties:
+        trackId: { type: string, maxLength: 4096 }
+        externalBoc: { type: string, maxLength: 24000, description: 'What the wallet returned (TonConnect''s `boc`, base64). Optional; not together with `messageHash`.' }
+        messageHash: { type: string, description: 'The signed external message''s hash (hex or base64; the normalized form TonConnect tools show is taken too). Optional.' }
+    Received:
+      type: object
+      required: [asset, symbol, decimals, amount, exact]
+      properties:
+        asset: { $ref: '#/components/schemas/AssetId' }
+        symbol: { type: [string, 'null'] }
+        decimals: { type: [integer, 'null'] }
+        amount: { $ref: '#/components/schemas/Amount' }
+        exact: { type: boolean, description: 'false: GRAM that came in one sum with left-over gas, so the figure is a little above the swap''s own (show «≈»).' }
+    Track:
+      type: object
+      required: [status, final, received, returned, legs, txHash, validUntil, updatedAt]
+      properties:
+        status: { type: string, enum: [pending, success, partial, stopped, refunded, failed, expired, unknown] }
+        final: { type: boolean, description: 'true: it will not change any more — stop asking.' }
+        received: { type: array, items: { $ref: '#/components/schemas/Received' }, description: 'What arrived, from the chain: the asset asked, or the coin a route stopped at; a sale''s GRAM before our fee (that is its own transfer).' }
+        returned: { type: array, items: { $ref: '#/components/schemas/Received' }, description: The input that came back. }
+        legs:
+          type: array
+          items:
+            type: object
+            required: [queryId, dex, status, received, reason]
+            properties:
+              queryId: { type: string }
+              dex: { $ref: '#/components/schemas/Dex' }
+              status: { type: string, enum: [pending, success, stopped, refunded, failed] }
+              reason: { type: [string, 'null'], enum: [price, graduated, null], description: 'A trade with a coin''s launch that came back (`refunded`): `price` it moved past the least amount · `graduated` the launch was over when it arrived. null otherwise.' }
+              received: { oneOf: [{ $ref: '#/components/schemas/Received' }, { type: 'null' }] }
+        txHash: { type: [string, 'null'], description: 'The wallet''s own transaction (hex), once it is on chain.' }
+        validUntil: { type: integer }
+        updatedAt: { type: integer }
+    VenueLine:
+      type: object
+      required: [dex, status, best]
+      properties:
+        dex: { type: string, enum: [dedust, stonfi, tonco, bidask, coffee, moon] }
+        status:
+          type: string
+          enum: [ok, no_pool, cannot_fill, unread]
+          description: '`no_pool` the exchange has none for this coin (less than 1 GRAM in it counts as none) · `cannot_fill` it has, but none takes this amount · `unread` it has or may have one that was not read for this answer: never shown as «no pool».'
+        best:
+          oneOf: [{ $ref: '#/components/schemas/VenueBest' }, { type: 'null' }]
+          description: null unless `status` is `ok`.
+    VenueBest:
+      type: object
+      required: [venue, pool, amountOut, extraNetworkCostNano, netAmountOut, priceImpactBps]
+      properties:
+        venue: { $ref: '#/components/schemas/Venue' }
+        pool: { $ref: '#/components/schemas/RawAddress' }
+        amountOut: { $ref: '#/components/schemas/Amount' }
+        extraNetworkCostNano: { $ref: '#/components/schemas/Amount' }
+        netAmountOut: { type: string, pattern: '^[0-9]{1,40}$', description: amountOut less that cost. }
+        priceImpactBps: { type: integer }
+    Venues:
+      type: object
+      required: [side, from, to, amountIn, venues, route, defaultPool, savedNano, gramUsd, book, blockTime]
+      properties:
+        side: { type: string, enum: [buy, sell] }
+        from: { $ref: '#/components/schemas/AssetInfo' }
+        to: { $ref: '#/components/schemas/AssetInfo' }
+        amountIn: { $ref: '#/components/schemas/Amount' }
+        venues: { type: array, minItems: 6, maxItems: 6, items: { $ref: '#/components/schemas/VenueLine' } }
+        route:
+          type: object
+          required: [kind, amountOut, extraNetworkCostNano, netAmountOut]
+          description: 1Shot's own route for the same trade, in the same measure (before our fee).
+          properties:
+            kind: { type: string, enum: [single, split, multihop, curve] }
+            amountOut: { $ref: '#/components/schemas/Amount' }
+            extraNetworkCostNano: { type: [string, 'null'], pattern: '^[0-9]{1,40}$' }
+            netAmountOut: { $ref: '#/components/schemas/Amount' }
+        defaultPool: { oneOf: [{ $ref: '#/components/schemas/SinglePool' }, { type: 'null' }] }
+        savedNano: { type: [string, 'null'], pattern: '^[0-9]{1,40}$', description: As in the quote. }
+        gramUsd: { $ref: '#/components/schemas/GramUsd' }
+        book: { description: 'The plain pools behind it, for a number while the visitor types (docs/api/stream.md); null for a coin on its launchpad.', oneOf: [{ $ref: '#/components/schemas/Book' }, { type: 'null' }] }
+        blockTime: { type: [integer, 'null'], description: As in the quote. }
+    Book:
+      type: object
+      required: [time, side, complete, cutPpm, maxParts, paths]
+      properties:
+        time: { type: integer, description: The time (unix s) of the block the reserves are from. }
+        side: { type: string, enum: [buy, sell] }
+        complete: { type: boolean, description: 'false: the coin has other markets too (concentrated, stable, a dynamic fee), which plain arithmetic cannot show.' }
+        cutPpm: { type: integer, minimum: 0, maximum: 1000000, description: 'What the coin takes of a transfer, in millionths: off the output of a buy, off the input of a sale.' }
+        maxParts: { type: integer, minimum: 1, description: How many paths one transaction may use. }
+        paths: { type: array, maxItems: 12, items: { $ref: '#/components/schemas/BookPath' } }
+    BookPath:
+      type: object
+      required: [dex, venue, pools, costNano, partNano, hops]
+      properties:
+        dex: { $ref: '#/components/schemas/Dex' }
+        venue: { $ref: '#/components/schemas/Venue' }
+        pools: { type: array, minItems: 1, maxItems: 2, items: { $ref: '#/components/schemas/RawAddress' } }
+        costNano: { type: string, pattern: '^[0-9]{1,40}$', description: What it burns more of the network's fee than the first path. }
+        partNano: { type: string, pattern: '^[0-9]{1,40}$', description: What it burns as one more part of a split. }
+        hops:
+          type: array
+          minItems: 1
+          maxItems: 2
+          items:
+            type: object
+            required: [in, out, feeInPpm, feeOutPpm]
+            properties:
+              in: { type: string, pattern: '^[0-9]{1,40}$', description: The reserve of what is paid in. }
+              out: { type: string, pattern: '^[0-9]{1,40}$', description: The reserve of what comes out. }
+              feeInPpm: { type: integer, minimum: 0, maximum: 1000000 }
+              feeOutPpm: { type: integer, minimum: 0, maximum: 1000000 }
+    Balances:
+      type: object
+      description: The assets asked → base units (nanoGRAM for `native`), or null when unread.
+      additionalProperties: { type: [string, 'null'], pattern: '^[0-9]{1,40}$' }
+    Allowance:
+      type: object
+      required: [limit, windowSeconds]
+      description: '`limit` questions at once (what `RateLimit-Limit` says); used up, all of them are back after `windowSeconds`, one by one: `limit` ÷ `windowSeconds` a second in the long run.'
+      properties:
+        limit: { type: integer, minimum: 1 }
+        windowSeconds: { type: number, exclusiveMinimum: 0 }
+    Me:
+      type: object
+      required: [kind, scopes, limits, fee, used]
+      properties:
+        kind: { type: string, enum: [site, free, partner, owner], description: '`site`: a visitor of our own page, who needs no key. New values may appear.' }
+        scopes:
+          type: array
+          items: { type: string, enum: [catalog, pools, quote, build, track] }
+          description: |
+            What the caller may ask for; everything else answers `403 forbidden` with the reason `scope`. `catalog`: coins and the latest swaps. `pools`: `/v1/pools`.
+            `quote`: quotes, venues and balances. `build`: `/v1/swap/build` and `/v1/swap/unlock`. `track`: `/v1/swap/track`. This endpoint and `/v1/health` need none of them.
+            New values may appear.
+        limits:
+          type: object
+          required: [quote, venues, build, track, balances, catalog, newCoin, atOnce]
+          properties:
+            quote: { $ref: '#/components/schemas/Allowance' }
+            venues: { $ref: '#/components/schemas/Allowance' }
+            build: { allOf: [{ $ref: '#/components/schemas/Allowance' }], description: '`/v1/swap/build` and `/v1/swap/unlock` together.' }
+            track: { $ref: '#/components/schemas/Allowance' }
+            balances: { $ref: '#/components/schemas/Allowance' }
+            catalog: { allOf: [{ $ref: '#/components/schemas/Allowance' }], description: 'Coins, pools, the latest swaps and this endpoint together.' }
+            newCoin: { allOf: [{ $ref: '#/components/schemas/Allowance' }], description: 'Quotes of coins nobody has asked about for ten minutes, within `quote`: the first one of a coin costs the most.' }
+            atOnce: { type: integer, minimum: 1, description: 'How many quotes and builds may be worked on at the same time.' }
+        fee:
+          type: object
+          required: [platformBps, platformMinNano, partnerBps, partnerFeeTo]
+          properties:
+            platformBps: { type: integer, minimum: 0, description: 'Our fee, of the GRAM side of a swap (basis points).' }
+            platformMinNano: { type: string, pattern: '^[0-9]{1,40}$', description: 'The least it is (nanoGRAM).' }
+            partnerBps: { type: integer, minimum: 0, description: 'The fee of the key''s holder, set on the key; 0: none.' }
+            partnerFeeTo: { type: [string, 'null'], pattern: '^0:[0-9a-f]{64}$', description: 'The address it goes to (raw). For your own settings, not for the check of a build (see the endpoint).' }
+        used:
+          type: [object, 'null']
+          required: [today]
+          description: 'null: a page of ours (nobody is counted), or nothing is counted now.'
+          properties:
+            today: { type: integer, minimum: 0, description: 'Requests of this key answered since 00:00 UTC, without those refused and without what a stream sent.' }
+    LatestSwaps:
+      type: object
+      required: [swaps, updatedAt]
+      properties:
+        swaps:
+          type: array
+          maxItems: 20
+          items:
+            type: object
+            required: [from, to, asset, dexes, parts, hubSymbol, savedNano, minute]
+            properties:
+              from: { $ref: '#/components/schemas/RoundAmount' }
+              to: { $ref: '#/components/schemas/RoundAmount' }
+              asset: { type: [string, 'null'], pattern: '^0:[0-9a-f]{64}$', description: 'The address of the coin that is not GRAM; null when it is not known.' }
+              dexes: { type: array, minItems: 1, items: { type: string, enum: [dedust, stonfi, tonco, bidask, coffee, moon] }, description: 'The exchanges of the route, each once.' }
+              parts: { type: integer, minimum: 1, description: How many parts it was split into (1 = not split). }
+              hubSymbol: { type: [string, 'null'], description: The coin in the middle of a route. }
+              savedNano: { type: [string, 'null'], pattern: '^[0-9]{1,40}$', description: 'What 1Shot saved, two decimals of a GRAM. Swaps it did not make better are not in this list.' }
+              minute: { type: integer, description: 'Unix seconds, rounded down to 10 minutes.' }
+        updatedAt: { type: [integer, 'null'], description: When the list was last made; null when there is none. }
+    RoundAmount:
+      type: object
+      required: [symbol, amount]
+      properties:
+        symbol: { type: string }
+        amount: { type: number, description: 'Whole coins, 2 significant digits.' }
+    ErrorBody:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, requestId]
+          properties:
+            code:
+              type: string
+              enum: [invalid_request, invalid_quote, unauthorized, forbidden, not_found, method_not_allowed, quote_moved, risk_not_accepted,
+                quote_expired, payload_too_large, unsupported_media_type, unsupported_pair, unsupported_token, unknown_token, no_market,
+                no_route, taxed_token, amount_too_small, amount_too_large, insufficient_funds, wallet_locked, wallet_message_limit, rate_limited, internal,
+                not_implemented, unavailable]
+            message: { type: string }
+            requestId: { type: string }
+            details:
+              type: object
+              properties:
+                reason:
+                  type: string
+                  enum: [origin, scope, quote-wallet, quote-caller, price, fees-changed, graduated, native-both, jetton-jetton, frozen, tokenized-stock, priced-in-a-coin, new-launch, own-rules, no-contract,
+                    not-a-jetton, options, two-steps, unmeasured, no-minimum, refuses-sale, refuses-buy, minimum, rounds-to-zero, network-cost, maximum, market, vault, sold, wallet, emptied, busy, later, build-check]
+                field: { type: string, description: The request field or parameter that is not valid. }
+                asset: { type: string }
+                required: { type: string }
+                balance: { type: string }
+                requiredNano: { type: string }
+                balanceNano: { type: string }
+                minNano: { type: string, description: 'The least a swap may be worth: nanoGRAM, on a sale too (what the coins would bring), never units of the coin.' }
+                maxNano: { type: string, description: 'The most, in nanoGRAM as well, on a sale too.' }
+                amountOut: { type: string }
+                minAmountOut: { type: string }
+                needed: { type: [integer, array], items: { type: string } }
+                limit: { type: integer }

@@ -1,0 +1,54 @@
+# A tag makes a release: typescript/v1.2.3 → npm, python/v1.2.3 → PyPI, go/v1.2.3 → the tag itself is the release: it is looked through here, and Go's proxy is told of it.
+# No password anywhere: npm and PyPI trust this very workflow of this repository (their «trusted publishing»), and only the environment `release`, which a person has to approve. npm: the very first version is
+# published by hand (a package has to be there before it can trust anybody), and in its settings `npm publish` has to be allowed for this workflow.
+name: release
+on:
+  push: { tags: ["typescript/v*", "python/v*", "go/v*"] }
+permissions: { contents: read }
+
+jobs:
+  npm:
+    if: startsWith(github.ref_name, 'typescript/v')
+    runs-on: ubuntu-latest
+    environment: release
+    permissions: { contents: read, id-token: write }
+    defaults: { run: { working-directory: typescript } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, registry-url: "https://registry.npmjs.org", package-manager-cache: false }
+      - run: test "typescript/v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      # npm holds this address against the repository's own, letter by letter, the capitals too
+      - run: test "$(node -p "require('./package.json').repository.url")" = "git+https://github.com/$GITHUB_REPOSITORY.git"
+      - run: npm ci --no-audit --no-fund
+      - run: |
+          npm publish --access public --tag "$(node -p "require('./package.json').version.includes('-') ? 'next' : 'latest'")"
+
+  pypi:
+    if: startsWith(github.ref_name, 'python/v')
+    runs-on: ubuntu-latest
+    environment: release
+    permissions: { contents: read, id-token: write }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - run: cd python && test "python/v$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")" = "$GITHUB_REF_NAME"
+      - run: grep -q "\"https://github.com/$GITHUB_REPOSITORY/" python/pyproject.toml
+      - run: cd python && python -m unittest discover -s tests && pip install build && python -m build
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with: { packages-dir: python/dist }
+
+  go:
+    if: startsWith(github.ref_name, 'go/v')
+    runs-on: ubuntu-latest
+    env: { MODULE: github.com/pepegunlab/1shot/go } # in small letters, as go.mod has it: GitHub does not mind the case, Go does
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with: { go-version: stable, cache: false }
+      - run: test "$MODULE" = "github.com/$(echo "$GITHUB_REPOSITORY" | tr A-Z a-z)/go"
+      - run: cd go && test "$(go list -m)" = "$MODULE"
+      - run: cd go && grep -qx "const Version = \"${GITHUB_REF_NAME#go/v}\"" client.go
+      - run: cd go && go vet ./... && go test ./...
+      - run: cd "$(mktemp -d)" && GOPROXY=https://proxy.golang.org go list -m "$MODULE@${GITHUB_REF_NAME#go/}"

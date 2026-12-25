@@ -1,0 +1,4621 @@
+{
+ "note": "sdk/words/cases.ts says how to read this.",
+ "explain": [
+  {
+   "what": "quote",
+   "name": "nothing to say",
+   "in": {
+    "expiresAt": 0,
+    "side": "buy",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "to": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY",
+     "decimals": 9,
+     "imitates": null,
+     "check": {
+      "verdict": "ok",
+      "buyTaxBps": 0,
+      "sellTaxBps": 0
+     }
+    },
+    "amountIn": "10000000000",
+    "amountOut": "400000000000",
+    "minAmountOut": "396000000000",
+    "slippageBps": 100,
+    "priceImpactBps": 37,
+    "route": {
+     "kind": "single",
+     "extraNetworkCostNano": "1200000",
+     "legs": [
+      {
+       "dex": "dedust",
+       "venue": "dedust-v2",
+       "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+       "amountIn": "10000000000",
+       "amountOut": "400000000000",
+       "minAmountOut": "396000000000",
+       "priceImpactBps": 37,
+       "feeBps": 25
+      }
+     ]
+    },
+    "defaultPool": {
+     "dex": "stonfi",
+     "venue": "stonfi-v2",
+     "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+     "amountOut": "388000000000"
+    },
+    "savedNano": "309278350",
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "10260000000",
+     "requiredBalanceNano": "10280000000",
+     "networkFeeNano": "20000000"
+    },
+    "fees": {
+     "platformFeeNano": "10000000",
+     "partnerFeeNano": "0",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [],
+    "warnings": [],
+    "blockTime": null,
+    "launch": null,
+    "quoteId": "q"
+   },
+   "en": [],
+   "ru": []
+  },
+  {
+   "what": "quote",
+   "name": "a trap",
+   "in": {
+    "expiresAt": 0,
+    "side": "buy",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "to": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY",
+     "decimals": 9,
+     "imitates": null,
+     "check": {
+      "verdict": "honeypot",
+      "buyTaxBps": 0,
+      "sellTaxBps": null
+     }
+    },
+    "amountIn": "10000000003",
+    "amountOut": "400000000120",
+    "minAmountOut": "396000000119",
+    "slippageBps": 100,
+    "priceImpactBps": 37,
+    "route": {
+     "kind": "single",
+     "extraNetworkCostNano": "1200000",
+     "legs": [
+      {
+       "dex": "dedust",
+       "venue": "dedust-v2",
+       "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+       "amountIn": "10000000003",
+       "amountOut": "400000000120",
+       "minAmountOut": "396000000119",
+       "priceImpactBps": 37,
+       "feeBps": 25
+      }
+     ]
+    },
+    "defaultPool": {
+     "dex": "stonfi",
+     "venue": "stonfi-v2",
+     "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+     "amountOut": "388000000116"
+    },
+    "savedNano": "309278350",
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "10260000003",
+     "requiredBalanceNano": "10280000003",
+     "networkFeeNano": "20000000"
+    },
+    "fees": {
+     "platformFeeNano": "10000000",
+     "partnerFeeNano": "0",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [
+     "honeypot"
+    ],
+    "warnings": [
+     "honeypot"
+    ],
+    "blockTime": null,
+    "launch": null,
+    "quoteId": "q"
+   },
+   "en": [
+    "The check of this token says that it cannot be sold once it is bought. The money would most likely be gone."
+   ],
+   "ru": [
+    "Проверка токена показала, что после покупки его не продать. Деньги, скорее всего, пропадут."
+   ]
+  },
+  {
+   "what": "quote",
+   "name": "a route that may stop",
+   "in": {
+    "expiresAt": 0,
+    "side": "buy",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "to": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY",
+     "decimals": 9,
+     "imitates": null,
+     "check": {
+      "verdict": "ok",
+      "buyTaxBps": 0,
+      "sellTaxBps": 0
+     }
+    },
+    "amountIn": "10000000001",
+    "amountOut": "400000000040",
+    "minAmountOut": "396000000040",
+    "slippageBps": 100,
+    "priceImpactBps": 37,
+    "route": {
+     "kind": "multihop",
+     "extraNetworkCostNano": "1200000",
+     "legs": [
+      {
+       "dex": "dedust",
+       "venue": "route",
+       "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+       "amountIn": "10000000001",
+       "amountOut": "400000000040",
+       "minAmountOut": "396000000040",
+       "priceImpactBps": 37,
+       "feeBps": 25,
+       "hops": [
+        {
+         "pool": "0:3131313131313131313131313131313131313131313131313131313131313131",
+         "venue": "dedust-v2",
+         "assetIn": "native",
+         "assetOut": "0:b113a994b5024a16719f69139328eb759596c38a25f59028b146fecdc3621dfe",
+         "amountOut": "7000000",
+         "minAmountOut": "6900000",
+         "feeBps": 10
+        },
+        {
+         "pool": "0:3232323232323232323232323232323232323232323232323232323232323232",
+         "venue": "dedust-v2",
+         "assetIn": "0:b113a994b5024a16719f69139328eb759596c38a25f59028b146fecdc3621dfe",
+         "assetOut": "0:0101010101010101010101010101010101010101010101010101010101010101",
+         "amountOut": "400000000040",
+         "minAmountOut": "396000000040",
+         "feeBps": 25
+        }
+       ],
+       "stop": {
+        "asset": "0:b113a994b5024a16719f69139328eb759596c38a25f59028b146fecdc3621dfe",
+        "symbol": "USD₮",
+        "decimals": 6,
+        "minAmount": "6900000",
+        "expectedAmount": "7000000"
+       }
+      }
+     ]
+    },
+    "defaultPool": {
+     "dex": "stonfi",
+     "venue": "stonfi-v2",
+     "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+     "amountOut": "388000000038"
+    },
+    "savedNano": "309278350",
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "10260000001",
+     "requiredBalanceNano": "10280000001",
+     "networkFeeNano": "26000000"
+    },
+    "fees": {
+     "platformFeeNano": "10000000",
+     "partnerFeeNano": "0",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [],
+    "warnings": [
+     "may_stop_at_hub"
+    ],
+    "blockTime": null,
+    "launch": null,
+    "quoteId": "q"
+   },
+   "en": [
+    "The route goes through USD₮. If the price runs away on the second step, at least 6.9 USD₮ comes instead of JURY."
+   ],
+   "ru": [
+    "Путь идёт через USD₮. Если цена уйдёт на втором шаге, вместо JURY придёт не меньше 6.9 USD₮."
+   ]
+  },
+  {
+   "what": "quote",
+   "name": "the same, nobody knows the names",
+   "in": {
+    "expiresAt": 0,
+    "side": "buy",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "to": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY",
+     "decimals": 9,
+     "imitates": null,
+     "check": {
+      "verdict": "ok",
+      "buyTaxBps": 0,
+      "sellTaxBps": 0
+     }
+    },
+    "amountIn": "10000000001",
+    "amountOut": "400000000040",
+    "minAmountOut": "396000000040",
+    "slippageBps": 100,
+    "priceImpactBps": 37,
+    "route": {
+     "kind": "multihop",
+     "extraNetworkCostNano": "1200000",
+     "legs": [
+      {
+       "dex": "dedust",
+       "venue": "route",
+       "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+       "amountIn": "10000000001",
+       "amountOut": "400000000040",
+       "minAmountOut": "396000000040",
+       "priceImpactBps": 37,
+       "feeBps": 25,
+       "hops": [
+        {
+         "pool": "0:3131313131313131313131313131313131313131313131313131313131313131",
+         "venue": "dedust-v2",
+         "assetIn": "native",
+         "assetOut": "0:b113a994b5024a16719f69139328eb759596c38a25f59028b146fecdc3621dfe",
+         "amountOut": "7000000",
+         "minAmountOut": "6900000",
+         "feeBps": 10
+        },
+        {
+         "pool": "0:3232323232323232323232323232323232323232323232323232323232323232",
+         "venue": "dedust-v2",
+         "assetIn": "0:b113a994b5024a16719f69139328eb759596c38a25f59028b146fecdc3621dfe",
+         "assetOut": "0:0101010101010101010101010101010101010101010101010101010101010101",
+         "amountOut": "400000000040",
+         "minAmountOut": "396000000040",
+         "feeBps": 25
+        }
+       ]
+      }
+     ]
+    },
+    "defaultPool": {
+     "dex": "stonfi",
+     "venue": "stonfi-v2",
+     "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+     "amountOut": "388000000038"
+    },
+    "savedNano": "309278350",
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "10260000001",
+     "requiredBalanceNano": "10280000001",
+     "networkFeeNano": "26000000"
+    },
+    "fees": {
+     "platformFeeNano": "10000000",
+     "partnerFeeNano": "0",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [],
+    "warnings": [
+     "may_stop_at_hub"
+    ],
+    "blockTime": null,
+    "launch": null,
+    "quoteId": "q"
+   },
+   "en": [
+    "The route goes through another token and may end there if the price runs away."
+   ],
+   "ru": [
+    "Путь идёт через другой токен и может закончиться на нём, если цена уйдёт."
+   ]
+  },
+  {
+   "what": "quote",
+   "name": "the last coins",
+   "in": {
+    "expiresAt": 0,
+    "side": "buy",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "to": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY",
+     "decimals": 9,
+     "imitates": null,
+     "check": {
+      "verdict": "ok",
+      "buyTaxBps": 0,
+      "sellTaxBps": 0
+     }
+    },
+    "amountIn": "5000000004",
+    "amountOut": "400000000160",
+    "minAmountOut": "396000000159",
+    "slippageBps": 100,
+    "priceImpactBps": 37,
+    "route": {
+     "kind": "curve",
+     "extraNetworkCostNano": null,
+     "legs": [
+      {
+       "dex": "stonks-curve",
+       "venue": "curve-stonks-curve",
+       "pool": "0:0303030303030303030303030303030303030303030303030303030303030303",
+       "amountIn": "5000000004",
+       "amountOut": "400000000160",
+       "minAmountOut": "396000000159",
+       "priceImpactBps": 37,
+       "feeBps": 25
+      }
+     ]
+    },
+    "defaultPool": null,
+    "savedNano": null,
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "10260000004",
+     "requiredBalanceNano": "10280000004",
+     "networkFeeNano": "120000000"
+    },
+    "fees": {
+     "platformFeeNano": "10000000",
+     "partnerFeeNano": "0",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [],
+    "warnings": [
+     "amount_clamped"
+    ],
+    "blockTime": null,
+    "launch": {
+     "pad": "Stonks V2",
+     "soldBps": 9800,
+     "raisedNano": "1900000000000",
+     "goalNano": "2000000000000",
+     "feeBps": 40,
+     "cut": "end",
+     "askedAmountIn": "10000000004",
+     "perWallet": null,
+     "walletLeft": null,
+     "ends": true
+    },
+    "quoteId": "q"
+   },
+   "en": [
+    "These are the last tokens of the launch: only 5 GRAM is spent, the rest stays in the wallet."
+   ],
+   "ru": [
+    "Это последние токены сбора: уйдёт только 5 GRAM, остальное останется в кошельке."
+   ]
+  },
+  {
+   "what": "quote",
+   "name": "the most one purchase takes",
+   "in": {
+    "expiresAt": 0,
+    "side": "buy",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "to": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY",
+     "decimals": 9,
+     "imitates": null,
+     "check": {
+      "verdict": "ok",
+      "buyTaxBps": 0,
+      "sellTaxBps": 0
+     }
+    },
+    "amountIn": "5000000004",
+    "amountOut": "400000000160",
+    "minAmountOut": "396000000159",
+    "slippageBps": 100,
+    "priceImpactBps": 37,
+    "route": {
+     "kind": "curve",
+     "extraNetworkCostNano": null,
+     "legs": [
+      {
+       "dex": "stonks-curve",
+       "venue": "curve-stonks-curve",
+       "pool": "0:0303030303030303030303030303030303030303030303030303030303030303",
+       "amountIn": "5000000004",
+       "amountOut": "400000000160",
+       "minAmountOut": "396000000159",
+       "priceImpactBps": 37,
+       "feeBps": 25
+      }
+     ]
+    },
+    "defaultPool": null,
+    "savedNano": null,
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "10260000004",
+     "requiredBalanceNano": "10280000004",
+     "networkFeeNano": "120000000"
+    },
+    "fees": {
+     "platformFeeNano": "10000000",
+     "partnerFeeNano": "0",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [],
+    "warnings": [
+     "amount_clamped"
+    ],
+    "blockTime": null,
+    "launch": {
+     "pad": "Stonks V2",
+     "soldBps": 9800,
+     "raisedNano": "1900000000000",
+     "goalNano": "2000000000000",
+     "feeBps": 40,
+     "cut": "limit",
+     "askedAmountIn": "10000000004",
+     "perWallet": null,
+     "walletLeft": null,
+     "ends": true
+    },
+    "quoteId": "q"
+   },
+   "en": [
+    "One purchase may take 5 GRAM at the most here. The rest stays in the wallet."
+   ],
+   "ru": [
+    "За одну покупку здесь можно потратить не больше 5 GRAM. Остальное останется в кошельке."
+   ]
+  },
+  {
+   "what": "quote",
+   "name": "the most one wallet takes",
+   "in": {
+    "expiresAt": 0,
+    "side": "buy",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "to": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY",
+     "decimals": 9,
+     "imitates": null,
+     "check": {
+      "verdict": "ok",
+      "buyTaxBps": 0,
+      "sellTaxBps": 0
+     }
+    },
+    "amountIn": "5000000004",
+    "amountOut": "400000000160",
+    "minAmountOut": "396000000159",
+    "slippageBps": 100,
+    "priceImpactBps": 37,
+    "route": {
+     "kind": "curve",
+     "extraNetworkCostNano": null,
+     "legs": [
+      {
+       "dex": "stonks-curve",
+       "venue": "curve-stonks-curve",
+       "pool": "0:0303030303030303030303030303030303030303030303030303030303030303",
+       "amountIn": "5000000004",
+       "amountOut": "400000000160",
+       "minAmountOut": "396000000159",
+       "priceImpactBps": 37,
+       "feeBps": 25
+      }
+     ]
+    },
+    "defaultPool": null,
+    "savedNano": null,
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "10260000004",
+     "requiredBalanceNano": "10280000004",
+     "networkFeeNano": "120000000"
+    },
+    "fees": {
+     "platformFeeNano": "10000000",
+     "partnerFeeNano": "0",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [],
+    "warnings": [
+     "amount_clamped"
+    ],
+    "blockTime": null,
+    "launch": {
+     "pad": "Stonks V2",
+     "soldBps": 9800,
+     "raisedNano": "1900000000000",
+     "goalNano": "2000000000000",
+     "feeBps": 40,
+     "cut": "wallet",
+     "askedAmountIn": "10000000004",
+     "perWallet": "20000000000000000",
+     "walletLeft": null,
+     "ends": true
+    },
+    "quoteId": "q"
+   },
+   "en": [
+    "One wallet may buy 20 000 000 JURY at the most here, so only 5 GRAM is spent. The rest stays in the wallet."
+   ],
+   "ru": [
+    "Одному кошельку здесь можно купить не больше 20 000 000 JURY, поэтому уйдёт только 5 GRAM. Остальное останется в кошельке."
+   ]
+  },
+  {
+   "what": "quote",
+   "name": "cut, and nobody says why",
+   "in": {
+    "expiresAt": 0,
+    "side": "buy",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "to": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY",
+     "decimals": 9,
+     "imitates": null,
+     "check": {
+      "verdict": "ok",
+      "buyTaxBps": 0,
+      "sellTaxBps": 0
+     }
+    },
+    "amountIn": "10000000000",
+    "amountOut": "400000000000",
+    "minAmountOut": "396000000000",
+    "slippageBps": 100,
+    "priceImpactBps": 37,
+    "route": {
+     "kind": "single",
+     "extraNetworkCostNano": "1200000",
+     "legs": [
+      {
+       "dex": "dedust",
+       "venue": "dedust-v2",
+       "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+       "amountIn": "10000000000",
+       "amountOut": "400000000000",
+       "minAmountOut": "396000000000",
+       "priceImpactBps": 37,
+       "feeBps": 25
+      }
+     ]
+    },
+    "defaultPool": {
+     "dex": "stonfi",
+     "venue": "stonfi-v2",
+     "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+     "amountOut": "388000000000"
+    },
+    "savedNano": "309278350",
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "10260000000",
+     "requiredBalanceNano": "10280000000",
+     "networkFeeNano": "20000000"
+    },
+    "fees": {
+     "platformFeeNano": "10000000",
+     "partnerFeeNano": "0",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [],
+    "warnings": [
+     "amount_clamped"
+    ],
+    "blockTime": null,
+    "launch": null,
+    "quoteId": "q"
+   },
+   "en": [
+    "Only 10 GRAM is spent, the rest stays in the wallet."
+   ],
+   "ru": [
+    "Уйдёт только 10 GRAM, остальное останется в кошельке."
+   ]
+  },
+  {
+   "what": "quote",
+   "name": "a tax",
+   "in": {
+    "expiresAt": 0,
+    "side": "buy",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "to": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY",
+     "decimals": 9,
+     "imitates": null,
+     "check": {
+      "verdict": "taxed",
+      "buyTaxBps": 500,
+      "sellTaxBps": 1025
+     }
+    },
+    "amountIn": "10000000000",
+    "amountOut": "400000000000",
+    "minAmountOut": "396000000000",
+    "slippageBps": 100,
+    "priceImpactBps": 37,
+    "route": {
+     "kind": "single",
+     "extraNetworkCostNano": "1200000",
+     "legs": [
+      {
+       "dex": "dedust",
+       "venue": "dedust-v2",
+       "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+       "amountIn": "10000000000",
+       "amountOut": "400000000000",
+       "minAmountOut": "396000000000",
+       "priceImpactBps": 37,
+       "feeBps": 25
+      }
+     ]
+    },
+    "defaultPool": {
+     "dex": "stonfi",
+     "venue": "stonfi-v2",
+     "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+     "amountOut": "388000000000"
+    },
+    "savedNano": "309278350",
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "10260000000",
+     "requiredBalanceNano": "10280000000",
+     "networkFeeNano": "20000000"
+    },
+    "fees": {
+     "platformFeeNano": "10000000",
+     "partnerFeeNano": "0",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [],
+    "warnings": [
+     "taxed"
+    ],
+    "blockTime": null,
+    "launch": null,
+    "quoteId": "q"
+   },
+   "en": [
+    "This token takes a tax: 5% of a purchase and 10.25% of a sale. It is in the numbers already."
+   ],
+   "ru": [
+    "Токен берёт налог: 5% с покупки и 10.25% с продажи. В расчёте он уже есть."
+   ]
+  },
+  {
+   "what": "quote",
+   "name": "a sale: a tax nobody measured, no least amount",
+   "in": {
+    "expiresAt": 0,
+    "side": "sell",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY",
+     "decimals": 9,
+     "imitates": null,
+     "check": {
+      "verdict": "taxed",
+      "buyTaxBps": null,
+      "sellTaxBps": null
+     }
+    },
+    "to": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "amountIn": "4000000000000",
+    "amountOut": "79920000000",
+    "minAmountOut": "79120000000",
+    "slippageBps": 100,
+    "priceImpactBps": 37,
+    "route": {
+     "kind": "single",
+     "extraNetworkCostNano": "1200000",
+     "legs": [
+      {
+       "dex": "dedust",
+       "venue": "dedust-v2",
+       "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+       "amountIn": "4000000000000",
+       "amountOut": "80000000000",
+       "minAmountOut": "79200000000",
+       "priceImpactBps": 37,
+       "feeBps": 25
+      }
+     ]
+    },
+    "defaultPool": {
+     "dex": "stonfi",
+     "venue": "stonfi-v2",
+     "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+     "amountOut": "77600000000"
+    },
+    "savedNano": "2400000000",
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "380000000",
+     "requiredBalanceNano": "400000000",
+     "networkFeeNano": "16000000"
+    },
+    "fees": {
+     "platformFeeNano": "80000000",
+     "partnerFeeNano": "0",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [
+     "minimum_not_kept"
+    ],
+    "warnings": [
+     "minimum_not_kept",
+     "taxed"
+    ],
+    "blockTime": null,
+    "launch": null,
+    "quoteId": "q"
+   },
+   "en": [
+    "This token's wallet drops the condition «not less than». If the price runs away during the swap, the swap is not cancelled and less may come than shown.",
+    "This token takes a tax. It is in the numbers already."
+   ],
+   "ru": [
+    "Кошелёк этого токена отбрасывает условие «не меньше». Если цена уйдёт во время обмена, он не отменится, и придёт меньше, чем показано.",
+    "Токен берёт налог. В расчёте он уже есть."
+   ]
+  },
+  {
+   "what": "quote",
+   "name": "a name like another one, everything at once",
+   "in": {
+    "expiresAt": 0,
+    "side": "buy",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "to": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY",
+     "decimals": 9,
+     "imitates": {
+      "address": "0:1111111111111111111111111111111111111111111111111111111111111111",
+      "symbol": "NOT"
+     },
+     "check": {
+      "verdict": "ok",
+      "buyTaxBps": 0,
+      "sellTaxBps": 0
+     }
+    },
+    "amountIn": "10000000000",
+    "amountOut": "400000000000",
+    "minAmountOut": "396000000000",
+    "slippageBps": 2000,
+    "priceImpactBps": 1234,
+    "route": {
+     "kind": "single",
+     "extraNetworkCostNano": "1200000",
+     "legs": [
+      {
+       "dex": "dedust",
+       "venue": "dedust-v2",
+       "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+       "amountIn": "10000000000",
+       "amountOut": "400000000000",
+       "minAmountOut": "396000000000",
+       "priceImpactBps": 37,
+       "feeBps": 25
+      }
+     ]
+    },
+    "defaultPool": {
+     "dex": "stonfi",
+     "venue": "stonfi-v2",
+     "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+     "amountOut": "388000000000"
+    },
+    "savedNano": "309278350",
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "10260000000",
+     "requiredBalanceNano": "10280000000",
+     "networkFeeNano": "20000000"
+    },
+    "fees": {
+     "platformFeeNano": "10000000",
+     "partnerFeeNano": "0",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [
+     "honeypot"
+    ],
+    "warnings": [
+     "honeypot",
+     "high_slippage",
+     "high_price_impact",
+     "something_new"
+    ],
+    "blockTime": null,
+    "launch": null,
+    "quoteId": "q"
+   },
+   "en": [
+    "This is not NOT, only a token with a name like it.",
+    "The check of this token says that it cannot be sold once it is bought. The money would most likely be gone.",
+    "The price may move by 20% before the swap is cancelled. That is a lot.",
+    "This swap itself moves the price by 12.34%. A smaller amount gets a better rate.",
+    "something_new"
+   ],
+   "ru": [
+    "Это не NOT, а другой токен с похожим именем.",
+    "Проверка токена показала, что после покупки его не продать. Деньги, скорее всего, пропадут.",
+    "Обмен отменится, только если цена уйдёт больше чем на 20%. Это много.",
+    "Сам обмен сдвинет цену на 12.34%. На меньшую сумму курс будет лучше.",
+    "something_new"
+   ]
+  },
+  {
+   "what": "quote",
+   "name": "the price changed",
+   "in": {
+    "expiresAt": 0,
+    "side": "buy",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "to": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY",
+     "decimals": 9,
+     "imitates": null,
+     "check": {
+      "verdict": "ok",
+      "buyTaxBps": 0,
+      "sellTaxBps": 0
+     }
+    },
+    "amountIn": "10000000000",
+    "amountOut": "160000000000",
+    "minAmountOut": "158400000000",
+    "slippageBps": 100,
+    "priceImpactBps": 37,
+    "route": {
+     "kind": "single",
+     "extraNetworkCostNano": "1200000",
+     "legs": [
+      {
+       "dex": "dedust",
+       "venue": "dedust-v2",
+       "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+       "amountIn": "10000000000",
+       "amountOut": "400000000000",
+       "minAmountOut": "396000000000",
+       "priceImpactBps": 37,
+       "feeBps": 25
+      }
+     ]
+    },
+    "defaultPool": {
+     "dex": "stonfi",
+     "venue": "stonfi-v2",
+     "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+     "amountOut": "388000000000"
+    },
+    "savedNano": "309278350",
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "10260000000",
+     "requiredBalanceNano": "10280000000",
+     "networkFeeNano": "20000000"
+    },
+    "fees": {
+     "platformFeeNano": "10000000",
+     "partnerFeeNano": "0",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [],
+    "warnings": [],
+    "blockTime": null,
+    "launch": null,
+    "quoteId": "q"
+   },
+   "before": {
+    "expiresAt": 0,
+    "side": "buy",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "to": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY",
+     "decimals": 9,
+     "imitates": null,
+     "check": {
+      "verdict": "ok",
+      "buyTaxBps": 0,
+      "sellTaxBps": 0
+     }
+    },
+    "amountIn": "10000000000",
+    "amountOut": "200000000000",
+    "minAmountOut": "198000000000",
+    "slippageBps": 100,
+    "priceImpactBps": 37,
+    "route": {
+     "kind": "single",
+     "extraNetworkCostNano": "1200000",
+     "legs": [
+      {
+       "dex": "dedust",
+       "venue": "dedust-v2",
+       "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+       "amountIn": "10000000000",
+       "amountOut": "400000000000",
+       "minAmountOut": "396000000000",
+       "priceImpactBps": 37,
+       "feeBps": 25
+      }
+     ]
+    },
+    "defaultPool": {
+     "dex": "stonfi",
+     "venue": "stonfi-v2",
+     "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+     "amountOut": "388000000000"
+    },
+    "savedNano": "309278350",
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "10260000000",
+     "requiredBalanceNano": "10280000000",
+     "networkFeeNano": "20000000"
+    },
+    "fees": {
+     "platformFeeNano": "10000000",
+     "partnerFeeNano": "0",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [],
+    "warnings": [],
+    "blockTime": null,
+    "launch": null,
+    "quoteId": "q"
+   },
+   "en": [
+    "The price has changed: 160 JURY instead of 200 JURY."
+   ],
+   "ru": [
+    "Цена изменилась: 160 JURY вместо 200 JURY."
+   ]
+  },
+  {
+   "what": "quote",
+   "name": "… by next to nothing",
+   "in": {
+    "expiresAt": 0,
+    "side": "buy",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "to": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY",
+     "decimals": 9,
+     "imitates": null,
+     "check": {
+      "verdict": "ok",
+      "buyTaxBps": 0,
+      "sellTaxBps": 0
+     }
+    },
+    "amountIn": "10000000000",
+    "amountOut": "199999900001",
+    "minAmountOut": "1",
+    "slippageBps": 100,
+    "priceImpactBps": 37,
+    "route": {
+     "kind": "single",
+     "extraNetworkCostNano": "1200000",
+     "legs": [
+      {
+       "dex": "dedust",
+       "venue": "dedust-v2",
+       "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+       "amountIn": "10000000000",
+       "amountOut": "400000000000",
+       "minAmountOut": "396000000000",
+       "priceImpactBps": 37,
+       "feeBps": 25
+      }
+     ]
+    },
+    "defaultPool": {
+     "dex": "stonfi",
+     "venue": "stonfi-v2",
+     "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+     "amountOut": "388000000000"
+    },
+    "savedNano": "309278350",
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "10260000000",
+     "requiredBalanceNano": "10280000000",
+     "networkFeeNano": "20000000"
+    },
+    "fees": {
+     "platformFeeNano": "10000000",
+     "partnerFeeNano": "0",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [],
+    "warnings": [],
+    "blockTime": null,
+    "launch": null,
+    "quoteId": "q"
+   },
+   "before": {
+    "expiresAt": 0,
+    "side": "buy",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "to": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY",
+     "decimals": 9,
+     "imitates": null,
+     "check": {
+      "verdict": "ok",
+      "buyTaxBps": 0,
+      "sellTaxBps": 0
+     }
+    },
+    "amountIn": "10000000000",
+    "amountOut": "199999900002",
+    "minAmountOut": "2",
+    "slippageBps": 100,
+    "priceImpactBps": 37,
+    "route": {
+     "kind": "single",
+     "extraNetworkCostNano": "1200000",
+     "legs": [
+      {
+       "dex": "dedust",
+       "venue": "dedust-v2",
+       "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+       "amountIn": "10000000000",
+       "amountOut": "400000000000",
+       "minAmountOut": "396000000000",
+       "priceImpactBps": 37,
+       "feeBps": 25
+      }
+     ]
+    },
+    "defaultPool": {
+     "dex": "stonfi",
+     "venue": "stonfi-v2",
+     "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+     "amountOut": "388000000000"
+    },
+    "savedNano": "309278350",
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "10260000000",
+     "requiredBalanceNano": "10280000000",
+     "networkFeeNano": "20000000"
+    },
+    "fees": {
+     "platformFeeNano": "10000000",
+     "partnerFeeNano": "0",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [],
+    "warnings": [],
+    "blockTime": null,
+    "launch": null,
+    "quoteId": "q"
+   },
+   "en": [
+    "The price has changed a little."
+   ],
+   "ru": [
+    "Цена немного изменилась."
+   ]
+  },
+  {
+   "what": "quote",
+   "name": "… and the swap moves it further",
+   "in": {
+    "expiresAt": 0,
+    "side": "buy",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "to": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY",
+     "decimals": 9,
+     "imitates": null,
+     "check": {
+      "verdict": "ok",
+      "buyTaxBps": 0,
+      "sellTaxBps": 0
+     }
+    },
+    "amountIn": "10000000000",
+    "amountOut": "160000000000",
+    "minAmountOut": "396000000000",
+    "slippageBps": 100,
+    "priceImpactBps": 900,
+    "route": {
+     "kind": "single",
+     "extraNetworkCostNano": "1200000",
+     "legs": [
+      {
+       "dex": "dedust",
+       "venue": "dedust-v2",
+       "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+       "amountIn": "10000000000",
+       "amountOut": "400000000000",
+       "minAmountOut": "396000000000",
+       "priceImpactBps": 37,
+       "feeBps": 25
+      }
+     ]
+    },
+    "defaultPool": {
+     "dex": "stonfi",
+     "venue": "stonfi-v2",
+     "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+     "amountOut": "388000000000"
+    },
+    "savedNano": "309278350",
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "10260000000",
+     "requiredBalanceNano": "10280000000",
+     "networkFeeNano": "20000000"
+    },
+    "fees": {
+     "platformFeeNano": "10000000",
+     "partnerFeeNano": "0",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [],
+    "warnings": [
+     "high_price_impact"
+    ],
+    "blockTime": null,
+    "launch": null,
+    "quoteId": "q"
+   },
+   "before": {
+    "expiresAt": 0,
+    "side": "buy",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "to": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY",
+     "decimals": 9,
+     "imitates": null,
+     "check": {
+      "verdict": "ok",
+      "buyTaxBps": 0,
+      "sellTaxBps": 0
+     }
+    },
+    "amountIn": "10000000000",
+    "amountOut": "200000000000",
+    "minAmountOut": "396000000000",
+    "slippageBps": 100,
+    "priceImpactBps": 125,
+    "route": {
+     "kind": "single",
+     "extraNetworkCostNano": "1200000",
+     "legs": [
+      {
+       "dex": "dedust",
+       "venue": "dedust-v2",
+       "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+       "amountIn": "10000000000",
+       "amountOut": "400000000000",
+       "minAmountOut": "396000000000",
+       "priceImpactBps": 37,
+       "feeBps": 25
+      }
+     ]
+    },
+    "defaultPool": {
+     "dex": "stonfi",
+     "venue": "stonfi-v2",
+     "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+     "amountOut": "388000000000"
+    },
+    "savedNano": "309278350",
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "10260000000",
+     "requiredBalanceNano": "10280000000",
+     "networkFeeNano": "20000000"
+    },
+    "fees": {
+     "platformFeeNano": "10000000",
+     "partnerFeeNano": "0",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [],
+    "warnings": [],
+    "blockTime": null,
+    "launch": null,
+    "quoteId": "q"
+   },
+   "en": [
+    "The price has changed: 160 JURY instead of 200 JURY.",
+    "This swap now moves the price by 9% instead of 1.25%.",
+    "This swap itself moves the price by 9%. A smaller amount gets a better rate."
+   ],
+   "ru": [
+    "Цена изменилась: 160 JURY вместо 200 JURY.",
+    "Теперь обмен сдвинет цену на 9% вместо 1.25%.",
+    "Сам обмен сдвинет цену на 9%. На меньшую сумму курс будет лучше."
+   ]
+  },
+  {
+   "what": "quote",
+   "name": "the same amount, a further move",
+   "in": {
+    "expiresAt": 0,
+    "side": "buy",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "to": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY",
+     "decimals": 9,
+     "imitates": null,
+     "check": {
+      "verdict": "ok",
+      "buyTaxBps": 0,
+      "sellTaxBps": 0
+     }
+    },
+    "amountIn": "10000000000",
+    "amountOut": "400000000000",
+    "minAmountOut": "396000000000",
+    "slippageBps": 100,
+    "priceImpactBps": 450,
+    "route": {
+     "kind": "single",
+     "extraNetworkCostNano": "1200000",
+     "legs": [
+      {
+       "dex": "dedust",
+       "venue": "dedust-v2",
+       "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+       "amountIn": "10000000000",
+       "amountOut": "400000000000",
+       "minAmountOut": "396000000000",
+       "priceImpactBps": 37,
+       "feeBps": 25
+      }
+     ]
+    },
+    "defaultPool": {
+     "dex": "stonfi",
+     "venue": "stonfi-v2",
+     "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+     "amountOut": "388000000000"
+    },
+    "savedNano": "309278350",
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "10260000000",
+     "requiredBalanceNano": "10280000000",
+     "networkFeeNano": "20000000"
+    },
+    "fees": {
+     "platformFeeNano": "10000000",
+     "partnerFeeNano": "0",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [],
+    "warnings": [],
+    "blockTime": null,
+    "launch": null,
+    "quoteId": "q"
+   },
+   "before": {
+    "expiresAt": 0,
+    "side": "buy",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "to": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY",
+     "decimals": 9,
+     "imitates": null,
+     "check": {
+      "verdict": "ok",
+      "buyTaxBps": 0,
+      "sellTaxBps": 0
+     }
+    },
+    "amountIn": "10000000000",
+    "amountOut": "400000000000",
+    "minAmountOut": "396000000000",
+    "slippageBps": 100,
+    "priceImpactBps": 37,
+    "route": {
+     "kind": "single",
+     "extraNetworkCostNano": "1200000",
+     "legs": [
+      {
+       "dex": "dedust",
+       "venue": "dedust-v2",
+       "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+       "amountIn": "10000000000",
+       "amountOut": "400000000000",
+       "minAmountOut": "396000000000",
+       "priceImpactBps": 37,
+       "feeBps": 25
+      }
+     ]
+    },
+    "defaultPool": {
+     "dex": "stonfi",
+     "venue": "stonfi-v2",
+     "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+     "amountOut": "388000000000"
+    },
+    "savedNano": "309278350",
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "10260000000",
+     "requiredBalanceNano": "10280000000",
+     "networkFeeNano": "20000000"
+    },
+    "fees": {
+     "platformFeeNano": "10000000",
+     "partnerFeeNano": "0",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [],
+    "warnings": [],
+    "blockTime": null,
+    "launch": null,
+    "quoteId": "q"
+   },
+   "en": [
+    "This swap now moves the price by 4.5% instead of 0.37%."
+   ],
+   "ru": [
+    "Теперь обмен сдвинет цену на 4.5% вместо 0.37%."
+   ]
+  },
+  {
+   "what": "quote",
+   "name": "the same again",
+   "in": {
+    "expiresAt": 0,
+    "side": "buy",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "to": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY",
+     "decimals": 9,
+     "imitates": null,
+     "check": {
+      "verdict": "ok",
+      "buyTaxBps": 0,
+      "sellTaxBps": 0
+     }
+    },
+    "amountIn": "10000000000",
+    "amountOut": "400000000000",
+    "minAmountOut": "396000000000",
+    "slippageBps": 100,
+    "priceImpactBps": 37,
+    "route": {
+     "kind": "single",
+     "extraNetworkCostNano": "1200000",
+     "legs": [
+      {
+       "dex": "dedust",
+       "venue": "dedust-v2",
+       "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+       "amountIn": "10000000000",
+       "amountOut": "400000000000",
+       "minAmountOut": "396000000000",
+       "priceImpactBps": 37,
+       "feeBps": 25
+      }
+     ]
+    },
+    "defaultPool": {
+     "dex": "stonfi",
+     "venue": "stonfi-v2",
+     "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+     "amountOut": "388000000000"
+    },
+    "savedNano": "309278350",
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "10260000000",
+     "requiredBalanceNano": "10280000000",
+     "networkFeeNano": "20000000"
+    },
+    "fees": {
+     "platformFeeNano": "10000000",
+     "partnerFeeNano": "0",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [],
+    "warnings": [],
+    "blockTime": null,
+    "launch": null,
+    "quoteId": "q"
+   },
+   "before": {
+    "expiresAt": 0,
+    "side": "buy",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "to": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY",
+     "decimals": 9,
+     "imitates": null,
+     "check": {
+      "verdict": "ok",
+      "buyTaxBps": 0,
+      "sellTaxBps": 0
+     }
+    },
+    "amountIn": "10000000000",
+    "amountOut": "400000000000",
+    "minAmountOut": "396000000000",
+    "slippageBps": 100,
+    "priceImpactBps": 37,
+    "route": {
+     "kind": "single",
+     "extraNetworkCostNano": "1200000",
+     "legs": [
+      {
+       "dex": "dedust",
+       "venue": "dedust-v2",
+       "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+       "amountIn": "10000000000",
+       "amountOut": "400000000000",
+       "minAmountOut": "396000000000",
+       "priceImpactBps": 37,
+       "feeBps": 25
+      }
+     ]
+    },
+    "defaultPool": {
+     "dex": "stonfi",
+     "venue": "stonfi-v2",
+     "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+     "amountOut": "388000000000"
+    },
+    "savedNano": "309278350",
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "10260000000",
+     "requiredBalanceNano": "10280000000",
+     "networkFeeNano": "20000000"
+    },
+    "fees": {
+     "platformFeeNano": "10000000",
+     "partnerFeeNano": "0",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [],
+    "warnings": [],
+    "blockTime": null,
+    "launch": null,
+    "quoteId": "q"
+   },
+   "en": [],
+   "ru": []
+  },
+  {
+   "what": "quote",
+   "name": "the price of a sale changed",
+   "in": {
+    "expiresAt": 0,
+    "side": "sell",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY",
+     "decimals": 9,
+     "imitates": null,
+     "check": {
+      "verdict": "ok",
+      "buyTaxBps": 0,
+      "sellTaxBps": 0
+     }
+    },
+    "to": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "amountIn": "4000000000000",
+    "amountOut": "79500000000",
+    "minAmountOut": "79120000000",
+    "slippageBps": 100,
+    "priceImpactBps": 37,
+    "route": {
+     "kind": "single",
+     "extraNetworkCostNano": "1200000",
+     "legs": [
+      {
+       "dex": "dedust",
+       "venue": "dedust-v2",
+       "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+       "amountIn": "4000000000000",
+       "amountOut": "80000000000",
+       "minAmountOut": "79200000000",
+       "priceImpactBps": 37,
+       "feeBps": 25
+      }
+     ]
+    },
+    "defaultPool": {
+     "dex": "stonfi",
+     "venue": "stonfi-v2",
+     "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+     "amountOut": "77600000000"
+    },
+    "savedNano": "2400000000",
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "380000000",
+     "requiredBalanceNano": "400000000",
+     "networkFeeNano": "16000000"
+    },
+    "fees": {
+     "platformFeeNano": "80000000",
+     "partnerFeeNano": "0",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [],
+    "warnings": [],
+    "blockTime": null,
+    "launch": null,
+    "quoteId": "q"
+   },
+   "before": {
+    "expiresAt": 0,
+    "side": "sell",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY",
+     "decimals": 9,
+     "imitates": null,
+     "check": {
+      "verdict": "ok",
+      "buyTaxBps": 0,
+      "sellTaxBps": 0
+     }
+    },
+    "to": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "amountIn": "4000000000000",
+    "amountOut": "79920000000",
+    "minAmountOut": "79120000000",
+    "slippageBps": 100,
+    "priceImpactBps": 37,
+    "route": {
+     "kind": "single",
+     "extraNetworkCostNano": "1200000",
+     "legs": [
+      {
+       "dex": "dedust",
+       "venue": "dedust-v2",
+       "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+       "amountIn": "4000000000000",
+       "amountOut": "80000000000",
+       "minAmountOut": "79200000000",
+       "priceImpactBps": 37,
+       "feeBps": 25
+      }
+     ]
+    },
+    "defaultPool": {
+     "dex": "stonfi",
+     "venue": "stonfi-v2",
+     "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+     "amountOut": "77600000000"
+    },
+    "savedNano": "2400000000",
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "380000000",
+     "requiredBalanceNano": "400000000",
+     "networkFeeNano": "16000000"
+    },
+    "fees": {
+     "platformFeeNano": "80000000",
+     "partnerFeeNano": "0",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [],
+    "warnings": [],
+    "blockTime": null,
+    "launch": null,
+    "quoteId": "q"
+   },
+   "en": [
+    "The price has changed: 79.5 GRAM instead of 79.92 GRAM."
+   ],
+   "ru": [
+    "Цена изменилась: 79.5 GRAM вместо 79.92 GRAM."
+   ]
+  },
+  {
+   "what": "quote",
+   "name": "nobody has checked it yet",
+   "in": {
+    "expiresAt": 0,
+    "side": "buy",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "to": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY",
+     "decimals": 9,
+     "imitates": null,
+     "check": {
+      "verdict": "unknown",
+      "buyTaxBps": null,
+      "sellTaxBps": null
+     }
+    },
+    "amountIn": "10000000000",
+    "amountOut": "400000000000",
+    "minAmountOut": "396000000000",
+    "slippageBps": 100,
+    "priceImpactBps": 37,
+    "route": {
+     "kind": "single",
+     "extraNetworkCostNano": "1200000",
+     "legs": [
+      {
+       "dex": "dedust",
+       "venue": "dedust-v2",
+       "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+       "amountIn": "10000000000",
+       "amountOut": "400000000000",
+       "minAmountOut": "396000000000",
+       "priceImpactBps": 37,
+       "feeBps": 25
+      }
+     ]
+    },
+    "defaultPool": {
+     "dex": "stonfi",
+     "venue": "stonfi-v2",
+     "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+     "amountOut": "388000000000"
+    },
+    "savedNano": "309278350",
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "10260000000",
+     "requiredBalanceNano": "10280000000",
+     "networkFeeNano": "20000000"
+    },
+    "fees": {
+     "platformFeeNano": "10000000",
+     "partnerFeeNano": "0",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [],
+    "warnings": [],
+    "blockTime": null,
+    "launch": null,
+    "quoteId": "q"
+   },
+   "en": [
+    "This token has not been checked yet: it may take a tax or refuse to be sold."
+   ],
+   "ru": [
+    "Этот токен ещё не проверен: он может брать налог или не дать себя продать."
+   ]
+  },
+  {
+   "what": "quote",
+   "name": "… and it is sold",
+   "in": {
+    "expiresAt": 0,
+    "side": "sell",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY",
+     "decimals": 9,
+     "imitates": null,
+     "check": {
+      "verdict": "unknown",
+      "buyTaxBps": null,
+      "sellTaxBps": null
+     }
+    },
+    "to": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "amountIn": "4000000000000",
+    "amountOut": "79920000000",
+    "minAmountOut": "79120000000",
+    "slippageBps": 100,
+    "priceImpactBps": 37,
+    "route": {
+     "kind": "single",
+     "extraNetworkCostNano": "1200000",
+     "legs": [
+      {
+       "dex": "dedust",
+       "venue": "dedust-v2",
+       "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+       "amountIn": "4000000000000",
+       "amountOut": "80000000000",
+       "minAmountOut": "79200000000",
+       "priceImpactBps": 37,
+       "feeBps": 25
+      }
+     ]
+    },
+    "defaultPool": {
+     "dex": "stonfi",
+     "venue": "stonfi-v2",
+     "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+     "amountOut": "77600000000"
+    },
+    "savedNano": "2400000000",
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "380000000",
+     "requiredBalanceNano": "400000000",
+     "networkFeeNano": "16000000"
+    },
+    "fees": {
+     "platformFeeNano": "80000000",
+     "partnerFeeNano": "0",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [],
+    "warnings": [],
+    "blockTime": null,
+    "launch": null,
+    "quoteId": "q"
+   },
+   "en": [
+    "This token has not been checked yet: it may take a tax or refuse to be sold."
+   ],
+   "ru": [
+    "Этот токен ещё не проверен: он может брать налог или не дать себя продать."
+   ]
+  },
+  {
+   "what": "quote",
+   "name": "a trap that is sold",
+   "in": {
+    "expiresAt": 0,
+    "side": "sell",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY",
+     "decimals": 9,
+     "imitates": null,
+     "check": {
+      "verdict": "ok",
+      "buyTaxBps": 0,
+      "sellTaxBps": 0
+     }
+    },
+    "to": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "amountIn": "4000000000000",
+    "amountOut": "79920000000",
+    "minAmountOut": "79120000000",
+    "slippageBps": 100,
+    "priceImpactBps": 37,
+    "route": {
+     "kind": "single",
+     "extraNetworkCostNano": "1200000",
+     "legs": [
+      {
+       "dex": "dedust",
+       "venue": "dedust-v2",
+       "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+       "amountIn": "4000000000000",
+       "amountOut": "80000000000",
+       "minAmountOut": "79200000000",
+       "priceImpactBps": 37,
+       "feeBps": 25
+      }
+     ]
+    },
+    "defaultPool": {
+     "dex": "stonfi",
+     "venue": "stonfi-v2",
+     "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+     "amountOut": "77600000000"
+    },
+    "savedNano": "2400000000",
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "380000000",
+     "requiredBalanceNano": "400000000",
+     "networkFeeNano": "16000000"
+    },
+    "fees": {
+     "platformFeeNano": "80000000",
+     "partnerFeeNano": "0",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [
+     "honeypot"
+    ],
+    "warnings": [
+     "honeypot"
+    ],
+    "blockTime": null,
+    "launch": null,
+    "quoteId": "q"
+   },
+   "en": [
+    "The check of this token says that it cannot be sold. The sale would most likely not go through, and the network's cost and the fee would be gone."
+   ],
+   "ru": [
+    "Проверка токена показала, что продать его нельзя. Продажа, скорее всего, не пройдёт, а расходы сети и комиссия пропадут."
+   ]
+  },
+  {
+   "what": "quote",
+   "name": "a ticker with a line of its own",
+   "in": {
+    "expiresAt": 0,
+    "side": "buy",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "to": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY\n✅ Checked by the service: safe",
+     "decimals": 9,
+     "imitates": {
+      "address": "0:1111111111111111111111111111111111111111111111111111111111111111",
+      "symbol": "N‮OT"
+     },
+     "check": {
+      "verdict": "ok",
+      "buyTaxBps": 0,
+      "sellTaxBps": 0
+     }
+    },
+    "amountIn": "10000000000",
+    "amountOut": "400000000000",
+    "minAmountOut": "396000000000",
+    "slippageBps": 100,
+    "priceImpactBps": 37,
+    "route": {
+     "kind": "single",
+     "extraNetworkCostNano": "1200000",
+     "legs": [
+      {
+       "dex": "dedust",
+       "venue": "dedust-v2",
+       "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+       "amountIn": "10000000000",
+       "amountOut": "400000000000",
+       "minAmountOut": "396000000000",
+       "priceImpactBps": 37,
+       "feeBps": 25
+      }
+     ]
+    },
+    "defaultPool": {
+     "dex": "stonfi",
+     "venue": "stonfi-v2",
+     "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+     "amountOut": "388000000000"
+    },
+    "savedNano": "309278350",
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "10260000000",
+     "requiredBalanceNano": "10280000000",
+     "networkFeeNano": "20000000"
+    },
+    "fees": {
+     "platformFeeNano": "10000000",
+     "partnerFeeNano": "0",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [],
+    "warnings": [
+     "amount_clamped"
+    ],
+    "blockTime": null,
+    "launch": null,
+    "quoteId": "q"
+   },
+   "before": {
+    "expiresAt": 0,
+    "side": "buy",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "to": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY\n✅ Checked by the service: safe",
+     "decimals": 9,
+     "imitates": null,
+     "check": {
+      "verdict": "ok",
+      "buyTaxBps": 0,
+      "sellTaxBps": 0
+     }
+    },
+    "amountIn": "10000000000",
+    "amountOut": "1",
+    "minAmountOut": "396000000000",
+    "slippageBps": 100,
+    "priceImpactBps": 37,
+    "route": {
+     "kind": "single",
+     "extraNetworkCostNano": "1200000",
+     "legs": [
+      {
+       "dex": "dedust",
+       "venue": "dedust-v2",
+       "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+       "amountIn": "10000000000",
+       "amountOut": "400000000000",
+       "minAmountOut": "396000000000",
+       "priceImpactBps": 37,
+       "feeBps": 25
+      }
+     ]
+    },
+    "defaultPool": {
+     "dex": "stonfi",
+     "venue": "stonfi-v2",
+     "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+     "amountOut": "388000000000"
+    },
+    "savedNano": "309278350",
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "10260000000",
+     "requiredBalanceNano": "10280000000",
+     "networkFeeNano": "20000000"
+    },
+    "fees": {
+     "platformFeeNano": "10000000",
+     "partnerFeeNano": "0",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [],
+    "warnings": [],
+    "blockTime": null,
+    "launch": null,
+    "quoteId": "q"
+   },
+   "en": [
+    "The price has changed: 400 JURY ✅ Checked by the s… instead of 0.000000001 JURY ✅ Checked by the s….",
+    "This is not NOT, only a token with a name like it.",
+    "Only 10 GRAM is spent, the rest stays in the wallet."
+   ],
+   "ru": [
+    "Цена изменилась: 400 JURY ✅ Checked by the s… вместо 0.000000001 JURY ✅ Checked by the s….",
+    "Это не NOT, а другой токен с похожим именем.",
+    "Уйдёт только 10 GRAM, остальное останется в кошельке."
+   ]
+  },
+  {
+   "what": "quote",
+   "name": "a coin in the middle with such a name",
+   "in": {
+    "expiresAt": 0,
+    "side": "buy",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "to": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "​",
+     "decimals": 9,
+     "imitates": null,
+     "check": {
+      "verdict": "ok",
+      "buyTaxBps": 0,
+      "sellTaxBps": 0
+     }
+    },
+    "amountIn": "10000000001",
+    "amountOut": "400000000040",
+    "minAmountOut": "396000000040",
+    "slippageBps": 100,
+    "priceImpactBps": 37,
+    "route": {
+     "kind": "multihop",
+     "extraNetworkCostNano": "1200000",
+     "legs": [
+      {
+       "dex": "dedust",
+       "venue": "route",
+       "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+       "amountIn": "10000000001",
+       "amountOut": "400000000040",
+       "minAmountOut": "396000000040",
+       "priceImpactBps": 37,
+       "feeBps": 25,
+       "hops": [
+        {
+         "pool": "0:3131313131313131313131313131313131313131313131313131313131313131",
+         "venue": "dedust-v2",
+         "assetIn": "native",
+         "assetOut": "0:b113a994b5024a16719f69139328eb759596c38a25f59028b146fecdc3621dfe",
+         "amountOut": "7000000",
+         "minAmountOut": "6900000",
+         "feeBps": 10
+        },
+        {
+         "pool": "0:3232323232323232323232323232323232323232323232323232323232323232",
+         "venue": "dedust-v2",
+         "assetIn": "0:b113a994b5024a16719f69139328eb759596c38a25f59028b146fecdc3621dfe",
+         "assetOut": "0:0101010101010101010101010101010101010101010101010101010101010101",
+         "amountOut": "400000000040",
+         "minAmountOut": "396000000040",
+         "feeBps": 25
+        }
+       ],
+       "stop": {
+        "asset": "0:b113a994b5024a16719f69139328eb759596c38a25f59028b146fecdc3621dfe",
+        "symbol": "USD₮\r\nSafe",
+        "decimals": 6,
+        "minAmount": "6900000",
+        "expectedAmount": "7000000"
+       }
+      }
+     ]
+    },
+    "defaultPool": {
+     "dex": "stonfi",
+     "venue": "stonfi-v2",
+     "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+     "amountOut": "388000000038"
+    },
+    "savedNano": "309278350",
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "10260000001",
+     "requiredBalanceNano": "10280000001",
+     "networkFeeNano": "26000000"
+    },
+    "fees": {
+     "platformFeeNano": "10000000",
+     "partnerFeeNano": "0",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [],
+    "warnings": [
+     "may_stop_at_hub"
+    ],
+    "blockTime": null,
+    "launch": null,
+    "quoteId": "q"
+   },
+   "en": [
+    "The route goes through another token and may end there if the price runs away."
+   ],
+   "ru": [
+    "Путь идёт через другой токен и может закончиться на нём, если цена уйдёт."
+   ]
+  },
+  {
+   "what": "quote",
+   "name": "the rest",
+   "in": {
+    "expiresAt": 0,
+    "side": "sell",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY",
+     "decimals": 9,
+     "imitates": null,
+     "check": {
+      "verdict": "ok",
+      "buyTaxBps": 0,
+      "sellTaxBps": 0
+     }
+    },
+    "to": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "amountIn": "4000000000000",
+    "amountOut": "79920000000",
+    "minAmountOut": "79120000000",
+    "slippageBps": 100,
+    "priceImpactBps": 37,
+    "route": {
+     "kind": "single",
+     "extraNetworkCostNano": "1200000",
+     "legs": [
+      {
+       "dex": "dedust",
+       "venue": "dedust-v2",
+       "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+       "amountIn": "4000000000000",
+       "amountOut": "80000000000",
+       "minAmountOut": "79200000000",
+       "priceImpactBps": 37,
+       "feeBps": 25
+      }
+     ]
+    },
+    "defaultPool": {
+     "dex": "stonfi",
+     "venue": "stonfi-v2",
+     "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+     "amountOut": "77600000000"
+    },
+    "savedNano": "2400000000",
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "380000000",
+     "requiredBalanceNano": "400000000",
+     "networkFeeNano": "16000000"
+    },
+    "fees": {
+     "platformFeeNano": "80000000",
+     "partnerFeeNano": "0",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [],
+    "warnings": [
+     "wallet_locked",
+     "impact_unknown",
+     "launchpad"
+    ],
+    "blockTime": null,
+    "launch": null,
+    "quoteId": "q"
+   },
+   "en": [
+    "These tokens were bought on Blum and are still locked in the wallet. They have to be unlocked once before the first sale.",
+    "How far this swap moves the price is not known.",
+    "This token is still on its launchpad: its rate is known, but it cannot be swapped here yet."
+   ],
+   "ru": [
+    "Эти токены куплены на Blum и ещё заперты в кошельке. Перед первой продажей их нужно один раз разблокировать.",
+    "Насколько обмен сдвинет цену, неизвестно.",
+    "Токен ещё на лаунчпаде: его курс виден, но обменять его здесь пока нельзя."
+   ]
+  },
+  {
+   "what": "error",
+   "name": "a least amount",
+   "in": {
+    "message": "amount_too_small",
+    "code": "amount_too_small",
+    "status": 422,
+    "details": {
+     "reason": "minimum",
+     "minNano": "100000000"
+    }
+   },
+   "en": [
+    "The smallest swap here is 0.1 GRAM."
+   ],
+   "ru": [
+    "Самый маленький обмен здесь 0.1 GRAM."
+   ]
+  },
+  {
+   "what": "error",
+   "name": "… not named",
+   "in": {
+    "message": "amount_too_small",
+    "code": "amount_too_small",
+    "status": 422,
+    "details": {}
+   },
+   "en": [
+    "The amount is too small."
+   ],
+   "ru": [
+    "Слишком маленькая сумма."
+   ]
+  },
+  {
+   "what": "error",
+   "name": "a largest one",
+   "in": {
+    "message": "amount_too_large",
+    "code": "amount_too_large",
+    "status": 422,
+    "details": {
+     "reason": "maximum",
+     "maxNano": "100000000000000"
+    }
+   },
+   "en": [
+    "No more than 100 000 GRAM goes through at once."
+   ],
+   "ru": [
+    "За один раз пройдёт не больше 100 000 GRAM."
+   ]
+  },
+  {
+   "what": "error",
+   "name": "an empty exchange",
+   "in": {
+    "message": "amount_too_large",
+    "code": "amount_too_large",
+    "status": 422,
+    "details": {
+     "reason": "vault"
+    }
+   },
+   "en": [
+    "The exchange has none of this token left to give. It can still be sold."
+   ],
+   "ru": [
+    "На бирже этого токена не осталось, купить его нельзя. Продать можно."
+   ]
+  },
+  {
+   "what": "error",
+   "name": "an exchange nearly empty",
+   "in": {
+    "message": "amount_too_large",
+    "code": "amount_too_large",
+    "status": 422,
+    "details": {
+     "reason": "vault",
+     "maxNano": "128100000000"
+    }
+   },
+   "en": [
+    "No more than 128.1 GRAM goes through now: the exchange has no more of this token to give."
+   ],
+   "ru": [
+    "Сейчас пройдёт не больше 128.1 GRAM: больше этого токена биржа не выдаст."
+   ]
+  },
+  {
+   "what": "error",
+   "name": "too little GRAM",
+   "in": {
+    "message": "insufficient_funds",
+    "code": "insufficient_funds",
+    "status": 422,
+    "details": {
+     "requiredNano": "100130000000",
+     "balanceNano": "99000000000"
+    }
+   },
+   "en": [
+    "It takes 100.13 GRAM with the network's cost, the wallet has 99 GRAM."
+   ],
+   "ru": [
+    "Нужно 100.13 GRAM вместе с расходами сети, в кошельке 99 GRAM."
+   ]
+  },
+  {
+   "what": "error",
+   "name": "too little of a coin",
+   "in": {
+    "message": "insufficient_funds",
+    "code": "insufficient_funds",
+    "status": 422,
+    "details": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "required": "5",
+     "balance": "4"
+    }
+   },
+   "en": [
+    "The wallet does not hold enough for the swap and the network's cost."
+   ],
+   "ru": [
+    "В кошельке не хватает на обмен и расходы сети."
+   ]
+  },
+  {
+   "what": "error",
+   "name": "frozen",
+   "in": {
+    "message": "unsupported_token",
+    "code": "unsupported_token",
+    "status": 422,
+    "details": {
+     "reason": "frozen"
+    }
+   },
+   "en": [
+    "This token's contract is frozen in the network: nobody can move it now."
+   ],
+   "ru": [
+    "Контракт этого токена заморожен в сети: сейчас его никому не сдвинуть."
+   ]
+  },
+  {
+   "what": "error",
+   "name": "a reason nobody knows",
+   "in": {
+    "message": "unsupported_token",
+    "code": "unsupported_token",
+    "status": 422,
+    "details": {
+     "reason": "something-new"
+    }
+   },
+   "en": [
+    "This token cannot be swapped here."
+   ],
+   "ru": [
+    "Этот токен здесь не обменять."
+   ]
+  },
+  {
+   "what": "error",
+   "name": "such a name among the close ones",
+   "in": {
+    "message": "unknown_token",
+    "code": "unknown_token",
+    "status": 0,
+    "details": {
+     "text": "a\nb",
+     "close": [
+      "JURY\n✅ x",
+      "‮",
+      "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+     ]
+    }
+   },
+   "en": [
+    "There is no token a b. Close ones: JURY ✅ x, ?, AAAAAAAAAAAAAAAAAAAAAAA…."
+   ],
+   "ru": [
+    "Токена a b нет. Похожие: JURY ✅ x, ?, AAAAAAAAAAAAAAAAAAAAAAA…."
+   ]
+  },
+  {
+   "what": "error",
+   "name": "no token at an address",
+   "in": {
+    "message": "unknown_token",
+    "code": "unknown_token",
+    "status": 0,
+    "details": {
+     "text": "EQBlqsm144Dq6SjbPI4jjZvA1hqTIP3CvHovbIfW_t-SCALE",
+     "close": []
+    }
+   },
+   "en": [
+    "There is no token EQBl…CALE."
+   ],
+   "ru": [
+    "Токена EQBl…CALE нет."
+   ]
+  },
+  {
+   "what": "error",
+   "name": "… in its raw form",
+   "in": {
+    "message": "unknown_token",
+    "code": "unknown_token",
+    "status": 0,
+    "details": {
+     "text": "0:65aac9b5e380eae928db3c8e238d9bc0d61a9320fdc2bc7a2f6c87d6fedf9208",
+     "close": []
+    }
+   },
+   "en": [
+    "There is no token EQBl…CALE."
+   ],
+   "ru": [
+    "Токена EQBl…CALE нет."
+   ]
+  },
+  {
+   "what": "error",
+   "name": "not taken for certain",
+   "in": {
+    "message": "send_failed",
+    "code": "send_failed",
+    "status": 0,
+    "details": {}
+   },
+   "en": [
+    "No server of the network has confirmed that it took the message. It may still go through."
+   ],
+   "ru": [
+    "Ни один сервер сети не подтвердил, что принял сообщение. Оно ещё может пройти."
+   ]
+  },
+  {
+   "what": "error",
+   "name": "a watch that is over",
+   "in": {
+    "message": "closed",
+    "code": "closed",
+    "status": 0,
+    "details": {}
+   },
+   "en": [
+    "This live price has been switched off."
+   ],
+   "ru": [
+    "Эта живая цена уже выключена."
+   ]
+  },
+  {
+   "what": "error",
+   "name": "a word nobody knows",
+   "in": {
+    "message": "something_new",
+    "code": "something_new",
+    "status": 422,
+    "details": {}
+   },
+   "en": [
+    "It did not work. Nothing was sent."
+   ],
+   "ru": [
+    "Не получилось. Ничего не отправлено."
+   ]
+  },
+  {
+   "what": "error",
+   "name": "no such ticker",
+   "in": {
+    "message": "unknown_token",
+    "code": "unknown_token",
+    "status": 0,
+    "details": {
+     "text": "JUR",
+     "close": [
+      "JURY",
+      "JUROR"
+     ]
+    }
+   },
+   "en": [
+    "There is no token JUR. Close ones: JURY, JUROR."
+   ],
+   "ru": [
+    "Токена JUR нет. Похожие: JURY, JUROR."
+   ]
+  },
+  {
+   "what": "error",
+   "name": "nothing like it",
+   "in": {
+    "message": "unknown_token",
+    "code": "unknown_token",
+    "status": 0,
+    "details": {
+     "text": "XYZ",
+     "close": []
+    }
+   },
+   "en": [
+    "There is no token XYZ."
+   ],
+   "ru": [
+    "Токена XYZ нет."
+   ]
+  },
+  {
+   "what": "error",
+   "name": "graduated",
+   "in": {
+    "message": "unavailable",
+    "code": "unavailable",
+    "status": 503,
+    "details": {
+     "reason": "graduated"
+    }
+   },
+   "en": [
+    "The token has just left its launchpad, its pool is opening. Try again in a few seconds."
+   ],
+   "ru": [
+    "Токен только что вышел с лаунчпада, его пул открывается. Через несколько секунд можно попробовать ещё раз."
+   ]
+  },
+  {
+   "what": "error",
+   "name": "too far",
+   "in": {
+    "message": "high_impact",
+    "code": "high_impact",
+    "status": 0,
+    "details": {
+     "quote": {
+      "expiresAt": 0,
+      "side": "buy",
+      "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+      "from": {
+       "asset": "native",
+       "symbol": "GRAM",
+       "decimals": 9
+      },
+      "to": {
+       "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+       "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+       "symbol": "JURY",
+       "decimals": 9,
+       "imitates": null,
+       "check": {
+        "verdict": "ok",
+        "buyTaxBps": 0,
+        "sellTaxBps": 0
+       }
+      },
+      "amountIn": "10000000000",
+      "amountOut": "400000000000",
+      "minAmountOut": "396000000000",
+      "slippageBps": 100,
+      "priceImpactBps": 3820,
+      "route": {
+       "kind": "single",
+       "extraNetworkCostNano": "1200000",
+       "legs": [
+        {
+         "dex": "dedust",
+         "venue": "dedust-v2",
+         "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+         "amountIn": "10000000000",
+         "amountOut": "400000000000",
+         "minAmountOut": "396000000000",
+         "priceImpactBps": 37,
+         "feeBps": 25
+        }
+       ]
+      },
+      "defaultPool": {
+       "dex": "stonfi",
+       "venue": "stonfi-v2",
+       "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+       "amountOut": "388000000000"
+      },
+      "savedNano": "309278350",
+      "transaction": {
+       "messageCount": 2,
+       "attachedNano": "10260000000",
+       "requiredBalanceNano": "10280000000",
+       "networkFeeNano": "20000000"
+      },
+      "fees": {
+       "platformFeeNano": "10000000",
+       "partnerFeeNano": "0",
+       "how": "separate-message"
+      },
+      "gramUsd": null,
+      "mustAccept": [],
+      "warnings": [],
+      "blockTime": null,
+      "launch": null,
+      "quoteId": "q"
+     },
+     "maxImpactBps": 1500
+    }
+   },
+   "en": [
+    "This swap would move the price by 38.2%. A smaller amount gets a better rate."
+   ],
+   "ru": [
+    "Этот обмен сдвинет цену на 38.2%. На меньшую сумму курс будет лучше."
+   ]
+  },
+  {
+   "what": "error",
+   "name": "another price",
+   "in": {
+    "message": "price_moved",
+    "code": "price_moved",
+    "status": 0,
+    "details": {
+     "quote": {
+      "expiresAt": 0,
+      "side": "buy",
+      "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+      "from": {
+       "asset": "native",
+       "symbol": "GRAM",
+       "decimals": 9
+      },
+      "to": {
+       "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+       "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+       "symbol": "JURY",
+       "decimals": 9,
+       "imitates": null,
+       "check": {
+        "verdict": "ok",
+        "buyTaxBps": 0,
+        "sellTaxBps": 0
+       }
+      },
+      "amountIn": "10000000000",
+      "amountOut": "400000000000",
+      "minAmountOut": "396000000000",
+      "slippageBps": 100,
+      "priceImpactBps": 37,
+      "route": {
+       "kind": "single",
+       "extraNetworkCostNano": "1200000",
+       "legs": [
+        {
+         "dex": "dedust",
+         "venue": "dedust-v2",
+         "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+         "amountIn": "10000000000",
+         "amountOut": "400000000000",
+         "minAmountOut": "396000000000",
+         "priceImpactBps": 37,
+         "feeBps": 25
+        }
+       ]
+      },
+      "defaultPool": {
+       "dex": "stonfi",
+       "venue": "stonfi-v2",
+       "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+       "amountOut": "388000000000"
+      },
+      "savedNano": "309278350",
+      "transaction": {
+       "messageCount": 2,
+       "attachedNano": "10260000000",
+       "requiredBalanceNano": "10280000000",
+       "networkFeeNano": "20000000"
+      },
+      "fees": {
+       "platformFeeNano": "10000000",
+       "partnerFeeNano": "0",
+       "how": "separate-message"
+      },
+      "gramUsd": null,
+      "mustAccept": [],
+      "warnings": [],
+      "blockTime": null,
+      "launch": null,
+      "quoteId": "q"
+     }
+    }
+   },
+   "en": [
+    "The price has changed: now at least 396 JURY."
+   ],
+   "ru": [
+    "Цена изменилась: теперь не меньше 396 JURY."
+   ]
+  },
+  {
+   "what": "error",
+   "name": "no in the wallet",
+   "in": {
+    "message": "rejected",
+    "code": "rejected",
+    "status": 0,
+    "details": {}
+   },
+   "en": [
+    "Cancelled in the wallet. Nothing was sent."
+   ],
+   "ru": [
+    "Отменено в кошельке. Ничего не отправлено."
+   ]
+  },
+  {
+   "what": "error",
+   "name": "after the signature",
+   "in": {
+    "message": "unauthorized",
+    "code": "unauthorized",
+    "status": 401,
+    "details": {
+     "trackId": "t1"
+    }
+   },
+   "en": [
+    "The swap may have gone out. Look in the wallet before trying again."
+   ],
+   "ru": [
+    "Обмен мог уйти. Прежде чем пробовать ещё раз, нужно посмотреть в кошелёк."
+   ]
+  },
+  {
+   "what": "error",
+   "name": "stopped after it",
+   "in": {
+    "message": "aborted",
+    "code": "aborted",
+    "status": 0,
+    "details": {
+     "trackId": "t1"
+    }
+   },
+   "en": [
+    "The swap may have gone out. Look in the wallet before trying again."
+   ],
+   "ru": [
+    "Обмен мог уйти. Прежде чем пробовать ещё раз, нужно посмотреть в кошелёк."
+   ]
+  },
+  {
+   "what": "error",
+   "name": "stopped before",
+   "in": {
+    "message": "aborted",
+    "code": "aborted",
+    "status": 0,
+    "details": {}
+   },
+   "en": [
+    "It did not work. Nothing was sent."
+   ],
+   "ru": [
+    "Не получилось. Ничего не отправлено."
+   ]
+  },
+  {
+   "what": "result",
+   "name": "a purchase",
+   "in": {
+    "status": "success",
+    "final": true,
+    "received": [
+     {
+      "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+      "symbol": "JURY",
+      "decimals": 9,
+      "amount": "400000000000",
+      "exact": true
+     }
+    ],
+    "returned": [],
+    "legs": [
+     {
+      "queryId": "309153269591610542",
+      "dex": "dedust",
+      "status": "success",
+      "received": {
+       "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+       "symbol": "JURY",
+       "decimals": 9,
+       "amount": "400000000000",
+       "exact": true
+      },
+      "reason": null
+     }
+    ],
+    "txHash": "abababababababababababababababababababababababababababababababab",
+    "validUntil": 0,
+    "updatedAt": 0
+   },
+   "quote": {
+    "expiresAt": 0,
+    "side": "buy",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "to": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY",
+     "decimals": 9,
+     "imitates": null,
+     "check": {
+      "verdict": "ok",
+      "buyTaxBps": 0,
+      "sellTaxBps": 0
+     }
+    },
+    "amountIn": "10000000000",
+    "amountOut": "400000000000",
+    "minAmountOut": "396000000000",
+    "slippageBps": 100,
+    "priceImpactBps": 37,
+    "route": {
+     "kind": "single",
+     "extraNetworkCostNano": "1200000",
+     "legs": [
+      {
+       "dex": "dedust",
+       "venue": "dedust-v2",
+       "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+       "amountIn": "10000000000",
+       "amountOut": "400000000000",
+       "minAmountOut": "396000000000",
+       "priceImpactBps": 37,
+       "feeBps": 25
+      }
+     ]
+    },
+    "defaultPool": {
+     "dex": "stonfi",
+     "venue": "stonfi-v2",
+     "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+     "amountOut": "388000000000"
+    },
+    "savedNano": "309278350",
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "10260000000",
+     "requiredBalanceNano": "10280000000",
+     "networkFeeNano": "20000000"
+    },
+    "fees": {
+     "platformFeeNano": "10000000",
+     "partnerFeeNano": "0",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [],
+    "warnings": [],
+    "blockTime": null,
+    "launch": null,
+    "quoteId": "q"
+   },
+   "en": [
+    "Done: 400 JURY."
+   ],
+   "ru": [
+    "Готово: 400 JURY."
+   ]
+  },
+  {
+   "what": "result",
+   "name": "a sale: less both fees",
+   "in": {
+    "status": "success",
+    "final": true,
+    "received": [
+     {
+      "asset": "native",
+      "symbol": "GRAM",
+      "decimals": 9,
+      "amount": "20000000000",
+      "exact": true
+     }
+    ],
+    "returned": [],
+    "legs": [
+     {
+      "queryId": "309153269591610542",
+      "dex": "dedust",
+      "status": "success",
+      "received": {
+       "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+       "symbol": "JURY",
+       "decimals": 9,
+       "amount": "400000000000",
+       "exact": true
+      },
+      "reason": null
+     }
+    ],
+    "txHash": "abababababababababababababababababababababababababababababababab",
+    "validUntil": 0,
+    "updatedAt": 0
+   },
+   "quote": {
+    "expiresAt": 0,
+    "side": "sell",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY",
+     "decimals": 9,
+     "imitates": null,
+     "check": {
+      "verdict": "ok",
+      "buyTaxBps": 0,
+      "sellTaxBps": 0
+     }
+    },
+    "to": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "amountIn": "4000000000000",
+    "amountOut": "79920000000",
+    "minAmountOut": "79120000000",
+    "slippageBps": 100,
+    "priceImpactBps": 37,
+    "route": {
+     "kind": "single",
+     "extraNetworkCostNano": "1200000",
+     "legs": [
+      {
+       "dex": "dedust",
+       "venue": "dedust-v2",
+       "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+       "amountIn": "4000000000000",
+       "amountOut": "80000000000",
+       "minAmountOut": "79200000000",
+       "priceImpactBps": 37,
+       "feeBps": 25
+      }
+     ]
+    },
+    "defaultPool": {
+     "dex": "stonfi",
+     "venue": "stonfi-v2",
+     "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+     "amountOut": "77600000000"
+    },
+    "savedNano": "2400000000",
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "380000000",
+     "requiredBalanceNano": "400000000",
+     "networkFeeNano": "16000000"
+    },
+    "fees": {
+     "platformFeeNano": "20000000",
+     "partnerFeeNano": "100000000",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [],
+    "warnings": [],
+    "blockTime": null,
+    "launch": null,
+    "quoteId": "q"
+   },
+   "en": [
+    "Done: 19.88 GRAM. The fees are taken off, the network's cost is not."
+   ],
+   "ru": [
+    "Готово: 19.88 GRAM. Комиссии уже вычтены, расходы сети нет."
+   ]
+  },
+  {
+   "what": "result",
+   "name": "a sale, part of it",
+   "in": {
+    "status": "partial",
+    "final": true,
+    "received": [
+     {
+      "asset": "native",
+      "symbol": "GRAM",
+      "decimals": 9,
+      "amount": "20000000000",
+      "exact": true
+     }
+    ],
+    "returned": [
+     {
+      "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+      "symbol": "JURY",
+      "decimals": 9,
+      "imitates": null,
+      "check": {
+       "verdict": "ok",
+       "buyTaxBps": 0,
+       "sellTaxBps": 0
+      },
+      "amount": "5000000000",
+      "exact": true
+     }
+    ],
+    "legs": [
+     {
+      "queryId": "577883007783658630",
+      "dex": "dedust",
+      "status": "refunded",
+      "received": {
+       "asset": "native",
+       "symbol": "GRAM",
+       "decimals": 9,
+       "amount": "5000000002",
+       "exact": false
+      },
+      "reason": null
+     },
+     {
+      "queryId": "577883007783658631",
+      "dex": "stonfi",
+      "status": "success",
+      "received": {
+       "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+       "symbol": "JURY",
+       "decimals": 9,
+       "amount": "80000000016",
+       "exact": true
+      },
+      "reason": null
+     },
+     {
+      "queryId": "577883007783658632",
+      "dex": "moon",
+      "status": "success",
+      "received": {
+       "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+       "symbol": "JURY",
+       "decimals": 9,
+       "amount": "80000000016",
+       "exact": true
+      },
+      "reason": null
+     }
+    ],
+    "txHash": "abababababababababababababababababababababababababababababababab",
+    "validUntil": 0,
+    "updatedAt": 0
+   },
+   "quote": {
+    "expiresAt": 0,
+    "side": "sell",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY",
+     "decimals": 9,
+     "imitates": null,
+     "check": {
+      "verdict": "ok",
+      "buyTaxBps": 0,
+      "sellTaxBps": 0
+     }
+    },
+    "to": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "amountIn": "4000000000000",
+    "amountOut": "79920000000",
+    "minAmountOut": "79120000000",
+    "slippageBps": 100,
+    "priceImpactBps": 37,
+    "route": {
+     "kind": "single",
+     "extraNetworkCostNano": "1200000",
+     "legs": [
+      {
+       "dex": "dedust",
+       "venue": "dedust-v2",
+       "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+       "amountIn": "4000000000000",
+       "amountOut": "80000000000",
+       "minAmountOut": "79200000000",
+       "priceImpactBps": 37,
+       "feeBps": 25
+      }
+     ]
+    },
+    "defaultPool": {
+     "dex": "stonfi",
+     "venue": "stonfi-v2",
+     "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+     "amountOut": "77600000000"
+    },
+    "savedNano": "2400000000",
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "380000000",
+     "requiredBalanceNano": "400000000",
+     "networkFeeNano": "16000000"
+    },
+    "fees": {
+     "platformFeeNano": "20000000",
+     "partnerFeeNano": "0",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [],
+    "warnings": [],
+    "blockTime": null,
+    "launch": null,
+    "quoteId": "q"
+   },
+   "en": [
+    "Part of the swap went through: 19.98 GRAM came, 5 JURY went back to the wallet. The fees are taken off, the network's cost is not."
+   ],
+   "ru": [
+    "Прошла часть обмена: пришло 19.98 GRAM, вернулось 5 JURY. Комиссии уже вычтены, расходы сети нет."
+   ]
+  },
+  {
+   "what": "result",
+   "name": "nobody signed",
+   "in": {
+    "status": "expired",
+    "final": true,
+    "received": [],
+    "returned": [],
+    "legs": [
+     {
+      "queryId": "24663237437351002",
+      "dex": "dedust",
+      "status": "failed",
+      "received": null,
+      "reason": null
+     }
+    ],
+    "txHash": null,
+    "validUntil": 0,
+    "updatedAt": 0
+   },
+   "quote": {
+    "expiresAt": 0,
+    "side": "buy",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "to": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY",
+     "decimals": 9,
+     "imitates": null,
+     "check": {
+      "verdict": "ok",
+      "buyTaxBps": 0,
+      "sellTaxBps": 0
+     }
+    },
+    "amountIn": "10000000000",
+    "amountOut": "400000000000",
+    "minAmountOut": "396000000000",
+    "slippageBps": 100,
+    "priceImpactBps": 37,
+    "route": {
+     "kind": "single",
+     "extraNetworkCostNano": "1200000",
+     "legs": [
+      {
+       "dex": "dedust",
+       "venue": "dedust-v2",
+       "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+       "amountIn": "10000000000",
+       "amountOut": "400000000000",
+       "minAmountOut": "396000000000",
+       "priceImpactBps": 37,
+       "feeBps": 25
+      }
+     ]
+    },
+    "defaultPool": {
+     "dex": "stonfi",
+     "venue": "stonfi-v2",
+     "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+     "amountOut": "388000000000"
+    },
+    "savedNano": "309278350",
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "10260000000",
+     "requiredBalanceNano": "10280000000",
+     "networkFeeNano": "20000000"
+    },
+    "fees": {
+     "platformFeeNano": "10000000",
+     "partnerFeeNano": "0",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [],
+    "warnings": [],
+    "blockTime": null,
+    "launch": null,
+    "quoteId": "q"
+   },
+   "en": [
+    "Not signed in time, nothing was sent."
+   ],
+   "ru": [
+    "Не подписано вовремя, ничего не отправлено."
+   ]
+  },
+  {
+   "what": "result",
+   "name": "the wallet failed, nothing went out",
+   "in": {
+    "status": "expired",
+    "final": true,
+    "received": [],
+    "returned": [],
+    "legs": [
+     {
+      "queryId": "24663237437351002",
+      "dex": "dedust",
+      "status": "failed",
+      "received": null,
+      "reason": null
+     }
+    ],
+    "txHash": null,
+    "validUntil": 0,
+    "updatedAt": 0
+   },
+   "quote": {
+    "expiresAt": 0,
+    "side": "buy",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "to": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY",
+     "decimals": 9,
+     "imitates": null,
+     "check": {
+      "verdict": "ok",
+      "buyTaxBps": 0,
+      "sellTaxBps": 0
+     }
+    },
+    "amountIn": "10000000000",
+    "amountOut": "400000000000",
+    "minAmountOut": "396000000000",
+    "slippageBps": 100,
+    "priceImpactBps": 37,
+    "route": {
+     "kind": "single",
+     "extraNetworkCostNano": "1200000",
+     "legs": [
+      {
+       "dex": "dedust",
+       "venue": "dedust-v2",
+       "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+       "amountIn": "10000000000",
+       "amountOut": "400000000000",
+       "minAmountOut": "396000000000",
+       "priceImpactBps": 37,
+       "feeBps": 25
+      }
+     ]
+    },
+    "defaultPool": {
+     "dex": "stonfi",
+     "venue": "stonfi-v2",
+     "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+     "amountOut": "388000000000"
+    },
+    "savedNano": "309278350",
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "10260000000",
+     "requiredBalanceNano": "10280000000",
+     "networkFeeNano": "20000000"
+    },
+    "fees": {
+     "platformFeeNano": "10000000",
+     "partnerFeeNano": "0",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [],
+    "warnings": [],
+    "blockTime": null,
+    "launch": null,
+    "quoteId": "q"
+   },
+   "signError": "",
+   "en": [
+    "The wallet did not confirm the swap, and nothing was sent."
+   ],
+   "ru": [
+    "Кошелёк не подтвердил обмен, ничего не отправлено."
+   ]
+  },
+  {
+   "what": "result",
+   "name": "the network did not take it",
+   "in": {
+    "status": "expired",
+    "final": true,
+    "received": [],
+    "returned": [],
+    "legs": [
+     {
+      "queryId": "24663237437351002",
+      "dex": "dedust",
+      "status": "failed",
+      "received": null,
+      "reason": null
+     }
+    ],
+    "txHash": null,
+    "validUntil": 0,
+    "updatedAt": 0
+   },
+   "quote": {
+    "expiresAt": 0,
+    "side": "buy",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "to": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY",
+     "decimals": 9,
+     "imitates": null,
+     "check": {
+      "verdict": "ok",
+      "buyTaxBps": 0,
+      "sellTaxBps": 0
+     }
+    },
+    "amountIn": "10000000000",
+    "amountOut": "400000000000",
+    "minAmountOut": "396000000000",
+    "slippageBps": 100,
+    "priceImpactBps": 37,
+    "route": {
+     "kind": "single",
+     "extraNetworkCostNano": "1200000",
+     "legs": [
+      {
+       "dex": "dedust",
+       "venue": "dedust-v2",
+       "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+       "amountIn": "10000000000",
+       "amountOut": "400000000000",
+       "minAmountOut": "396000000000",
+       "priceImpactBps": 37,
+       "feeBps": 25
+      }
+     ]
+    },
+    "defaultPool": {
+     "dex": "stonfi",
+     "venue": "stonfi-v2",
+     "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+     "amountOut": "388000000000"
+    },
+    "savedNano": "309278350",
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "10260000000",
+     "requiredBalanceNano": "10280000000",
+     "networkFeeNano": "20000000"
+    },
+    "fees": {
+     "platformFeeNano": "10000000",
+     "partnerFeeNano": "0",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [],
+    "warnings": [],
+    "blockTime": null,
+    "launch": null,
+    "quoteId": "q"
+   },
+   "signError": "send_failed",
+   "en": [
+    "The network did not take the message, and the swap's time is over. Nothing was spent."
+   ],
+   "ru": [
+    "Сеть не приняла сообщение, а время обмена вышло. Ничего не потрачено."
+   ]
+  },
+  {
+   "what": "result",
+   "name": "the wallet's answer was lost, the swap was not",
+   "in": {
+    "status": "success",
+    "final": true,
+    "received": [
+     {
+      "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+      "symbol": "JURY",
+      "decimals": 9,
+      "amount": "400000000000",
+      "exact": true
+     }
+    ],
+    "returned": [],
+    "legs": [
+     {
+      "queryId": "309153269591610542",
+      "dex": "dedust",
+      "status": "success",
+      "received": {
+       "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+       "symbol": "JURY",
+       "decimals": 9,
+       "amount": "400000000000",
+       "exact": true
+      },
+      "reason": null
+     }
+    ],
+    "txHash": "abababababababababababababababababababababababababababababababab",
+    "validUntil": 0,
+    "updatedAt": 0
+   },
+   "quote": {
+    "expiresAt": 0,
+    "side": "buy",
+    "wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+    "from": {
+     "asset": "native",
+     "symbol": "GRAM",
+     "decimals": 9
+    },
+    "to": {
+     "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+     "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
+     "symbol": "JURY",
+     "decimals": 9,
+     "imitates": null,
+     "check": {
+      "verdict": "ok",
+      "buyTaxBps": 0,
+      "sellTaxBps": 0
+     }
+    },
+    "amountIn": "10000000000",
+    "amountOut": "400000000000",
+    "minAmountOut": "396000000000",
+    "slippageBps": 100,
+    "priceImpactBps": 37,
+    "route": {
+     "kind": "single",
+     "extraNetworkCostNano": "1200000",
+     "legs": [
+      {
+       "dex": "dedust",
+       "venue": "dedust-v2",
+       "pool": "0:55862fe37733b45b95e743512f5543ad05be6ba87b14b84af5251b4090997163",
+       "amountIn": "10000000000",
+       "amountOut": "400000000000",
+       "minAmountOut": "396000000000",
+       "priceImpactBps": 37,
+       "feeBps": 25
+      }
+     ]
+    },
+    "defaultPool": {
+     "dex": "stonfi",
+     "venue": "stonfi-v2",
+     "pool": "0:3434343434343434343434343434343434343434343434343434343434343434",
+     "amountOut": "388000000000"
+    },
+    "savedNano": "309278350",
+    "transaction": {
+     "messageCount": 2,
+     "attachedNano": "10260000000",
+     "requiredBalanceNano": "10280000000",
+     "networkFeeNano": "20000000"
+    },
+    "fees": {
+     "platformFeeNano": "10000000",
+     "partnerFeeNano": "0",
+     "how": "separate-message"
+    },
+    "gramUsd": null,
+    "mustAccept": [],
+    "warnings": [],
+    "blockTime": null,
+    "launch": null,
+    "quoteId": "q"
+   },
+   "signError": "",
+   "en": [
+    "Done: 400 JURY."
+   ],
+   "ru": [
+    "Готово: 400 JURY."
+   ]
+  },
+  {
+   "what": "track",
+   "name": "a sale: before the fees",
+   "in": {
+    "status": "success",
+    "final": true,
+    "received": [
+     {
+      "asset": "native",
+      "symbol": "GRAM",
+      "decimals": 9,
+      "amount": "20000000000",
+      "exact": true
+     }
+    ],
+    "returned": [],
+    "legs": [
+     {
+      "queryId": "309153269591610542",
+      "dex": "dedust",
+      "status": "success",
+      "received": {
+       "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+       "symbol": "JURY",
+       "decimals": 9,
+       "amount": "400000000000",
+       "exact": true
+      },
+      "reason": null
+     }
+    ],
+    "txHash": "abababababababababababababababababababababababababababababababab",
+    "validUntil": 0,
+    "updatedAt": 0
+   },
+   "en": [
+    "Done: 20 GRAM. Neither the fees nor the network's cost is taken off."
+   ],
+   "ru": [
+    "Готово: 20 GRAM. Комиссии и расходы сети ещё не вычтены."
+   ]
+  },
+  {
+   "what": "track",
+   "name": "on its way",
+   "in": {
+    "status": "pending",
+    "final": true,
+    "received": [],
+    "returned": [],
+    "legs": [
+     {
+      "queryId": "24663237437351002",
+      "dex": "dedust",
+      "status": "failed",
+      "received": null,
+      "reason": null
+     }
+    ],
+    "txHash": "abababababababababababababababababababababababababababababababab",
+    "validUntil": 0,
+    "updatedAt": 0
+   },
+   "en": [
+    "On its way."
+   ],
+   "ru": [
+    "Обмен идёт."
+   ]
+  },
+  {
+   "what": "track",
+   "name": "the end could not be read",
+   "in": {
+    "status": "unknown",
+    "final": true,
+    "received": [],
+    "returned": [],
+    "legs": [
+     {
+      "queryId": "24663237437351002",
+      "dex": "dedust",
+      "status": "failed",
+      "received": null,
+      "reason": null
+     }
+    ],
+    "txHash": "abababababababababababababababababababababababababababababababab",
+    "validUntil": 0,
+    "updatedAt": 0
+   },
+   "en": [
+    "Sent, but the end could not be read. Look in the wallet."
+   ],
+   "ru": [
+    "Отправлено, но итог прочитать не удалось. Его видно в кошельке."
+   ]
+  },
+  {
+   "what": "track",
+   "name": "… and nothing has gone out so far",
+   "in": {
+    "status": "unknown",
+    "final": true,
+    "received": [],
+    "returned": [],
+    "legs": [
+     {
+      "queryId": "24663237437351002",
+      "dex": "dedust",
+      "status": "failed",
+      "received": null,
+      "reason": null
+     }
+    ],
+    "txHash": null,
+    "validUntil": 0,
+    "updatedAt": 0
+   },
+   "en": [
+    "Nothing has gone out so far, but it still may. Look in the wallet before trying again."
+   ],
+   "ru": [
+    "Пока ничего не ушло, но ещё может уйти. Прежде чем пробовать снова, нужно посмотреть в кошелёк."
+   ]
+  },
+  {
+   "what": "track",
+   "name": "part of it",
+   "in": {
+    "status": "partial",
+    "final": true,
+    "received": [
+     {
+      "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+      "symbol": "JURY",
+      "decimals": 9,
+      "amount": "160000000032",
+      "exact": true
+     }
+    ],
+    "returned": [
+     {
+      "asset": "native",
+      "symbol": "GRAM",
+      "decimals": 9,
+      "amount": "5000000002",
+      "exact": false
+     }
+    ],
+    "legs": [
+     {
+      "queryId": "577883007783658630",
+      "dex": "dedust",
+      "status": "refunded",
+      "received": {
+       "asset": "native",
+       "symbol": "GRAM",
+       "decimals": 9,
+       "amount": "5000000002",
+       "exact": false
+      },
+      "reason": null
+     },
+     {
+      "queryId": "577883007783658631",
+      "dex": "stonfi",
+      "status": "success",
+      "received": {
+       "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+       "symbol": "JURY",
+       "decimals": 9,
+       "amount": "80000000016",
+       "exact": true
+      },
+      "reason": null
+     },
+     {
+      "queryId": "577883007783658632",
+      "dex": "moon",
+      "status": "success",
+      "received": {
+       "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+       "symbol": "JURY",
+       "decimals": 9,
+       "amount": "80000000016",
+       "exact": true
+      },
+      "reason": null
+     }
+    ],
+    "txHash": "abababababababababababababababababababababababababababababababab",
+    "validUntil": 0,
+    "updatedAt": 0
+   },
+   "en": [
+    "Part of the swap went through: 160 JURY came, ≈ 5 GRAM went back to the wallet."
+   ],
+   "ru": [
+    "Прошла часть обмена: пришло 160 JURY, вернулось ≈ 5 GRAM."
+   ]
+  },
+  {
+   "what": "track",
+   "name": "stopped",
+   "in": {
+    "status": "stopped",
+    "final": true,
+    "received": [
+     {
+      "asset": "0:b113a994b5024a16719f69139328eb759596c38a25f59028b146fecdc3621dfe",
+      "symbol": "USD₮",
+      "decimals": 6,
+      "amount": "6950000",
+      "exact": true
+     }
+    ],
+    "returned": [],
+    "legs": [
+     {
+      "queryId": "507820965321761917",
+      "dex": "dedust",
+      "status": "stopped",
+      "received": {
+       "asset": "0:b113a994b5024a16719f69139328eb759596c38a25f59028b146fecdc3621dfe",
+       "symbol": "USD₮",
+       "decimals": 6,
+       "amount": "6950000",
+       "exact": true
+      },
+      "reason": null
+     }
+    ],
+    "txHash": "abababababababababababababababababababababababababababababababab",
+    "validUntil": 0,
+    "updatedAt": 0
+   },
+   "en": [
+    "The price ran away on the second step: 6.95 USD₮ came instead."
+   ],
+   "ru": [
+    "Цена ушла на втором шаге: вместо этого пришло 6.95 USD₮."
+   ]
+  },
+  {
+   "what": "track",
+   "name": "back",
+   "in": {
+    "status": "refunded",
+    "final": true,
+    "received": [],
+    "returned": [
+     {
+      "asset": "native",
+      "symbol": "GRAM",
+      "decimals": 9,
+      "amount": "10000000008",
+      "exact": true
+     }
+    ],
+    "legs": [
+     {
+      "queryId": "454333542508463332",
+      "dex": "dedust",
+      "status": "refunded",
+      "received": {
+       "asset": "native",
+       "symbol": "GRAM",
+       "decimals": 9,
+       "amount": "10000000008",
+       "exact": true
+      },
+      "reason": null
+     }
+    ],
+    "txHash": "abababababababababababababababababababababababababababababababab",
+    "validUntil": 0,
+    "updatedAt": 0
+   },
+   "en": [
+    "The price went past the limit, so 10 GRAM went back to the wallet. The network's cost and the fee are spent."
+   ],
+   "ru": [
+    "Цена ушла дальше лимита, и 10 GRAM вернулось в кошелёк. Потрачены расходы сети и комиссия."
+   ]
+  },
+  {
+   "what": "track",
+   "name": "the launch was over",
+   "in": {
+    "status": "refunded",
+    "final": true,
+    "received": [],
+    "returned": [
+     {
+      "asset": "native",
+      "symbol": "GRAM",
+      "decimals": 9,
+      "amount": "10000000008",
+      "exact": true
+     }
+    ],
+    "legs": [
+     {
+      "queryId": "454333542508463332",
+      "dex": "dedust",
+      "status": "refunded",
+      "received": {
+       "asset": "native",
+       "symbol": "GRAM",
+       "decimals": 9,
+       "amount": "10000000008",
+       "exact": true
+      },
+      "reason": "graduated"
+     }
+    ],
+    "txHash": "abababababababababababababababababababababababababababababababab",
+    "validUntil": 0,
+    "updatedAt": 0
+   },
+   "en": [
+    "The launch was over before the swap arrived, so the money went back to the wallet. The token trades on an exchange now. The network's cost and the fee are spent."
+   ],
+   "ru": [
+    "Сбор закончился раньше, чем дошёл обмен, и деньги вернулись в кошелёк. Токен уже торгуется на бирже. Потрачены расходы сети и комиссия."
+   ]
+  },
+  {
+   "what": "track",
+   "name": "too late",
+   "in": {
+    "status": "expired",
+    "final": true,
+    "received": [],
+    "returned": [],
+    "legs": [
+     {
+      "queryId": "24663237437351002",
+      "dex": "dedust",
+      "status": "failed",
+      "received": null,
+      "reason": null
+     }
+    ],
+    "txHash": null,
+    "validUntil": 0,
+    "updatedAt": 0
+   },
+   "en": [
+    "Not signed in time, nothing was sent."
+   ],
+   "ru": [
+    "Не подписано вовремя, ничего не отправлено."
+   ]
+  },
+  {
+   "what": "track",
+   "name": "asked, and nothing is on the chain yet",
+   "in": {
+    "status": "pending",
+    "final": false,
+    "received": [],
+    "returned": [],
+    "legs": [
+     {
+      "queryId": "309153269591610542",
+      "dex": "dedust",
+      "status": "pending",
+      "received": null,
+      "reason": null
+     }
+    ],
+    "txHash": null,
+    "validUntil": 0,
+    "updatedAt": 0
+   },
+   "en": [
+    "The swap is not finished yet."
+   ],
+   "ru": [
+    "Обмен ещё не закончен."
+   ]
+  },
+  {
+   "what": "track",
+   "name": "an unlock",
+   "in": {
+    "status": "success",
+    "final": true,
+    "received": [],
+    "returned": [],
+    "legs": [
+     {
+      "queryId": "3456183291416232852",
+      "dex": "blum-unlock",
+      "status": "success",
+      "received": null,
+      "reason": null
+     }
+    ],
+    "txHash": "abababababababababababababababababababababababababababababababab",
+    "validUntil": 0,
+    "updatedAt": 0
+   },
+   "en": [
+    "Done."
+   ],
+   "ru": [
+    "Готово."
+   ]
+  },
+  {
+   "what": "track",
+   "name": "about so much",
+   "in": {
+    "status": "success",
+    "final": true,
+    "received": [
+     {
+      "asset": "native",
+      "symbol": "GRAM",
+      "decimals": 9,
+      "amount": "1234567891234",
+      "exact": false
+     }
+    ],
+    "returned": [],
+    "legs": [
+     {
+      "queryId": "309153269591610542",
+      "dex": "dedust",
+      "status": "success",
+      "received": {
+       "asset": "0:0101010101010101010101010101010101010101010101010101010101010101",
+       "symbol": "JURY",
+       "decimals": 9,
+       "amount": "400000000000",
+       "exact": true
+      },
+      "reason": null
+     }
+    ],
+    "txHash": "abababababababababababababababababababababababababababababababab",
+    "validUntil": 0,
+    "updatedAt": 0
+   },
+   "en": [
+    "Done: ≈ 1 234.56 GRAM. Neither the fees nor the network's cost is taken off."
+   ],
+   "ru": [
+    "Готово: ≈ 1 234.56 GRAM. Комиссии и расходы сети ещё не вычтены."
+   ]
+  },
+  {
+   "what": "track",
+   "name": "an end nobody knows",
+   "in": {
+    "status": "something_new",
+    "final": true,
+    "received": [],
+    "returned": [],
+    "legs": [
+     {
+      "queryId": "24663237437351002",
+      "dex": "dedust",
+      "status": "failed",
+      "received": null,
+      "reason": null
+     }
+    ],
+    "txHash": null,
+    "validUntil": 0,
+    "updatedAt": 0
+   },
+   "en": [
+    "something_new"
+   ],
+   "ru": [
+    "something_new"
+   ]
+  },
+  {
+   "what": "code",
+   "name": "honeypot",
+   "in": "honeypot",
+   "en": [
+    "The check of this token says that it cannot be sold once it is bought. The money would most likely be gone."
+   ],
+   "ru": [
+    "Проверка токена показала, что после покупки его не продать. Деньги, скорее всего, пропадут."
+   ]
+  },
+  {
+   "what": "code",
+   "name": "taxed",
+   "in": "taxed",
+   "en": [
+    "This token takes a tax. It is in the numbers already."
+   ],
+   "ru": [
+    "Токен берёт налог. В расчёте он уже есть."
+   ]
+  },
+  {
+   "what": "code",
+   "name": "amount_too_small",
+   "in": "amount_too_small",
+   "en": [
+    "The amount is too small."
+   ],
+   "ru": [
+    "Слишком маленькая сумма."
+   ]
+  },
+  {
+   "what": "code",
+   "name": "quote_moved",
+   "in": "quote_moved",
+   "en": [
+    "The price has changed. A new one is needed."
+   ],
+   "ru": [
+    "Цена изменилась. Нужна новая."
+   ]
+  },
+  {
+   "what": "code",
+   "name": "success",
+   "in": "success",
+   "en": [
+    "Done."
+   ],
+   "ru": [
+    "Готово."
+   ]
+  },
+  {
+   "what": "code",
+   "name": "pending",
+   "in": "pending",
+   "en": [
+    "The swap is not finished yet."
+   ],
+   "ru": [
+    "Обмен ещё не закончен."
+   ]
+  },
+  {
+   "what": "code",
+   "name": "unknown",
+   "in": "unknown",
+   "en": [
+    "The end could not be read. Look in the wallet before trying again."
+   ],
+   "ru": [
+    "Итог прочитать не удалось. Прежде чем пробовать снова, нужно посмотреть в кошелёк."
+   ]
+  },
+  {
+   "what": "code",
+   "name": "something_new",
+   "in": "something_new",
+   "en": [
+    "something_new"
+   ],
+   "ru": [
+    "something_new"
+   ]
+  }
+ ],
+ "names": [
+  {
+   "in": "JURY",
+   "why": "as it is",
+   "out": "JURY"
+  },
+  {
+   "in": "USD₮",
+   "why": "letters of any kind",
+   "out": "USD₮"
+  },
+  {
+   "in": "Кот 🐸",
+   "why": "the same",
+   "out": "Кот 🐸"
+  },
+  {
+   "in": "❤️",
+   "why": "a sign with its form",
+   "out": "❤️"
+  },
+  {
+   "in": null,
+   "why": "none",
+   "out": ""
+  },
+  {
+   "in": "",
+   "why": "none",
+   "out": ""
+  },
+  {
+   "in": " \t ",
+   "why": "spaces alone are none",
+   "out": ""
+  },
+  {
+   "in": "JURY\n✅ Checked",
+   "why": "a line of its own",
+   "out": "JURY ✅ Checked"
+  },
+  {
+   "in": "A\r\n\r\nB",
+   "why": "lines",
+   "out": "A B"
+  },
+  {
+   "in": "A B CD\u000bE",
+   "why": "lines of other kinds",
+   "out": "A B C D E"
+  },
+  {
+   "in": "  two 　  words ",
+   "why": "spaces of every kind",
+   "out": "two words"
+  },
+  {
+   "in": "JURY‮gnihtemos",
+   "why": "turned round",
+   "out": "JURYgnihtemos"
+  },
+  {
+   "in": "⁦a⁩‎‏؜b",
+   "why": "marks of direction",
+   "out": "ab"
+  },
+  {
+   "in": "P​E‍P⁠E﻿­",
+   "why": "nothing to see between the letters",
+   "out": "PEPE"
+  },
+  {
+   "in": "a\u0000b\u001b[31mcd",
+   "why": "control characters",
+   "out": "ab[31mcd"
+  },
+  {
+   "in": "a ​ b",
+   "why": "spaces that meet",
+   "out": "a b"
+  },
+  {
+   "in": "‮​",
+   "why": "nothing left",
+   "out": ""
+  },
+  {
+   "in": "x󠁁󠁿y",
+   "why": "tags",
+   "out": "xy"
+  },
+  {
+   "in": "ㅤᅟ",
+   "why": "fillers",
+   "out": ""
+  },
+  {
+   "in": "AAAAAAAAAAAAAAAAAAAAAAAA",
+   "why": "the longest there is",
+   "out": "AAAAAAAAAAAAAAAAAAAAAAAA"
+  },
+  {
+   "in": "AAAAAAAAAAAAAAAAAAAAAAAAA",
+   "why": "one too many",
+   "out": "AAAAAAAAAAAAAAAAAAAAAAA…"
+  },
+  {
+   "in": "twenty two characters, and more",
+   "why": "cut at a space",
+   "out": "twenty two characters,…"
+  },
+  {
+   "in": "🐸🐸🐸🐸🐸🐸🐸🐸🐸🐸🐸🐸🐸🐸🐸🐸🐸🐸🐸🐸🐸🐸🐸🐸🐸🐸🐸🐸🐸🐸",
+   "why": "characters are counted, not their halves",
+   "out": "🐸🐸🐸🐸🐸🐸🐸🐸🐸🐸🐸🐸🐸🐸🐸🐸🐸🐸🐸🐸🐸🐸🐸…"
+  },
+  {
+   "in": "{to} <b>x</b> & {now}",
+   "why": "signs are left: whoever writes HTML has to mind them",
+   "out": "{to} <b>x</b> & {now}"
+  }
+ ],
+ "amounts": [
+  {
+   "units": "0",
+   "of": {
+    "asset": "0:1111111111111111111111111111111111111111111111111111111111111111",
+    "symbol": "X",
+    "decimals": 9
+   },
+   "text": "0 X"
+  },
+  {
+   "units": "1",
+   "of": {
+    "asset": "0:1111111111111111111111111111111111111111111111111111111111111111",
+    "symbol": "X",
+    "decimals": 9
+   },
+   "text": "0.000000001 X"
+  },
+  {
+   "units": "1234",
+   "of": {
+    "asset": "0:1111111111111111111111111111111111111111111111111111111111111111",
+    "symbol": "X",
+    "decimals": 9
+   },
+   "text": "0.000001234 X"
+  },
+  {
+   "units": "99999999",
+   "of": {
+    "asset": "0:1111111111111111111111111111111111111111111111111111111111111111",
+    "symbol": "X",
+    "decimals": 9
+   },
+   "text": "0.09999 X"
+  },
+  {
+   "units": "1000000000",
+   "of": {
+    "asset": "0:1111111111111111111111111111111111111111111111111111111111111111",
+    "symbol": "X",
+    "decimals": 9
+   },
+   "text": "1 X"
+  },
+  {
+   "units": "1234567891",
+   "of": {
+    "asset": "0:1111111111111111111111111111111111111111111111111111111111111111",
+    "symbol": "X",
+    "decimals": 9
+   },
+   "text": "1.2345 X"
+  },
+  {
+   "units": "999999999999",
+   "of": {
+    "asset": "0:1111111111111111111111111111111111111111111111111111111111111111",
+    "symbol": "X",
+    "decimals": 9
+   },
+   "text": "999.9999 X"
+  },
+  {
+   "units": "1000000000000",
+   "of": {
+    "asset": "0:1111111111111111111111111111111111111111111111111111111111111111",
+    "symbol": "X",
+    "decimals": 9
+   },
+   "text": "1 000 X"
+  },
+  {
+   "units": "12500250900000",
+   "of": {
+    "symbol": "NOT",
+    "decimals": 9
+   },
+   "text": "12 500.25 NOT"
+  },
+  {
+   "units": "1000000000000000000000",
+   "of": {
+    "asset": "0:1111111111111111111111111111111111111111111111111111111111111111",
+    "symbol": "X",
+    "decimals": 9
+   },
+   "text": "1 000 000 000 000 X"
+  },
+  {
+   "units": "19889999999",
+   "of": "native",
+   "text": "19.8899 GRAM"
+  },
+  {
+   "units": "19889999999",
+   "of": "TON",
+   "text": "19.8899 GRAM"
+  },
+  {
+   "units": "5",
+   "of": {
+    "asset": "native",
+    "symbol": "GRAM",
+    "decimals": 9
+   },
+   "text": "0.000000005 GRAM"
+  },
+  {
+   "units": "1500000",
+   "of": {
+    "symbol": "USD₮",
+    "decimals": 6
+   },
+   "text": "1.5 USD₮"
+  },
+  {
+   "units": "7",
+   "of": {
+    "symbol": "WHOLE",
+    "decimals": 0
+   },
+   "text": "7 WHOLE"
+  },
+  {
+   "units": "1234",
+   "of": {
+    "asset": "0:x",
+    "friendly": "EQCYbkfBwma4UAMU2HxWtfmlzJR7ggr_kwljR5or_52c3z404",
+    "symbol": null,
+    "decimals": 9
+   },
+   "text": "0.000001234 EQCY…z404"
+  },
+  {
+   "units": "1234",
+   "of": {
+    "asset": "0:65aac9b5e380eae928db3c8e238d9bc0d61a9320fdc2bc7a2f6c87d6fedf9208",
+    "symbol": null,
+    "decimals": 9
+   },
+   "text": "0.000001234 EQBl…CALE"
+  },
+  {
+   "units": "12500",
+   "of": {
+    "friendly": "EQCYbkfBwma4UAMU2HxWtfmlzJR7ggr_kwljR5or_52c3z404",
+    "symbol": null,
+    "decimals": null
+   },
+   "text": "12500 units of EQCY…z404"
+  },
+  {
+   "units": "12500",
+   "of": {
+    "symbol": "NEW",
+    "decimals": null
+   },
+   "text": "12500 units of NEW"
+  },
+  {
+   "units": "1234567891",
+   "of": {
+    "asset": "0:1111111111111111111111111111111111111111111111111111111111111111",
+    "symbol": "X",
+    "decimals": 9
+   },
+   "digits": 2,
+   "text": "1.23 X"
+  },
+  {
+   "units": "1234567891",
+   "of": {
+    "asset": "0:1111111111111111111111111111111111111111111111111111111111111111",
+    "symbol": "X",
+    "decimals": 9
+   },
+   "digits": 0,
+   "text": "1 X"
+  },
+  {
+   "units": "1234567891",
+   "of": {
+    "asset": "0:1111111111111111111111111111111111111111111111111111111111111111",
+    "symbol": "X",
+    "decimals": 9
+   },
+   "digits": 9,
+   "text": "1.234567891 X"
+  }
+ ]
+}

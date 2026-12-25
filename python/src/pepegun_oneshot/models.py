@@ -1,0 +1,534 @@
+"""What the service answers, as dataclasses.
+
+Amounts are ``int`` in the smallest unit: nanoGRAM for GRAM, the coin's own units for a coin. Times are unix seconds. Every object keeps the answer it was made of in ``raw``: a field this version does not know yet
+is there. New values of the open words (exchanges, warnings, kinds of a market) may appear at any time.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import sys
+import types
+import typing
+from dataclasses import dataclass, field
+from functools import lru_cache
+from typing import Any, Optional, TypeVar, Union
+
+T = TypeVar("T")
+_UNIONS = (Union, getattr(types, "UnionType", Union))  # (Python 3.9 knows only the first)
+
+
+def _camel(name: str) -> str:
+    head, *rest = name.strip("_").split("_")
+    return head + "".join(w.capitalize() for w in rest)
+
+
+@lru_cache(maxsize=None)
+def _shape(cls: type) -> "tuple[tuple[str, str, Any, bool], ...]":
+    hints = typing.get_type_hints(cls, vars(sys.modules[cls.__module__]))
+    return tuple((f.name, f.metadata.get("wire", _camel(f.name)), hints[f.name], f.default is dataclasses.MISSING and f.default_factory is dataclasses.MISSING) for f in dataclasses.fields(cls) if f.name != "raw" and "own" not in f.metadata)
+
+
+def _value(hint: Any, v: Any) -> Any:
+    origin = typing.get_origin(hint)
+    if origin in _UNIONS:
+        if v is None:
+            return None
+        return _value(next(a for a in typing.get_args(hint) if a is not type(None)), v)
+    if v is None:
+        return None
+    if origin is list:
+        return [_value(typing.get_args(hint)[0], x) for x in v]
+    if hint is int:
+        return int(v)  # (amounts come as decimal strings, times and basis points as numbers)
+    if hint is float:
+        return float(v)
+    if isinstance(hint, type) and dataclasses.is_dataclass(hint):
+        return from_wire(hint, v)
+    return v
+
+
+def from_wire(cls: "type[T]", j: Any) -> T:
+    """an answer → its dataclass; what is missing and has no default raises KeyError"""
+    if not isinstance(j, dict):
+        raise TypeError(f"{cls.__name__}: not an object")
+    kw: dict[str, Any] = {}
+    made: Any = cls
+    for name, wire, hint, needed in _shape(made):
+        if wire in j:
+            kw[name] = _value(hint, j[wire])
+        elif needed:
+            raise KeyError(f"{cls.__name__}.{wire}")
+    return typing.cast(T, made(**kw, raw=j))
+
+
+def _raw() -> Any:
+    return field(default_factory=dict, repr=False, compare=False)
+
+
+@dataclass(frozen=True)
+class Health:
+    status: str
+    time: int
+    gram_usd: Optional[float] = None
+    #: how old the list of pools is, seconds
+    list_age_s: Optional[int] = field(default=None, metadata={"wire": "listAgeS"})
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class TokenCheck:
+    """our own verdict about a coin: ``ok`` checked · ``taxed`` it keeps a part of transfers · ``honeypot`` a sale of it is refused · ``unknown`` not checked"""
+
+    verdict: str
+    buy_tax_bps: Optional[int] = None
+    sell_tax_bps: Optional[int] = None
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class Imitates:
+    """the much deeper coin whose name this one carries"""
+
+    address: str
+    symbol: str
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class AssetInfo:
+    asset: str
+    symbol: Optional[str] = None
+    decimals: Optional[int] = None
+    friendly: Optional[str] = None
+    imitates: Optional[Imitates] = None
+    check: Optional[TokenCheck] = None
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class TokenLaunch:
+    launchpad: str
+    pad: Optional[str] = None
+    sold_bps: Optional[int] = None
+    raised_nano: Optional[int] = None
+    goal_nano: Optional[int] = None
+    fee_bps: Optional[int] = None
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class Token:
+    address: str
+    friendly: str
+    symbol: Optional[str]
+    name: Optional[str]
+    decimals: Optional[int]
+    gram_liquidity_nano: int
+    pool_count: int
+    check: TokenCheck
+    #: 1 = the deepest coin with this ticker; 2, 3 … are the others
+    symbol_rank: int
+    symbol_count: int
+    imitates: Optional[Imitates] = None
+    #: the coin is still on its launchpad and has no pool
+    launch: Optional[TokenLaunch] = None
+    flags: dict[str, Any] = field(default_factory=dict)
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class TokenPage:
+    tokens: list[Token]
+    next_cursor: Optional[str] = None
+    gram_usd: Optional[float] = None
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class Pool:
+    address: str
+    dex: str
+    venue: str
+    assets: list[Optional[str]]
+    reserves: Optional[list[int]] = None
+    fee_bps: Optional[int] = None
+    gram_depth_nano: Optional[int] = None
+    locked: Optional[bool] = None
+    updated_at: Optional[int] = None
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class PoolPage:
+    pools: list[Pool]
+    next_cursor: Optional[str] = None
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class Hop:
+    pool: str
+    venue: str
+    asset_in: str
+    asset_out: str
+    amount_out: int
+    min_amount_out: int
+    fee_bps: Optional[int] = None
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class Stop:
+    """a leg through another coin may end there when the price of its second step runs away: the wallet then holds that coin, at least ``min_amount`` of it"""
+
+    asset: str
+    symbol: Optional[str]
+    decimals: Optional[int]
+    min_amount: int
+    expected_amount: int
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class Leg:
+    dex: str
+    venue: str
+    pool: str
+    amount_in: int
+    amount_out: int
+    min_amount_out: int
+    price_impact_bps: int
+    fee_bps: Optional[int] = None
+    hops: Optional[list[Hop]] = None
+    stop: Optional[Stop] = None
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class Route:
+    #: single, split, multihop, curve
+    kind: str
+    legs: list[Leg]
+    extra_network_cost_nano: Optional[int] = None
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class Fees:
+    """our 0.1 % of the GRAM (0.01 GRAM at least) and your own fee, each a message of its own in the same signature, paid from the wallet's GRAM at once"""
+
+    platform_fee_nano: int
+    partner_fee_nano: int
+    how: str
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class TxSummary:
+    message_count: int
+    attached_nano: int
+    #: the GRAM the wallet must hold for it
+    required_balance_nano: int
+    #: about what the network keeps
+    network_fee_nano: int
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class SinglePool:
+    dex: str
+    venue: str
+    pool: str
+    amount_out: int
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class Launch:
+    """a coin traded with its launchpad's own contract"""
+
+    pad: Optional[str]
+    sold_bps: int
+    raised_nano: int
+    goal_nano: int
+    fee_bps: int
+    #: why less is spent than asked: ``end`` it buys the last coins · ``limit`` the most one purchase may take there · ``wallet`` the most one wallet may buy there, less what this one has bought already
+    cut: Optional[str]
+    asked_amount_in: Optional[int]
+    #: this purchase ends the launch
+    ends: bool
+    #: the most of this coin one wallet may buy on its launchpad in all (the coin's smallest units); None: no such limit
+    per_wallet: Optional[int] = None
+    #: … and what of it is left for the wallet of the question; None: no wallet was named, no such limit, or it could not be read
+    wallet_left: Optional[int] = None
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class Quote:
+    #: what a build is made from; None: a quote without ``wallet``, or a coin whose trades are not built yet
+    quote_id: Optional[str]
+    expires_at: int
+    #: buy = GRAM → coin, sell = coin → GRAM
+    side: str
+    wallet: Optional[str]
+    from_: AssetInfo = field(metadata={"wire": "from"})
+    to: AssetInfo
+    #: what will really be spent: the amount asked, or less (warning ``amount_clamped``)
+    amount_in: int
+    #: what the wallet should receive, all fees and the coin's own tax taken off
+    amount_out: int
+    #: the least it receives, else the exchange returns the input
+    min_amount_out: int
+    slippage_bps: int
+    price_impact_bps: int
+    route: Route
+    default_pool: Optional[SinglePool]
+    #: what the route brings over one swap in the deepest pool
+    saved_nano: Optional[int]
+    transaction: TxSummary
+    fees: Fees
+    gram_usd: Optional[float]
+    #: risks a person has to accept in so many words before a build: pass the same words as ``accept``
+    must_accept: list[str]
+    warnings: list[str]
+    block_time: Optional[int] = None
+    launch: Optional[Launch] = None
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class WalletAddress:
+    address: str
+    friendly: str
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class Build:
+    quote_id: str
+    build_id: str
+    #: for ``track`` and ``wait``: keep it if your program may restart
+    track_id: str
+    wallet: WalletAddress
+    side: str
+    amount_in: int
+    amount_out: int
+    min_amount_out: int
+    price_impact_bps: int
+    route: Route
+    query_ids: list[str]
+    fees: Fees
+    attached_nano: int
+    network_fee_nano: int
+    required_balance_nano: int
+    #: exactly what TonConnect's ``sendTransaction`` takes, as plain JSON: ``{"validUntil", "from", "network", "messages": [{"address", "amount", "payload"}]}``
+    transaction: dict[str, Any]
+    warnings: list[str]
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class Received:
+    asset: str
+    symbol: Optional[str]
+    decimals: Optional[int]
+    amount: int
+    #: False: GRAM that came together with left-over gas, a little more than the swap's own
+    exact: bool
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class TrackLeg:
+    query_id: str
+    dex: str
+    status: str
+    received: Optional[Received] = None
+    reason: Optional[str] = None
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class Track:
+    """``pending`` on its way · ``success`` everything arrived · ``partial`` some parts arrived, the others came back · ``stopped`` the route ended at the coin in the middle: it is in the wallet · ``refunded`` the
+    exchange returned the input · ``failed`` the wallet sent nothing · ``expired`` never sent, and it cannot be any more · ``unknown`` the answer cannot be told: look at the wallet"""
+
+    status: str
+    #: it will not change any more
+    final: bool
+    received: list[Received]
+    returned: list[Received]
+    legs: list[TrackLeg]
+    #: the wallet's own transaction (hex)
+    tx_hash: Optional[str]
+    valid_until: int
+    updated_at: int
+    raw: dict[str, Any] = _raw()
+    #: only of what ``unlock()`` gives back: as in ``SwapResult``
+    sign_error: Optional[BaseException] = field(default=None, compare=False, metadata={"own": True})
+
+
+@dataclass(frozen=True)
+class VenueBest:
+    venue: str
+    pool: str
+    amount_out: int
+    extra_network_cost_nano: int
+    net_amount_out: int
+    price_impact_bps: int
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class VenueLine:
+    dex: str
+    #: ok, no_pool, cannot_fill, unread
+    status: str
+    best: Optional[VenueBest] = None
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class RouteLine:
+    kind: str
+    amount_out: int
+    net_amount_out: int
+    extra_network_cost_nano: Optional[int] = None
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class Venues:
+    side: str
+    from_: AssetInfo = field(metadata={"wire": "from"})
+    to: AssetInfo
+    amount_in: int
+    venues: list[VenueLine]
+    route: RouteLine
+    default_pool: Optional[SinglePool] = None
+    saved_nano: Optional[int] = None
+    gram_usd: Optional[float] = None
+    #: the plain pools behind it, as the service gives them (docs/api/stream.md)
+    book: Optional[dict[str, Any]] = None
+    block_time: Optional[int] = None
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class RoundAmount:
+    symbol: str
+    amount: float
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class LatestSwap:
+    from_: RoundAmount = field(metadata={"wire": "from"})
+    to: RoundAmount
+    asset: Optional[str]
+    dexes: list[str]
+    parts: int
+    hub_symbol: Optional[str]
+    saved_nano: Optional[int]
+    minute: int
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class LatestSwaps:
+    swaps: list[LatestSwap]
+    updated_at: Optional[int] = None
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class Unlock:
+    """coins bought on Blum's launchpad are locked in the wallet that bought them until their owner says once that they may leave it"""
+
+    locked: bool
+    #: the one message that opens it; None: there is nothing to do
+    transaction: Optional[dict[str, Any]] = None
+    track_id: Optional[str] = None
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class Allowance:
+    """``limit`` requests at once; used up, all of them are back after ``window_seconds``, one by one"""
+
+    limit: int
+    window_seconds: float
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class KeyLimits:
+    quote: Allowance
+    venues: Allowance
+    #: builds and unlocks together
+    build: Allowance
+    track: Allowance
+    balances: Allowance
+    catalog: Allowance
+    #: quotes of coins nobody has asked about for ten minutes, within ``quote``
+    new_coin: Allowance
+    #: quotes and builds worked on at the same time
+    at_once: int
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class KeyFee:
+    platform_bps: int
+    platform_min_nano: int
+    #: your own fee, 0: none
+    partner_bps: int
+    #: where it goes. For your settings, not for the check of a swap: the check is there to doubt this very service
+    partner_fee_to: Optional[str] = None
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class KeyUse:
+    #: requests answered since 00:00 UTC
+    today: int
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class Me:
+    """what the service knows of your own key"""
+
+    #: free, partner, owner …
+    kind: str
+    #: what this key may ask for: catalog, pools, quote, build, track …; anything else answers ``forbidden`` with the reason ``scope``
+    scopes: list[str]
+    limits: KeyLimits
+    fee: KeyFee
+    used: Optional[KeyUse] = None
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class SwapResult:
+    """How a swap ended. Only ``success`` is everything as asked; the others are ends too: look at ``received`` and ``returned``."""
+
+    status: str
+    #: what the exchanges paid out
+    received: list[Received]
+    #: … and gave back
+    returned: list[Received]
+    #: what the swap brought: ``received``, on a sale less both fees, which left the wallet as messages of their own. The network's cost is not taken off (``quote.transaction.network_fee_nano``: about how much)
+    net: list[Received]
+    tx_hash: Optional[str]
+    quote: Quote
+    build: Build
+    track: Track
+    #: what ``sign`` failed with, when that was no «no»: the wallet's own error as it was raised. None: it did not fail. With ``expired`` it is why nothing was sent
+    sign_error: Optional[BaseException] = None
+
+    @property
+    def ok(self) -> bool:
+        return self.status == "success"
