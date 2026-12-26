@@ -162,7 +162,7 @@ async with watch(shot, GRAM, coin, parse_gram("100"), on_error=trouble) as price
 
 ## The rest
 
-`tokens`, `all_tokens`, `token`, `pools`, `all_pools`, `venues` (what each exchange alone would give), `balances`, `latest_swaps`, `me` (your own key: its limits, its fee, how much it asked today), `health`. `OneShot(on_response=…)` hears every answer with its time and what is left of your limit. A program with a session of its own gives it, and one with many people at once should have one: `transport=aiohttp_transport(session)`, `httpx_transport(client)`, `requests_transport(session)`.
+`tokens`, `all_tokens`, `token`, `tokens_by_address` (a wallet's coins at once, each with its price and picture: `worth_gram(units, coin)` says what a balance is worth), `pools`, `all_pools`, `venues` (what each exchange alone would give), `balances`, `latest_swaps`, `me` (your own key: its limits, its fee, how much it asked today), `health`. `OneShot(on_response=…)` hears every answer with its time and what is left of your limit. A program with a session of its own gives it, and one with many people at once should have one: `transport=aiohttp_transport(session)`, `httpx_transport(client)`, `requests_transport(session)`.
 
 **Fees.** 0.1 % of the GRAM in the swap, at least 0.01 GRAM, as one more message of the same transaction; it is in the quote: on top of what you pay in a purchase, already taken off `amount_out` in a sale. Your own fee, up to 1 %, is set on your key and paid straight to the wallet you made it with: pass that address as `partner_fee_to` so that the check knows whose it is.
 

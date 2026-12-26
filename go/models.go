@@ -116,6 +116,7 @@ type AssetInfo struct {
 	Decimals *int        `json:"decimals"`
 	Imitates *Imitated   `json:"imitates,omitempty"` // it carries the name of a much deeper coin: tell a person
 	Check    *TokenCheck `json:"check,omitempty"`    // coins only
+	Image    string      `json:"image,omitempty"`    // its picture, as in [Token]; coins only
 }
 
 // Text writes an amount of the coin for a person: see [FormatAmount].
@@ -212,6 +213,12 @@ type Token struct {
 	GramLiquidityNano Amount     `json:"gramLiquidityNano"`
 	PoolCount         int        `json:"poolCount"`
 	Check             TokenCheck `json:"check"`
+	// PriceGram is GRAM for one whole coin by the deepest of its pools that is alive. nil: not known (a coin on its launchpad, for one). For showing: a trade asks for a quote. What a balance is worth: [WorthGram].
+	PriceGram *float64 `json:"priceGram"`
+	// Supply is how many there are in all, "" when it is not known. Supply / 10^Decimals × PriceGram × TokenPage.GramUSD is the value of all of them (FDV).
+	Supply Amount `json:"supply"`
+	// Image is the address of its picture, a square WebP of 96 pixels drawn anew by us and safe to show. "": there is none, show the first letter of the ticker.
+	Image string `json:"image"`
 	// SymbolRank is 1 for the deepest coin with this ticker, 2, 3 … for the others; SymbolCount says how many there are.
 	SymbolRank  int          `json:"symbolRank"`
 	SymbolCount int          `json:"symbolCount"`
@@ -700,9 +707,18 @@ type RoundAmount struct {
 	Amount float64 `json:"amount"`
 }
 
+// Saved is what 1Shot has saved in all against the same swaps through one pool, extra gas taken off.
+type Saved struct {
+	TotalNano   Amount `json:"totalNano"`
+	Swaps       int    `json:"swaps"`
+	LargestNano Amount `json:"largestNano"`
+	Since       int64  `json:"since"` // the day it is counted from
+}
+
 // LatestSwaps is a few of the latest swaps, the newest first.
 type LatestSwaps struct {
 	answer
 	Swaps     []LatestSwap `json:"swaps"`
 	UpdatedAt *int64       `json:"updatedAt"`
+	Saved     *Saved       `json:"saved"` // nil: not known now
 }

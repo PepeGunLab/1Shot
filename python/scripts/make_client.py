@@ -76,6 +76,11 @@ class {name}:
                 return
             cursor = page.next_cursor
 
+    {a}def tokens_by_address(self, addresses: Iterable[str]) -> TokenPage:
+        """The coins at these addresses: a wallet's coins with their prices in one question (``worth_gram`` says what a balance is worth). Find each by its ``address``: they come in the service's own order, and one
+        that is not among them has no market that a swap could use. As many as you like: they are asked by the hundred. No addresses, no coins."""
+        return {w}self._driver.{run}(self._core.tokens_by_address(addresses))
+
     {a}def token(self, address: str) -> Token:
         return {w}self._driver.{run}(self._core.token(address))
 

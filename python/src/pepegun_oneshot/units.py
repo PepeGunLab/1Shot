@@ -166,6 +166,21 @@ def format_amount(units: Union[int, str], of: Any, digits: Optional[int] = None)
     return f"{'-' if text.startswith('-') else ''}{int(whole):,}".replace(",", "\u00a0") + (f".{keep}" if keep else "") + "\u00a0" + name_of(of)
 
 
+def worth_gram(units: Union[int, str], coin: Any) -> Optional[float]:
+    """About how many GRAM a sale of ``units`` of a coin (a ``Token``) would bring now, to show what a wallet's coins are worth; None: nobody knows its price or its decimals. A pool gives no more than it holds, so it
+    is less than ``amount * price_gram``, much less for a holding as large as the pool; the coin's own tax is taken off, and one that cannot be sold is worth 0. A number to show: a trade asks for a quote."""
+    if asset_of(str(_named(coin, "address", "asset") or "")) == GRAM:
+        return float(format_gram(units))
+    check, decimals, price = _named(coin, "check"), _named(coin, "decimals"), _named(coin, "price_gram", "priceGram")
+    if check is not None and _named(check, "verdict") == "honeypot":
+        return 0.0
+    if decimals is None or price is None:
+        return None
+    tax = 0 if check is None else _named(check, "sell_tax_bps", "sellTaxBps") or 0
+    whole, deep = float(format_units(units, decimals)) * price * (1 - tax / 10_000), int(_named(coin, "gram_liquidity_nano", "gramLiquidityNano") or 0) / 1e9
+    return whole / (1 + whole / deep) if whole > 0 and deep > 0 else 0.0
+
+
 def ticker_of(s: Optional[str]) -> str:
     """``"Not"``, ``"$NOT"``, ``"USD₮"`` → what two tickers are compared by"""
     t = (s or "").strip()

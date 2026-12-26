@@ -36,6 +36,26 @@ func (c *Client) Tokens(ctx context.Context, p TokensParams) (*TokenPage, error)
 	return ask[TokenPage](ctx, c, request{kind: KindCatalog, method: "GET", path: "/v1/tokens", query: q.String()})
 }
 
+// TokensByAddress gives the coins at these addresses: a wallet's coins with their prices in one question ([WorthGram] says what a balance is worth). Find each by its Address: they come in the service's own order,
+// and one that is not among them has no market that a swap could use. As many as you like: they are asked by the hundred. No addresses, no coins.
+func (c *Client) TokensByAddress(ctx context.Context, addresses []string) (*TokenPage, error) {
+	all := &TokenPage{Tokens: []Token{}}
+	for len(addresses) > 0 {
+		n := min(len(addresses), 100)
+		var q params
+		q.add("addresses", strings.Join(addresses[:n], ","))
+		page, err := ask[TokenPage](ctx, c, request{kind: KindCatalog, method: "GET", path: "/v1/tokens", query: q.String()})
+		if err != nil {
+			return nil, err
+		}
+		if addresses = addresses[n:]; len(addresses) == 0 && len(all.Tokens) == 0 {
+			return page, nil // (one question, one answer: as it came)
+		}
+		all.Tokens, all.GramUSD = append(all.Tokens, page.Tokens...), page.GramUSD
+	}
+	return all, nil
+}
+
 // Token gives one coin by its address, in any form.
 func (c *Client) Token(ctx context.Context, address string) (*Token, error) {
 	return ask[Token](ctx, c, request{kind: KindCatalog, method: "GET", path: "/v1/tokens/{address}", at: "/v1/tokens/" + url.PathEscape(address)})
@@ -73,8 +93,8 @@ func (c *Client) FindToken(ctx context.Context, text string) (*Token, error) {
 		return t, err
 	}
 	if wire.Asset(want) == GRAM {
-		nine, buy, sell := GramDecimals, 0, 0
-		return &Token{Address: GRAM, Friendly: GRAM, Symbol: "GRAM", Name: "GRAM", Decimals: &nine, SymbolRank: 1, SymbolCount: 1, Check: TokenCheck{Verdict: "ok", BuyTaxBps: &buy, SellTaxBps: &sell}}, nil
+		nine, buy, sell, one := GramDecimals, 0, 0, 1.0
+		return &Token{Address: GRAM, Friendly: GRAM, Symbol: "GRAM", Name: "GRAM", Decimals: &nine, PriceGram: &one, SymbolRank: 1, SymbolCount: 1, Check: TokenCheck{Verdict: "ok", BuyTaxBps: &buy, SellTaxBps: &sell}}, nil
 	}
 	page, err := c.Tokens(ctx, TokensParams{Search: strings.TrimPrefix(text, "$"), Limit: 20})
 	if err != nil {

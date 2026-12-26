@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: PepeGun 1Shot API
-  version: 0.9.1
+  version: 1.0.0
   summary: Best-execution swaps on TON, non-custodial — quote, build unsigned messages, sign with your own wallet.
   description: |
     The 1Shot API gives wallets, bots, dApps and aggregators the swap execution of the PepeGun trading bot
@@ -69,7 +69,15 @@ paths:
         liquidity in GRAM (deepest first; a USD₮ side counts at today's rate). A token with a USD₮ pool alone whose contract nobody
         has checked (`check.verdict` `unknown`) comes after all others: a quote tries it, and refuses it if it cannot be sold again.
         A coin whose name leans on a much deeper one (`imitates`) comes last of all.
+
+        With `addresses` the answer holds those of the given coins that trade here, on one page, the deepest first and not in the order they
+        were asked in: a wallet's coins with their prices in one question. Find each by its `address`. What is not in the answer has no market that a swap could use.
       parameters:
+        - name: addresses
+          in: query
+          description: >-
+            1 to 100 jetton master addresses in any form, separated by commas. Stands alone, without `search`, `limit` and `cursor`.
+          schema: { type: string, maxLength: 7000 }
         - name: search
           in: query
           description: >-
@@ -444,6 +452,31 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '429': { $ref: '#/components/responses/RateLimited' }
+  /v1/img/{hash}.webp:
+    get:
+      tags: [Catalog]
+      operationId: getImage
+      summary: The picture of a coin
+      description: |
+        What `image` of a coin points to. No key, any page may show it, and it may be kept for a day.
+      security: []
+      parameters:
+        - name: hash
+          in: path
+          required: true
+          description: The second half of the coin's raw address.
+          schema: { type: string, pattern: '^[0-9a-f]{64}$' }
+      responses:
+        '200':
+          description: The picture.
+          headers:
+            X-Request-Id: { $ref: '#/components/headers/X-Request-Id' }
+          content:
+            image/webp:
+              schema: { type: string, format: binary }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/RateLimited' }
   /v1/me:
     get:
       tags: [Health]
@@ -619,12 +652,18 @@ components:
           type: [integer, 'null']
           minimum: 0
           description: How old our list of pools is, in seconds. An older one still tells which pools to look at; only `no_pool` needs a fresh one (`unread` until then). null when it cannot be told.
+    Image:
+      type: [string, 'null']
+      description: |
+        The address of the coin's picture: a square WebP of 96 pixels that we have drawn anew, safe to show in a page. null: we have none.
+        Not given for `native`. Take the address as it is, and show the first letter of the ticker when there is no picture.
     AssetInfo:
       type: object
       required: [asset, symbol, decimals]
       properties:
         asset: { $ref: '#/components/schemas/AssetId' }
         friendly: { type: string, description: User-friendly master address (jettons only). }
+        image: { $ref: '#/components/schemas/Image' }
         imitates: { $ref: '#/components/schemas/Imitates' }
         symbol: { type: [string, 'null'] }
         decimals: { type: [integer, 'null'], minimum: 0, maximum: 255, description: null when it is not known. }
@@ -654,7 +693,7 @@ components:
         symbol: { type: string }
     Token:
       type: object
-      required: [address, friendly, symbol, name, decimals, gramLiquidityNano, poolCount, flags, check, symbolRank, symbolCount, imitates]
+      required: [address, friendly, symbol, name, decimals, gramLiquidityNano, poolCount, priceGram, supply, flags, check, symbolRank, symbolCount, image, imitates]
       properties:
         address: { $ref: '#/components/schemas/RawAddress' }
         friendly: { type: string }
@@ -663,9 +702,24 @@ components:
         decimals: { type: [integer, 'null'] }
         gramLiquidityNano: { $ref: '#/components/schemas/Amount' }
         poolCount: { type: integer }
+        priceGram:
+          type: [number, 'null']
+          exclusiveMinimum: 0
+          description: >-
+            GRAM for one whole coin by the deepest of its pools that is alive, before the pool's fee and before what a trade itself moves; null when it is not
+            known (a coin still on its launchpad, for one). It is there to show what a balance is worth: `amount × priceGram`, and since a pool gives
+            no more than it holds, `value / (1 + value / liquidity)` with `gramLiquidityNano` comes close to what a sale would bring. Dollars:
+            times `gramUsd`. For a trade ask for a quote.
+        supply:
+          type: [string, 'null']
+          pattern: '^[0-9]{1,40}$'
+          description: >-
+            How many there are of it in all, in its smallest units; null when it is not known. `supply / 10^decimals × priceGram × gramUsd` is the value
+            of all of them (FDV). A coin that is still being minted or burned may be a little off.
         check: { $ref: '#/components/schemas/TokenCheck' }
         symbolRank: { type: integer, minimum: 1, description: '1 = the deepest of the listed coins with this symbol (upper / lower case alike); 2, 3 … are the copies.' }
         symbolCount: { type: integer, minimum: 1, description: How many listed coins use this symbol. }
+        image: { $ref: '#/components/schemas/Image' }
         imitates: { $ref: '#/components/schemas/Imitates' }
         launch:
           type: object
@@ -1113,6 +1167,15 @@ components:
               savedNano: { type: [string, 'null'], pattern: '^[0-9]{1,40}$', description: 'What 1Shot saved, two decimals of a GRAM. Swaps it did not make better are not in this list.' }
               minute: { type: integer, description: 'Unix seconds, rounded down to 10 minutes.' }
         updatedAt: { type: [integer, 'null'], description: When the list was last made; null when there is none. }
+        saved:
+          type: [object, 'null']
+          description: What 1Shot has saved in all against the same swaps through one pool, extra gas taken off; null when it is not known now.
+          required: [totalNano, swaps, largestNano, since]
+          properties:
+            totalNano: { type: string, pattern: '^[0-9]{1,40}$', description: nanoGRAM. }
+            swaps: { type: integer, minimum: 0, description: On how many swaps. }
+            largestNano: { type: string, pattern: '^[0-9]{1,40}$', description: The largest saving on one swap. }
+            since: { type: integer, description: 'Unix seconds, the day it is counted from.' }
     RoundAmount:
       type: object
       required: [symbol, amount]

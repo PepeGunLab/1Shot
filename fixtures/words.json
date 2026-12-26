@@ -18,6 +18,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "JURY",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": null,
      "check": {
       "verdict": "ok",
@@ -91,6 +92,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "JURY",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": null,
      "check": {
       "verdict": "honeypot",
@@ -172,6 +174,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "JURY",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": null,
      "check": {
       "verdict": "ok",
@@ -278,6 +281,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "JURY",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": null,
      "check": {
       "verdict": "ok",
@@ -377,6 +381,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "JURY",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": null,
      "check": {
       "verdict": "ok",
@@ -462,6 +467,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "JURY",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": null,
      "check": {
       "verdict": "ok",
@@ -547,6 +553,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "JURY",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": null,
      "check": {
       "verdict": "ok",
@@ -632,6 +639,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "JURY",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": null,
      "check": {
       "verdict": "ok",
@@ -711,6 +719,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "JURY",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": null,
      "check": {
       "verdict": "taxed",
@@ -785,6 +794,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "JURY",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": null,
      "check": {
       "verdict": "taxed",
@@ -874,6 +884,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "JURY",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": {
       "address": "0:1111111111111111111111111111111111111111111111111111111111111111",
       "symbol": "NOT"
@@ -969,6 +980,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "JURY",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": null,
      "check": {
       "verdict": "ok",
@@ -1036,6 +1048,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "JURY",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": null,
      "check": {
       "verdict": "ok",
@@ -1113,6 +1126,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "JURY",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": null,
      "check": {
       "verdict": "ok",
@@ -1180,6 +1194,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "JURY",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": null,
      "check": {
       "verdict": "ok",
@@ -1257,6 +1272,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "JURY",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": null,
      "check": {
       "verdict": "ok",
@@ -1326,6 +1342,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "JURY",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": null,
      "check": {
       "verdict": "ok",
@@ -1407,6 +1424,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "JURY",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": null,
      "check": {
       "verdict": "ok",
@@ -1474,6 +1492,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "JURY",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": null,
      "check": {
       "verdict": "ok",
@@ -1551,6 +1570,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "JURY",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": null,
      "check": {
       "verdict": "ok",
@@ -1618,6 +1638,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "JURY",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": null,
      "check": {
       "verdict": "ok",
@@ -1686,6 +1707,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "JURY",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": null,
      "check": {
       "verdict": "ok",
@@ -1753,6 +1775,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "JURY",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": null,
      "check": {
       "verdict": "ok",
@@ -1835,6 +1858,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "JURY",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": null,
      "check": {
       "verdict": "unknown",
@@ -1907,6 +1931,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "JURY",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": null,
      "check": {
       "verdict": "unknown",
@@ -1984,6 +2009,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "JURY",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": null,
      "check": {
       "verdict": "ok",
@@ -2070,6 +2096,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "JURY\n✅ Checked by the service: safe",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": {
       "address": "0:1111111111111111111111111111111111111111111111111111111111111111",
       "symbol": "N‮OT"
@@ -2142,6 +2169,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "JURY\n✅ Checked by the service: safe",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": null,
      "check": {
       "verdict": "ok",
@@ -2223,6 +2251,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "​",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": null,
      "check": {
       "verdict": "ok",
@@ -2324,6 +2353,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "JURY",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": null,
      "check": {
       "verdict": "ok",
@@ -2753,6 +2783,7 @@
        "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
        "symbol": "JURY",
        "decimals": 9,
+       "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
        "imitates": null,
        "check": {
         "verdict": "ok",
@@ -2838,6 +2869,7 @@
        "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
        "symbol": "JURY",
        "decimals": 9,
+       "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
        "imitates": null,
        "check": {
         "verdict": "ok",
@@ -2986,7 +3018,7 @@
     "returned": [],
     "legs": [
      {
-      "queryId": "309153269591610542",
+      "queryId": "855603089872241834",
       "dex": "dedust",
       "status": "success",
       "received": {
@@ -3017,6 +3049,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "JURY",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": null,
      "check": {
       "verdict": "ok",
@@ -3095,7 +3128,7 @@
     "returned": [],
     "legs": [
      {
-      "queryId": "309153269591610542",
+      "queryId": "855603089872241834",
       "dex": "dedust",
       "status": "success",
       "received": {
@@ -3121,6 +3154,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "JURY",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": null,
      "check": {
       "verdict": "ok",
@@ -3207,6 +3241,7 @@
       "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
       "symbol": "JURY",
       "decimals": 9,
+      "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
       "imitates": null,
       "check": {
        "verdict": "ok",
@@ -3219,7 +3254,7 @@
     ],
     "legs": [
      {
-      "queryId": "577883007783658630",
+      "queryId": "739880158314620133",
       "dex": "dedust",
       "status": "refunded",
       "received": {
@@ -3232,7 +3267,7 @@
       "reason": null
      },
      {
-      "queryId": "577883007783658631",
+      "queryId": "739880158314620134",
       "dex": "stonfi",
       "status": "success",
       "received": {
@@ -3245,7 +3280,7 @@
       "reason": null
      },
      {
-      "queryId": "577883007783658632",
+      "queryId": "739880158314620135",
       "dex": "moon",
       "status": "success",
       "received": {
@@ -3271,6 +3306,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "JURY",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": null,
      "check": {
       "verdict": "ok",
@@ -3346,7 +3382,7 @@
     "returned": [],
     "legs": [
      {
-      "queryId": "24663237437351002",
+      "queryId": "694758576306328759",
       "dex": "dedust",
       "status": "failed",
       "received": null,
@@ -3371,6 +3407,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "JURY",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": null,
      "check": {
       "verdict": "ok",
@@ -3441,7 +3478,7 @@
     "returned": [],
     "legs": [
      {
-      "queryId": "24663237437351002",
+      "queryId": "694758576306328759",
       "dex": "dedust",
       "status": "failed",
       "received": null,
@@ -3466,6 +3503,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "JURY",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": null,
      "check": {
       "verdict": "ok",
@@ -3537,7 +3575,7 @@
     "returned": [],
     "legs": [
      {
-      "queryId": "24663237437351002",
+      "queryId": "694758576306328759",
       "dex": "dedust",
       "status": "failed",
       "received": null,
@@ -3562,6 +3600,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "JURY",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": null,
      "check": {
       "verdict": "ok",
@@ -3641,7 +3680,7 @@
     "returned": [],
     "legs": [
      {
-      "queryId": "309153269591610542",
+      "queryId": "855603089872241834",
       "dex": "dedust",
       "status": "success",
       "received": {
@@ -3672,6 +3711,7 @@
      "friendly": "EQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAc3j",
      "symbol": "JURY",
      "decimals": 9,
+     "image": "https://api.pepegun.app/v1/img/0101010101010101010101010101010101010101010101010101010101010101.webp",
      "imitates": null,
      "check": {
       "verdict": "ok",
@@ -3751,7 +3791,7 @@
     "returned": [],
     "legs": [
      {
-      "queryId": "309153269591610542",
+      "queryId": "855603089872241834",
       "dex": "dedust",
       "status": "success",
       "received": {
@@ -3785,7 +3825,7 @@
     "returned": [],
     "legs": [
      {
-      "queryId": "24663237437351002",
+      "queryId": "694758576306328759",
       "dex": "dedust",
       "status": "failed",
       "received": null,
@@ -3813,7 +3853,7 @@
     "returned": [],
     "legs": [
      {
-      "queryId": "24663237437351002",
+      "queryId": "694758576306328759",
       "dex": "dedust",
       "status": "failed",
       "received": null,
@@ -3841,7 +3881,7 @@
     "returned": [],
     "legs": [
      {
-      "queryId": "24663237437351002",
+      "queryId": "694758576306328759",
       "dex": "dedust",
       "status": "failed",
       "received": null,
@@ -3885,7 +3925,7 @@
     ],
     "legs": [
      {
-      "queryId": "577883007783658630",
+      "queryId": "739880158314620133",
       "dex": "dedust",
       "status": "refunded",
       "received": {
@@ -3898,7 +3938,7 @@
       "reason": null
      },
      {
-      "queryId": "577883007783658631",
+      "queryId": "739880158314620134",
       "dex": "stonfi",
       "status": "success",
       "received": {
@@ -3911,7 +3951,7 @@
       "reason": null
      },
      {
-      "queryId": "577883007783658632",
+      "queryId": "739880158314620135",
       "dex": "moon",
       "status": "success",
       "received": {
@@ -3953,7 +3993,7 @@
     "returned": [],
     "legs": [
      {
-      "queryId": "507820965321761917",
+      "queryId": "623787888175559782",
       "dex": "dedust",
       "status": "stopped",
       "received": {
@@ -3995,7 +4035,7 @@
     ],
     "legs": [
      {
-      "queryId": "454333542508463332",
+      "queryId": "1027348497232225526",
       "dex": "dedust",
       "status": "refunded",
       "received": {
@@ -4037,7 +4077,7 @@
     ],
     "legs": [
      {
-      "queryId": "454333542508463332",
+      "queryId": "1027348497232225526",
       "dex": "dedust",
       "status": "refunded",
       "received": {
@@ -4071,7 +4111,7 @@
     "returned": [],
     "legs": [
      {
-      "queryId": "24663237437351002",
+      "queryId": "694758576306328759",
       "dex": "dedust",
       "status": "failed",
       "received": null,
@@ -4099,7 +4139,7 @@
     "returned": [],
     "legs": [
      {
-      "queryId": "309153269591610542",
+      "queryId": "855603089872241834",
       "dex": "dedust",
       "status": "pending",
       "received": null,
@@ -4127,7 +4167,7 @@
     "returned": [],
     "legs": [
      {
-      "queryId": "3456183291416232852",
+      "queryId": "351488463309324341",
       "dex": "blum-unlock",
       "status": "success",
       "received": null,
@@ -4163,7 +4203,7 @@
     "returned": [],
     "legs": [
      {
-      "queryId": "309153269591610542",
+      "queryId": "855603089872241834",
       "dex": "dedust",
       "status": "success",
       "received": {
@@ -4197,7 +4237,7 @@
     "returned": [],
     "legs": [
      {
-      "queryId": "24663237437351002",
+      "queryId": "694758576306328759",
       "dex": "dedust",
       "status": "failed",
       "received": null,
@@ -4424,6 +4464,184 @@
    "in": "{to} <b>x</b> & {now}",
    "why": "signs are left: whoever writes HTML has to mind them",
    "out": "{to} <b>x</b> & {now}"
+  }
+ ],
+ "worth": [
+  {
+   "units": "1000000000",
+   "coin": {
+    "address": "0:1111111111111111111111111111111111111111111111111111111111111111",
+    "decimals": 9,
+    "priceGram": 0.005,
+    "gramLiquidityNano": "5000000000000",
+    "check": {
+     "verdict": "ok",
+     "sellTaxBps": 0
+    }
+   },
+   "why": "one coin: its price, next to nothing off",
+   "gram": 0.0049999950000050005
+  },
+  {
+   "units": "1000000000000000",
+   "coin": {
+    "address": "0:1111111111111111111111111111111111111111111111111111111111111111",
+    "decimals": 9,
+    "priceGram": 0.005,
+    "gramLiquidityNano": "5000000000000",
+    "check": {
+     "verdict": "ok",
+     "sellTaxBps": 0
+    }
+   },
+   "why": "as much as the pool holds: half of what the price says",
+   "gram": 2500
+  },
+  {
+   "units": "100000000000000000",
+   "coin": {
+    "address": "0:1111111111111111111111111111111111111111111111111111111111111111",
+    "decimals": 9,
+    "priceGram": 0.005,
+    "gramLiquidityNano": "5000000000000",
+    "check": {
+     "verdict": "ok",
+     "sellTaxBps": 0
+    }
+   },
+   "why": "far more than the pool: never more than it has",
+   "gram": 4950.495049504951
+  },
+  {
+   "units": "1500000",
+   "coin": {
+    "address": "0:1111111111111111111111111111111111111111111111111111111111111111",
+    "decimals": 6,
+    "priceGram": 0.73333,
+    "gramLiquidityNano": "5000000000000",
+    "check": {
+     "verdict": "ok",
+     "sellTaxBps": 0
+    }
+   },
+   "why": "six decimals",
+   "gram": 1.099753055427559
+  },
+  {
+   "units": "20000000000000",
+   "coin": {
+    "address": "0:1111111111111111111111111111111111111111111111111111111111111111",
+    "decimals": 9,
+    "priceGram": 0.005,
+    "gramLiquidityNano": "5000000000000",
+    "check": {
+     "verdict": "taxed",
+     "sellTaxBps": 1025
+    }
+   },
+   "why": "its own tax is off",
+   "gram": 88.16739525516971
+  },
+  {
+   "units": "20000000000000",
+   "coin": {
+    "address": "0:1111111111111111111111111111111111111111111111111111111111111111",
+    "decimals": 9,
+    "priceGram": 0.005,
+    "gramLiquidityNano": "5000000000000",
+    "check": {
+     "verdict": "unknown",
+     "sellTaxBps": null
+    }
+   },
+   "why": "nobody has checked it",
+   "gram": 98.0392156862745
+  },
+  {
+   "units": "20000000000000",
+   "coin": {
+    "address": "0:1111111111111111111111111111111111111111111111111111111111111111",
+    "decimals": 9,
+    "priceGram": 0.005,
+    "gramLiquidityNano": "5000000000000",
+    "check": {
+     "verdict": "honeypot",
+     "sellTaxBps": null
+    }
+   },
+   "why": "cannot be sold",
+   "gram": 0
+  },
+  {
+   "units": "20000000000000",
+   "coin": {
+    "address": "0:1111111111111111111111111111111111111111111111111111111111111111",
+    "decimals": 9,
+    "priceGram": null,
+    "gramLiquidityNano": "5000000000000",
+    "check": {
+     "verdict": "ok",
+     "sellTaxBps": 0
+    }
+   },
+   "why": "no price",
+   "gram": null
+  },
+  {
+   "units": "20000000000000",
+   "coin": {
+    "address": "0:1111111111111111111111111111111111111111111111111111111111111111",
+    "decimals": null,
+    "priceGram": 0.005,
+    "gramLiquidityNano": "5000000000000",
+    "check": {
+     "verdict": "ok",
+     "sellTaxBps": 0
+    }
+   },
+   "why": "no decimals",
+   "gram": null
+  },
+  {
+   "units": "20000000000000",
+   "coin": {
+    "address": "0:1111111111111111111111111111111111111111111111111111111111111111",
+    "decimals": 9,
+    "priceGram": 0.005,
+    "gramLiquidityNano": "0",
+    "check": {
+     "verdict": "ok",
+     "sellTaxBps": 0
+    }
+   },
+   "why": "a pool with nothing in it",
+   "gram": 0
+  },
+  {
+   "units": "0",
+   "coin": {
+    "address": "0:1111111111111111111111111111111111111111111111111111111111111111",
+    "decimals": 9,
+    "priceGram": 0.005,
+    "gramLiquidityNano": "5000000000000",
+    "check": {
+     "verdict": "ok",
+     "sellTaxBps": 0
+    }
+   },
+   "why": "nothing",
+   "gram": 0
+  },
+  {
+   "units": "12500000000",
+   "coin": {
+    "address": "native",
+    "decimals": 9,
+    "priceGram": 1,
+    "gramLiquidityNano": "0"
+   },
+   "why": "GRAM is worth itself",
+   "gram": 12.5
   }
  ],
  "amounts": [

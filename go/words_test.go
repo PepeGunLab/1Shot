@@ -3,6 +3,7 @@ package oneshot_test
 import (
 	"encoding/json"
 	"errors"
+	"math"
 	"os"
 	"slices"
 	"testing"
@@ -33,12 +34,23 @@ func TestWordsForPeople(t *testing.T) {
 			Text   string
 		}
 		Names []struct{ In, Out, Why string }
+		Worth []struct {
+			Units oneshot.Amount
+			Coin  oneshot.Token
+			Gram  *float64
+			Why   string
+		}
 	}
 	if err := json.Unmarshal(b, &all); err != nil {
 		t.Fatal(err)
 	}
-	if len(all.Explain) < 70 || len(all.Amounts) < 21 || len(all.Names) < 24 {
-		t.Errorf("%d sentences, %d amounts, %d names", len(all.Explain), len(all.Amounts), len(all.Names))
+	if len(all.Explain) < 70 || len(all.Amounts) < 21 || len(all.Names) < 24 || len(all.Worth) < 12 {
+		t.Errorf("%d sentences, %d amounts, %d names, %d holdings", len(all.Explain), len(all.Amounts), len(all.Names), len(all.Worth))
+	}
+	for _, c := range all.Worth {
+		if gram, known := oneshot.WorthGram(c.Units, &c.Coin); known != (c.Gram != nil) || known && math.Abs(gram-*c.Gram) > 1e-12*math.Abs(*c.Gram) {
+			t.Errorf("%s: %v %v", c.Why, gram, known)
+		}
 	}
 	for _, c := range all.Explain {
 		read := func(to any) {

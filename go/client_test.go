@@ -515,6 +515,46 @@ func TestManyAtOnce(t *testing.T) {
 	}
 }
 
+func TestTokensByAddress(t *testing.T) {
+	s := serve(t, func(c call, _ int) reply {
+		list, asked := []any{}, strings.Split(c.query.Get("addresses"), ",")
+		for _, a := range asked {
+			if a != "a7" {
+				list = append(list, object{"address": a})
+			}
+		}
+		return ok(object{"tokens": list, "nextCursor": nil, "gramUsd": len(asked)})
+	})
+	shot := s.client()
+	var none []string // (a wallet without coins: this must never ask for the coins of the whole market)
+	if p, err := shot.TokensByAddress(ctx, none); err != nil || p.Tokens == nil || len(p.Tokens) != 0 || len(s.asked()) != 0 {
+		t.Errorf("%+v %v, asked %d times", p, err, len(s.asked()))
+	}
+	if p, err := shot.TokensByAddress(ctx, []string{"a1", "a7", "a3"}); err != nil || len(p.Tokens) != 2 || p.Tokens[1].Address != "a3" || *p.GramUSD != 3 || len(p.RawJSON()) == 0 {
+		t.Errorf("%+v %v", p, err)
+	}
+	many := make([]string, 250)
+	for i := range many {
+		many[i] = fmt.Sprint("a", i)
+	}
+	if p, err := shot.TokensByAddress(ctx, many); err != nil || len(p.Tokens) != 249 || p.Tokens[248].Address != "a249" || *p.GramUSD != 50 || many[0] != "a0" {
+		t.Errorf("%d coins, %v", len(p.Tokens), err)
+	}
+	var sizes []int
+	for _, c := range s.asked() {
+		if len(c.query) != 1 {
+			t.Errorf("asked with more than the addresses: %v", c.query)
+		}
+		sizes = append(sizes, len(strings.Split(c.query.Get("addresses"), ",")))
+	}
+	if !reflect.DeepEqual(sizes, []int{3, 100, 100, 50}) {
+		t.Error(sizes)
+	}
+	if p, err := serve(t, func(call, int) reply { return refuse(400, CodeInvalidRequest, nil, nil) }).client().TokensByAddress(ctx, []string{"x"}); p != nil || codeOf(err) != CodeInvalidRequest {
+		t.Error(p, err)
+	}
+}
+
 func TestOwnHTTPClient(t *testing.T) {
 	s := script{}.serve(t)
 	n := 0

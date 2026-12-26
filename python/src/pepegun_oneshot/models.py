@@ -103,6 +103,8 @@ class AssetInfo:
     friendly: Optional[str] = None
     imitates: Optional[Imitates] = None
     check: Optional[TokenCheck] = None
+    #: the coin's picture, as in ``Token``; not given for GRAM
+    image: Optional[str] = None
     raw: dict[str, Any] = _raw()
 
 
@@ -131,6 +133,12 @@ class Token:
     symbol_rank: int
     symbol_count: int
     imitates: Optional[Imitates] = None
+    #: GRAM for one whole coin by the deepest of its pools that is alive; None: not known (a coin on its launchpad, for one). For showing: a trade asks for a quote. What a balance is worth: ``worth_gram``
+    price_gram: Optional[float] = None
+    #: how many there are in all, in the smallest units; None: not known. ``supply / 10**decimals * price_gram * gram_usd`` is the value of all of them (FDV)
+    supply: Optional[int] = None
+    #: the address of its picture, a square WebP of 96 pixels drawn anew by us and safe to show; None: there is none, show the first letter of the ticker
+    image: Optional[str] = None
     #: the coin is still on its launchpad and has no pool
     launch: Optional[TokenLaunch] = None
     flags: dict[str, Any] = field(default_factory=dict)
@@ -437,9 +445,22 @@ class LatestSwap:
 
 
 @dataclass(frozen=True)
+class Saved:
+    """what 1Shot has saved in all against the same swaps through one pool, extra gas taken off; ``since``: the day it is counted from"""
+
+    total_nano: int
+    swaps: int
+    largest_nano: int
+    since: int
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
 class LatestSwaps:
     swaps: list[LatestSwap]
     updated_at: Optional[int] = None
+    #: None: not known now
+    saved: Optional[Saved] = None
     raw: dict[str, Any] = _raw()
 
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pepegun-1shot"
-version = "1.0.0rc1"
+version = "1.0.0"
 description = "Swaps on TON at the best price over six exchanges at once: a quote, a transaction checked against the chain, and the end of it. Your wallet signs, nobody holds your coins."
 readme = "README.md"
 license = "MIT"

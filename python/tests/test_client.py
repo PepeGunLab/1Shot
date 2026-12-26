@@ -198,6 +198,24 @@ class TestClient(Both):
         self.assertEqual((1_500_000, 2_000_000, 2 * 10**9), (self.do(shot.amount(COIN, "1.5")), self.do(shot.amount(COIN, 2)), self.do(shot.amount(GRAM, "2"))))
         self.assertEqual(n + 1, len(s.asked))
 
+    def test_coins_by_their_addresses(self):
+        t = lambda a: {"address": a, "friendly": "EQ", "symbol": "T", "name": None, "decimals": 9, "gramLiquidityNano": "1", "poolCount": 1, "check": {"verdict": "ok"}, "symbolRank": 1, "symbolCount": 1}  # noqa: E731
+
+        def f(a, _n):
+            asked = a[2]["addresses"].split(",")
+            return {"tokens": [t(x) for x in asked if x != "a7"], "nextCursor": None, "gramUsd": len(asked)}
+
+        s = Server(f)
+        shot = self.shot(s)
+        self.assertEqual(([], None, 0), (lambda p: (p.tokens, p.next_cursor, len(s.asked)))(self.do(shot.tokens_by_address([]))))
+        few = self.do(shot.tokens_by_address(x for x in ("a1", "a7", "a3")))
+        self.assertEqual(("a1 a3", 3, 2), (" ".join(x.address for x in few.tokens), few.gram_usd, len(few.raw["tokens"])))
+        self.assertEqual(["EQone"], [x.address for x in self.do(shot.tokens_by_address("EQone")).tokens])
+        lot = self.do(shot.tokens_by_address([f"a{i}" for i in range(250)]))
+        self.assertEqual((249, "a249", 50), (len(lot.tokens), lot.tokens[-1].address, lot.gram_usd))
+        self.assertEqual([3, 1, 100, 100, 50], [len(a[2]["addresses"].split(",")) for a in s.asked])
+        self.assertEqual({("addresses",)}, {tuple(a[2]) for a in s.asked})
+
     def test_a_coin_by_its_ticker(self):
         t = lambda n, s: {"address": "0:" + n * 32, "friendly": "EQ", "symbol": s, "name": None, "decimals": 9, "gramLiquidityNano": "1", "poolCount": 1, "check": {"verdict": "ok"}, "symbolRank": 1, "symbolCount": 1}  # noqa: E731
         coins = [t("a1", "JURY"), t("a2", "USD₮"), t("a3", "jury")]

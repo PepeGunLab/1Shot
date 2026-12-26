@@ -19,7 +19,7 @@ import (
 )
 
 // Version is this library's.
-const Version = "1.0.0-rc.1"
+const Version = "1.0.0"
 
 // BaseURL is where the API lives.
 const BaseURL = "https://api.pepegun.app"

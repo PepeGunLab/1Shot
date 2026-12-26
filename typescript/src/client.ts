@@ -7,7 +7,7 @@ import { runSwap, runUnlock, runWait, type SwapParams, type UnlockParams, type U
 import { amountText, assetOf, GRAM, GRAM_DECIMALS, isAddress, nameOf, parseUnits, tickerOf, wordOf } from './units.js';
 import type { Balances, Build, BuildOptions, Health, LatestSwaps, Me, Pool, PoolPage, PoolsParams, Quote, QuoteParams, Signed, Token, TokenPage, TokensParams, Track, Unlock, Venues, VenuesParams } from './types.js';
 
-export const VERSION = '1.0.0-rc.1';
+export const VERSION = '1.0.0';
 export const BASE_URL = 'https://api.pepegun.app';
 
 export interface FetchInit { method: string; headers: Record<string, string>; body?: string; signal?: AbortSignal }
@@ -108,12 +108,22 @@ export class OneShot {
   }
   token(address: string, o?: RequestOptions): Promise<Token> { return this.#ask('catalog', 'GET', `/v1/tokens/${e(address)}`, undefined, o); }
   /**
+   * The coins at these addresses: a wallet's coins with their prices in one question (`worthGram` says what a balance is worth). Find each by its `address`: they come in the service's own order, and one that is not among them has
+   * no market that a swap could use.
+   * As many as you like: they are asked by the hundred. No addresses, no coins.
+   */
+  async tokensByAddress(addresses: readonly string[], o?: RequestOptions): Promise<TokenPage> {
+    const all: TokenPage = { tokens: [], nextCursor: null, gramUsd: null };
+    for (let i = 0; i < addresses.length; i += 100) { const x = await this.#ask<TokenPage>('catalog', 'GET', `/v1/tokens${query({ addresses: addresses.slice(i, i + 100).join(',') })}`, undefined, o); all.tokens.push(...x.tokens); all.gramUsd = x.gramUsd; }
+    return all;
+  }
+  /**
    * The one coin a person means: with exactly this ticker (any case, '₮' = 'T'), the deepest of them; or the one at this address. Nobody has it: 'unknown_token', with the close ones in `details.close`.
    * 'GRAM' and 'TON' are the network's own coin, `address` 'native', and never a token that calls itself so. Show the address all the same: anybody may give a coin any ticker (`symbolCount`, `imitates`).
    */
   async find(text: string, o?: RequestOptions): Promise<Token> {
     const t = String(text).trim(), none = (close: string[]): OneShotError => new OneShotError({ code: 'unknown_token', message: `there is no token ${wordOf(t)}${close.length ? `; close ones: ${close.map((s) => nameOf({ symbol: s })).join(', ')}` : ''}`, details: { text: t, close } });
-    if (assetOf(t) === GRAM) return { address: GRAM, friendly: GRAM, symbol: 'GRAM', name: 'GRAM', decimals: GRAM_DECIMALS, gramLiquidityNano: '0', poolCount: 0, check: { verdict: 'ok', buyTaxBps: 0, sellTaxBps: 0 }, symbolRank: 1, symbolCount: 1, imitates: null, flags: { mintable: null, adminRevoked: null, walletStandard: null } };
+    if (assetOf(t) === GRAM) return { address: GRAM, friendly: GRAM, symbol: 'GRAM', name: 'GRAM', decimals: GRAM_DECIMALS, gramLiquidityNano: '0', poolCount: 0, check: { verdict: 'ok', buyTaxBps: 0, sellTaxBps: 0 }, priceGram: 1, supply: null, image: null, symbolRank: 1, symbolCount: 1, imitates: null, flags: { mintable: null, adminRevoked: null, walletStandard: null } };
     if (!t.replace(/^\$/, '')) throw new OneShotError({ code: 'invalid_request', message: 'which coin? A ticker or an address', details: { field: 'text' } });
     if (isAddress(t)) return this.token(t, o).catch((x: unknown) => { throw x instanceof OneShotError && x.code === 'not_found' ? none([]) : x; });
     const l = (await this.tokens({ search: t.replace(/^\$/, ''), limit: 20 }, o)).tokens, hit = l.find((x) => tickerOf(x.symbol) === tickerOf(t));

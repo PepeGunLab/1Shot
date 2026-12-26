@@ -69,6 +69,11 @@ class OneShot:
                 return
             cursor = page.next_cursor
 
+    def tokens_by_address(self, addresses: Iterable[str]) -> TokenPage:
+        """The coins at these addresses: a wallet's coins with their prices in one question (``worth_gram`` says what a balance is worth). Find each by its ``address``: they come in the service's own order, and one
+        that is not among them has no market that a swap could use. As many as you like: they are asked by the hundred. No addresses, no coins."""
+        return self._driver.run(self._core.tokens_by_address(addresses))
+
     def token(self, address: str) -> Token:
         return self._driver.run(self._core.token(address))
 
@@ -260,6 +265,11 @@ class AsyncOneShot:
             if not page.next_cursor:
                 return
             cursor = page.next_cursor
+
+    async def tokens_by_address(self, addresses: Iterable[str]) -> TokenPage:
+        """The coins at these addresses: a wallet's coins with their prices in one question (``worth_gram`` says what a balance is worth). Find each by its ``address``: they come in the service's own order, and one
+        that is not among them has no market that a swap could use. As many as you like: they are asked by the hundred. No addresses, no coins."""
+        return await self._driver.arun(self._core.tokens_by_address(addresses))
 
     async def token(self, address: str) -> Token:
         return await self._driver.arun(self._core.token(address))

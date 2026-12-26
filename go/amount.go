@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math/big"
+	"strconv"
 	"strings"
 )
 
@@ -130,4 +131,35 @@ func FormatUnits(a Amount, decimals int, digits ...int) string {
 		units = "-" + units
 	}
 	return units
+}
+
+// WorthGram says about how many GRAM a sale of so many units of a coin would bring now, to show what a wallet's coins are worth. known is false when nobody knows its price or its decimals.
+//
+// A pool gives no more than it holds, so it is less than the amount times [Token.PriceGram], much less for a holding as large as the pool. The coin's own tax is taken off, and one that cannot be sold is worth 0.
+// It is a number to show: a trade asks for a quote.
+func WorthGram(a Amount, t *Token) (gram float64, known bool) {
+	if t.Address == GRAM {
+		gram, err := strconv.ParseFloat(FormatGram(a), 64)
+		return gram, err == nil
+	}
+	if t.Check.Verdict == "honeypot" {
+		return 0, true
+	}
+	if t.Decimals == nil || t.PriceGram == nil {
+		return 0, false
+	}
+	n, err := strconv.ParseFloat(FormatUnits(a, *t.Decimals), 64)
+	if err != nil {
+		return 0, false
+	}
+	tax := 0
+	if t.Check.SellTaxBps != nil {
+		tax = *t.Check.SellTaxBps
+	}
+	deep, err := strconv.ParseFloat(string(t.GramLiquidityNano), 64)
+	all := n * *t.PriceGram * (1 - float64(tax)/10_000)
+	if deep /= 1e9; err != nil || all <= 0 || deep <= 0 {
+		return 0, true
+	}
+	return all / (1 + all/deep), true
 }

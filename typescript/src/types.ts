@@ -20,12 +20,21 @@ export interface Health { status: Open<'ok' | 'degraded'>; time: number; gramUsd
 export interface TokenCheck { verdict: Open<'ok' | 'taxed' | 'honeypot' | 'unknown'>; buyTaxBps: number | null; sellTaxBps: number | null }
 /** the much deeper coin whose name this one carries; null: nobody's */
 export type Imitates = { address: AssetId; symbol: string } | null;
-export interface AssetInfo { asset: AssetId; /** user-friendly master address (coins only) */ friendly?: string; symbol: string | null; decimals: number | null; imitates?: Imitates; check?: TokenCheck }
+export interface AssetInfo {
+  asset: AssetId; /** user-friendly master address (coins only) */ friendly?: string; symbol: string | null; decimals: number | null; imitates?: Imitates; check?: TokenCheck;
+  /** the coin's picture, as in `Token`; not given for GRAM */ image?: string | null;
+}
 
 export interface TokenLaunch { launchpad: string; pad: string | null; soldBps: number | null; raisedNano: Amount | null; goalNano: Amount | null; feeBps: number | null }
 export interface Token {
   address: string; friendly: string; symbol: string | null; name: string | null; decimals: number | null;
   gramLiquidityNano: Amount; poolCount: number; check: TokenCheck;
+  /** GRAM for one whole coin by the deepest of its pools that is alive; null: not known (a coin on its launchpad, for one). For showing: a trade asks for a quote. What a balance is worth: `worthGram` */
+  priceGram: number | null;
+  /** how many there are in all, in the smallest units; null: not known. `supply / 10^decimals × priceGram × gramUsd` is the value of all of them (FDV) */
+  supply: Amount | null;
+  /** the address of its picture, a square WebP of 96 pixels drawn anew by us and safe to show; null: there is none, show the first letter of the ticker */
+  image: string | null;
   /** 1 = the deepest coin with this ticker; 2, 3 … are the others */
   symbolRank: number; symbolCount: number; imitates: Imitates;
   /** the coin is still on its launchpad and has no pool */
@@ -114,7 +123,9 @@ export interface Venues {
 /** the assets asked, under the very text they were asked with; null: it could not be read now (never told as 0) */
 export type Balances = Record<string, Amount | null>;
 export interface LatestSwap { from: { symbol: string; amount: number }; to: { symbol: string; amount: number }; asset: string | null; dexes: Dex[]; parts: number; hubSymbol: string | null; savedNano: Amount | null; minute: number }
-export interface LatestSwaps { swaps: LatestSwap[]; updatedAt: number | null }
+/** what 1Shot has saved in all against the same swaps through one pool, extra gas taken off; `since`: the day it is counted from */
+export interface Saved { totalNano: Amount; swaps: number; largestNano: Amount; since: number }
+export interface LatestSwaps { swaps: LatestSwap[]; updatedAt: number | null; /** null: not known now */ saved: Saved | null }
 
 /** a whole amount in the smallest unit; a number is refused on purpose: 0.1 + 0.2 is not 0.3 */
 export type AmountLike = string | bigint;

@@ -9,9 +9,9 @@ from types import SimpleNamespace
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from pepegun_oneshot import OneShotError, explain, format_amount, format_gram, format_units, name_of, parse_units  # noqa: E402
+from pepegun_oneshot import OneShotError, explain, format_amount, format_gram, format_units, name_of, parse_units, worth_gram  # noqa: E402
 from pepegun_oneshot._core import _net  # noqa: E402
-from pepegun_oneshot.models import Quote, SwapResult, Track, from_wire  # noqa: E402
+from pepegun_oneshot.models import Quote, SwapResult, Token, Track, from_wire  # noqa: E402
 from pepegun_oneshot.units import fit  # noqa: E402
 
 AT = ROOT.parent / "fixtures" / "words.json"
@@ -35,6 +35,16 @@ def given(x):
 
 class Words(unittest.TestCase):
     maxDiff = None
+
+    @unittest.skipUnless(CASES, "sdk/fixtures is not here")
+    def test_what_a_holding_is_worth(self):
+        self.assertGreaterEqual(len(CASES["worth"]), 12)
+        for x in CASES["worth"]:
+            with self.subTest(x["why"]):
+                got = worth_gram(x["units"], x["coin"])
+                self.assertIsNone(got) if x["gram"] is None else self.assertAlmostEqual(x["gram"], got, delta=1e-12 * abs(x["gram"]))
+        coin = from_wire(Token, {"address": "0:1", "friendly": "EQ", "symbol": "T", "name": None, "decimals": 9, "gramLiquidityNano": "5000000000000", "poolCount": 1, "check": {"verdict": "taxed", "sellTaxBps": 1000}, "symbolRank": 1, "symbolCount": 1, "priceGram": 0.005})
+        self.assertAlmostEqual(90 / (1 + 90 / 5000), worth_gram(20_000 * 10**9, coin))  # (a Token itself, and an int)
 
     @unittest.skipUnless(CASES, "sdk/fixtures is not here")
     def test_every_sentence(self):

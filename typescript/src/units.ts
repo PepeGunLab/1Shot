@@ -78,6 +78,19 @@ export function formatAmount(units: string | bigint, of: Named | string, digits?
   const keep = (part ?? '').slice(0, digits ?? (whole.length > 3 ? 2 : whole !== '0' ? 4 : zeros + 4)).replace(/0+$/, '');
   return `${sign}${whole.replace(/\B(?=(\d{3})+$)/g, '\u00a0')}${keep ? '.' + keep : ''}\u00a0${nameOf(of)}`;
 }
+/** what `worthGram` looks at: any `Token` */
+export interface Priced { address: string; decimals: number | null; priceGram: number | null; gramLiquidityNano: string; check?: { verdict: string; sellTaxBps: number | null } }
+/**
+ * About how many GRAM a sale of `units` of a coin would bring now, to show what a wallet's coins are worth; null: nobody knows its price or its decimals. A pool gives no more than it holds, so it is less than
+ * `amount × priceGram`, much less for a holding as large as the pool; the coin's own tax is taken off, and one that cannot be sold is worth 0. A number to show: a trade asks for a quote.
+ */
+export function worthGram(units: string | bigint, coin: Priced): number | null {
+  if (assetOf(coin.address) === GRAM) return Number(formatGram(units));
+  if (coin.check?.verdict === 'honeypot') return 0;
+  if (coin.decimals == null || coin.priceGram == null) return null;
+  const all = Number(formatUnits(units, coin.decimals)) * coin.priceGram * (1 - (coin.check?.sellTaxBps ?? 0) / 10_000), deep = Number(coin.gramLiquidityNano) / 1e9;
+  return all > 0 && deep > 0 ? all / (1 + all / deep) : 0;
+}
 /** 'Not', '$NOT', 'USD₮' → what two tickers are compared by */
 export const tickerOf = (s: string | null | undefined): string => (s ?? '').trim().replace(/^\$/, '').replace(/₮/g, 'T').toUpperCase();
 export const isAddress = (s: string): boolean => rawAddress(s) !== null;

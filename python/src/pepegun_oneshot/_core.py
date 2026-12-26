@@ -17,7 +17,7 @@ from .errors import OneShotError
 from .models import Build, Health, LatestSwaps, Me, PoolPage, Quote, Received, SwapResult, Token, TokenCheck, TokenPage, Track, Unlock, Venues, from_wire
 from .units import GRAM, GRAM_DECIMALS, amount_text, asset_of, name_of, parse_units, ticker_of, word_of
 
-VERSION = "1.0.0rc1"
+VERSION = "1.0.0"
 BASE_URL = "https://api.pepegun.app"
 
 
@@ -314,6 +314,15 @@ class Core:
     def tokens(self, search: Optional[str], limit: Optional[int], cursor: Optional[str]) -> Flow:
         return self._read(TokenPage, "catalog", "GET", "/v1/tokens" + _query(search=search, limit=limit, cursor=cursor))
 
+    def tokens_by_address(self, addresses: "Iterable[str]") -> Flow:
+        asked = [addresses] if isinstance(addresses, str) else [str(a) for a in addresses]
+        found: "list[Token]" = []
+        usd: Optional[float] = None
+        for i in range(0, len(asked), 100):  # (none asked, none answered: without the list the service would give its own)
+            page: TokenPage = yield from self._read(TokenPage, "catalog", "GET", "/v1/tokens" + _query(addresses=",".join(asked[i : i + 100])))
+            found, usd = found + page.tokens, page.gram_usd
+        return TokenPage(found, None, usd, raw={"tokens": [t.raw for t in found], "nextCursor": None, "gramUsd": usd})
+
     def token(self, address: str) -> Flow:
         return self._read(Token, "catalog", "GET", f"/v1/tokens/{_url(address, safe='')}")
 
@@ -324,7 +333,7 @@ class Core:
             return OneShotError("unknown_token", f"there is no token {word_of(t)}{'; close ones: ' + ', '.join(name_of({'symbol': x}) for x in close) if close else ''}", details={"text": t, "close": close})
 
         if asset_of(t) == GRAM:
-            return Token(address=GRAM, friendly=GRAM, symbol="GRAM", name="GRAM", decimals=GRAM_DECIMALS, gram_liquidity_nano=0, pool_count=0, check=TokenCheck("ok", 0, 0), symbol_rank=1, symbol_count=1)
+            return Token(address=GRAM, friendly=GRAM, symbol="GRAM", name="GRAM", decimals=GRAM_DECIMALS, gram_liquidity_nano=0, pool_count=0, check=TokenCheck("ok", 0, 0), symbol_rank=1, symbol_count=1, price_gram=1.0)
         if not t.lstrip("$"):
             raise OneShotError("invalid_request", "which coin? A ticker or an address", details={"field": "text"})
         if _is_address(t):

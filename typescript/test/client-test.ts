@@ -74,6 +74,10 @@ check('U3 for a person: cut off, never rounded up, thousands apart; decimals nob
   const s = server((c) => { const n = Number(c.url.searchParams.get('cursor') ?? 0); return [200, { tokens: [{ symbol: `T${n}` }, { symbol: `U${n}` }], nextCursor: n < 2 ? String(n + 1) : null }]; }), got: string[] = [];
   for await (const t of new OneShot({ fetch: s.fetch }).allTokens({ search: 'x' })) got.push(t.symbol!);
   check('C6 allTokens: page after page, a hundred at once', got.join() === 'T0,U0,T1,U1,T2,U2' && s.calls.every((c) => c.url.searchParams.get('limit') === '100' && c.url.searchParams.get('search') === 'x'));
+  const w = server((c) => { const l = c.url.searchParams.get('addresses')!.split(','); return [200, { tokens: l.filter((x) => x !== 'a7').map((address) => ({ address })), nextCursor: null, gramUsd: l.length }]; }), by = new OneShot({ fetch: w.fetch }), many = Array.from({ length: 250 }, (_x, i) => `a${i}`);
+  const none = await by.tokensByAddress([]), before = w.calls.length, few = await by.tokensByAddress(['a1', 'a7', 'a3']), lot = await by.tokensByAddress(many);
+  check('C8 tokensByAddress: none asked for, none given, and nobody is asked; a list by the hundred, one answer; nothing else stands in the question', none.tokens.length === 0 && none.nextCursor === null && before === 0 && few.tokens.map((x) => x.address).join() === 'a1,a3' && few.gramUsd === 3
+    && lot.tokens.length === 249 && lot.tokens[248]!.address === 'a249' && w.calls.length === 4 && w.calls.every((c) => [...c.url.searchParams.keys()].join() === 'addresses') && w.calls.map((c) => c.url.searchParams.get('addresses')!.split(',').length).join() === '3,100,100,50', w.calls.map((c) => c.url.search.slice(0, 60)));
   const d = server(() => [200, { decimals: 6 }]), shot = new OneShot({ fetch: d.fetch });
   check('C7 amount(): the coin\'s decimals asked once, GRAM\'s never', (await shot.amount(COIN, '1.5')) === '1500000' && (await shot.amount(COIN, '2')) === '2000000' && (await shot.amount(GRAM, '2')) === '2000000000' && d.calls.length === 1);
 }

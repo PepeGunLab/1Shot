@@ -178,7 +178,7 @@ Node 22 and newer have a WebSocket; for an older one `npm i ws` and pass its `We
 
 ## The rest
 
-`tokens`, `allTokens`, `token`, `pools`, `allPools`, `venues` (what each exchange alone would give), `balances`, `latestSwaps`, `me` (your own key: its limits, its fee, how much it asked today), `health`. Every method takes `{ signal }`. `new OneShot({ onResponse })` hears every answer with its time and what is left of your limit.
+`tokens`, `allTokens`, `token`, `tokensByAddress` (a wallet's coins at once, each with its price and picture: `worthGram(units, coin)` says what a balance is worth), `pools`, `allPools`, `venues` (what each exchange alone would give), `balances`, `latestSwaps`, `me` (your own key: its limits, its fee, how much it asked today), `health`. Every method takes `{ signal }`. `new OneShot({ onResponse })` hears every answer with its time and what is left of your limit.
 
 **Fees.** 0.1 % of the GRAM in the swap, at least 0.01 GRAM, as one more message of the same transaction; it is in the quote: on top of what you pay in a purchase, already taken off `amountOut` in a sale. Your own fee, up to 1 %, is set on your key and paid straight to the wallet you made it with: pass that address as `partnerFeeTo` so that the check knows whose it is.
 
