@@ -68,7 +68,7 @@ func TestALine(t *testing.T) {
 // When the last answer said that nothing is left, the next question of its class waits for one place, and the one after it for another. So a loop does not run into the limit.
 func TestALoopDoesNotRunIntoTheLimit(t *testing.T) {
 	s := serve(t, func(call, int) reply {
-		return reply{status: 200, body: object{"tokens": []any{}}, header: map[string]string{"RateLimit-Limit": "5", "RateLimit-Remaining": "0", "RateLimit-Reset": "10"}}
+		return reply{status: 200, body: object{"tokens": []any{}, "status": "pending", "final": false}, header: map[string]string{"RateLimit-Limit": "5", "RateLimit-Remaining": "0", "RateLimit-Reset": "10"}}
 	})
 	shot, now, waited := s.client(), time.Unix(1_800_000_000, 0), time.Duration(0)
 	shot.now = func() time.Time { return now }

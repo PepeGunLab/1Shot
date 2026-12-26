@@ -7,6 +7,109 @@
   "v4r2": "te6cckECFAEAAtQAART/APSkE/S88sgLAQIBIAIPAgFIAwYC5tAB0NMDIXGwkl8E4CLXScEgkl8E4ALTHyGCEHBsdWe9IoIQZHN0cr2wkl8F4AP6QDAg+kQByMoHy//J0O1E0IEBQNch9AQwXIEBCPQKb6Exs5JfB+AF0z/IJYIQcGx1Z7qSODDjDQOCEGRzdHK6kl8G4w0EBQB4AfoA9AQw+CdvIjBQCqEhvvLgUIIQcGx1Z4MesXCAGFAEywUmzxZY+gIZ9ADLaRfLH1Jgyz8gyYBA+wAGAIpQBIEBCPRZMO1E0IEBQNcgyAHPFvQAye1UAXKwjiOCEGRzdHKDHrFwgBhQBcsFUAPPFiP6AhPLassfyz/JgED7AJJfA+ICASAHDgIBIAgNAgFYCQoAPbKd+1E0IEBQNch9AQwAsjKB8v/ydABgQEI9ApvoTGACASALDAAZrc52omhAIGuQ64X/wAAZrx32omhAEGuQ64WPwAARuMl+1E0NcLH4AFm9JCtvaiaECAoGuQ+gIYRw1AgIR6STfSmRDOaQPp/5g3gSgBt4EBSJhxWfMYQE+PKDCNcYINMf0x/THwL4I7vyZO1E0NMf0x/T//QE0VFDuvKhUVG68qIF+QFUEGT5EPKj+AAkpMjLH1JAyx9SMMv/UhD0AMntVPgPAdMHIcAAn2xRkyDXSpbTB9QC+wDoMOAhwAHjACHAAuMAAcADkTDjDQOkyMsfEssfy/8QERITAG7SB/oA1NQi+QAFyMoHFcv/ydB3dIAYyMsFywIizxZQBfoCFMtrEszMyXP7AMhAFIEBCPRR8qcCAHCBAQjXGPoA0z/IVCBHgQEI9FHyp4IQbm90ZXB0gBjIywXLAlAGzxZQBPoCFMtqEssfyz/Jc/sAAgBsgQEI1xj6ANM/MFIkgQEI9Fnyp4IQZHN0cnB0gBjIywXLAlAFzxZQA/oCE8tqyx8Syz/Jc/sAAAr0AMntVAj45Sg=",
   "v5r1": "te6cckECFAEAAoEAART/APSkE/S88sgLAQIBIAINAgFIAwQC3NAg10nBIJFbj2Mg1wsfIIIQZXh0br0hghBzaW50vbCSXwPgghBleHRuuo60gCDXIQHQdNch+kAw+kT4KPpEMFi9kVvg7UTQgQFB1yH0BYMH9A5voTGRMOGAQNchcH/bPOAxINdJgQKAuZEw4HDiEA8CASAFDAIBIAYJAgFuBwgAGa3OdqJoQCDrkOuF/8AAGa8d9qJoQBDrkOuFj8ACAUgKCwAXsyX7UTQcdch1wsfgABGyYvtRNDXCgCAAGb5fD2omhAgKDrkPoCwBAvIOAR4g1wsfghBzaWduuvLgin8PAeaO8O2i7fshgwjXIgKDCNcjIIAg1yHTH9Mf0x/tRNDSANMfINMf0//XCgAK+QFAzPkQmiiUXwrbMeHywIffArNQB7Dy0IRRJbry4IVQNrry4Ib4I7vy0IgikvgA3gGkf8jKAMsfAc8Wye1UIJL4D95w2zzYEAP27aLt+wL0BCFukmwhjkwCIdc5MHCUIccAs44tAdcoIHYeQ2wg10nACPLgkyDXSsAC8uCTINcdBscSwgBSMLDy0InXTNc5MAGk6GwShAe78uCT10rAAPLgk+1V4tIAAcAAkVvg69csCBQgkXCWAdcsCBwS4lIQseMPINdKERITAJYB+kAB+kT4KPpEMFi68uCR7UTQgQFB1xj0BQSdf8jKAEAEgwf0U/Lgi44UA4MH9Fvy4Iwi1woAIW4Bs7Dy0JDiyFADzxYS9ADJ7VQAcjDXLAgkji0h8uCS0gDtRNDSAFETuvLQj1RQMJExnAGBAUDXIdcKAPLgjuLIygBYzxbJ7VST8sCN4gAQk1vbMeHXTNC01sNe"
  },
+ "refused": [
+  {
+   "name": "word 1 mistyped, and the phrase would open another wallet",
+   "words": "missho demise swift roof curious obtain inherit metal extend surface review cruise fall flash pave early until fringe potato garment job undo glass oval",
+   "why": "word 1 of the 24 is not one of TON's 2048 words"
+  },
+  {
+   "name": "word 4 mistyped, and the phrase would open another wallet",
+   "words": "miss demise swift roofdd curious obtain inherit metal extend surface review cruise fall flash pave early until fringe potato garment job undo glass oval",
+   "why": "word 4 of the 24 is not one of TON's 2048 words"
+  },
+  {
+   "name": "word 13 mistyped, and the phrase would open another wallet",
+   "words": "miss demise swift roof curious obtain inherit metal extend surface review cruise fallyv flash pave early until fringe potato garment job undo glass oval",
+   "why": "word 13 of the 24 is not one of TON's 2048 words"
+  },
+  {
+   "name": "word 24 mistyped, and the phrase would open another wallet",
+   "words": "miss demise swift roof curious obtain inherit metal extend surface review cruise fall flash pave early until fringe potato garment job undo glass ovallb",
+   "why": "word 24 of the 24 is not one of TON's 2048 words"
+  },
+  {
+   "name": "two of them: the first is named",
+   "words": "miss demise swift roofdd curious obtain inherit metal extend surface review cruise fall flash pave early until fringe potato garment pepegun undo glass oval",
+   "why": "word 4 of the 24 is not one of TON's 2048 words"
+  },
+  {
+   "name": "a word mistyped, and nothing would open",
+   "words": "miss demise swift roof curious obtain extendd metal extend surface review cruise fall flash pave early until fringe potato garment job undo glass oval",
+   "why": "word 7 of the 24 is not one of TON's 2048 words"
+  },
+  {
+   "name": "a letter of another alphabet that looks the same",
+   "words": "miss dеmise swift roof curious obtain inherit metal extend surface review cruise fall flash pave early until fringe potato garment job undo glass oval",
+   "why": "word 2 of the 24 is not one of TON's 2048 words"
+  },
+  {
+   "name": "words of another language",
+   "words": "слово слово слово слово слово слово слово слово слово слово слово слово слово слово слово слово слово слово слово слово слово слово слово слово",
+   "why": "word 1 of the 24 is not one of TON's 2048 words"
+  },
+  {
+   "name": "an empty word in quotes",
+   "words": "miss demise swift roof curious obtain inherit metal extend \"\" review cruise fall flash pave early until fringe potato garment job undo glass oval",
+   "why": "word 10 of the 24 is not one of TON's 2048 words"
+  },
+  {
+   "name": "commas between them",
+   "words": "miss, demise, swift, roof, curious, obtain, inherit, metal, extend, surface, review, cruise, fall, flash, pave, early, until, fringe, potato, garment, job, undo, glass, oval",
+   "why": "word 1 of the 24 is not one of TON's 2048 words"
+  },
+  {
+   "name": "another word of the list",
+   "words": "miss demise swift roof curious abandon inherit metal extend surface review cruise fall flash pave early until fringe potato garment job undo glass oval",
+   "why": "these are not the 24 words of a TON wallet"
+  },
+  {
+   "name": "two words the other way round",
+   "words": "demise miss swift roof curious obtain inherit metal extend surface review cruise fall flash pave early until fringe potato garment job undo glass oval",
+   "why": "these are not the 24 words of a TON wallet"
+  },
+  {
+   "name": "the other way round, all of them",
+   "words": "oval glass undo job garment potato fringe until early pave flash fall cruise review surface extend metal inherit obtain curious roof swift demise miss",
+   "why": "these are not the 24 words of a TON wallet"
+  },
+  {
+   "name": "23 of them",
+   "words": "demise swift roof curious obtain inherit metal extend surface review cruise fall flash pave early until fringe potato garment job undo glass oval",
+   "why": "these are not the 24 words of a TON wallet"
+  },
+  {
+   "name": "25",
+   "words": "miss demise swift roof curious obtain inherit metal extend surface review cruise fall flash pave early until fringe potato garment job undo glass oval miss",
+   "why": "these are not the 24 words of a TON wallet"
+  },
+  {
+   "name": "twelve, as other chains have them",
+   "words": "miss demise swift roof curious obtain inherit metal extend surface review cruise",
+   "why": "these are not the 24 words of a TON wallet"
+  },
+  {
+   "name": "a phrase of another chain",
+   "words": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon art",
+   "why": "these are not the 24 words of a TON wallet"
+  },
+  {
+   "name": "nothing",
+   "words": "",
+   "why": "these are not the 24 words of a TON wallet"
+  },
+  {
+   "name": "words that need a password",
+   "words": "ill roof electric horn shiver pill spin crowd sibling still dinosaur furnace captain head sail sibling mix squeeze promote autumn amount limb knock property",
+   "why": "these are not the 24 words of a TON wallet"
+  }
+ ],
+ "taken": [
+  "  miss  demise  swift  roof  curious  obtain  inherit  metal  extend  surface  review  cruise  fall  flash  pave  early  until  fringe  potato  garment  job  undo  glass  oval \n",
+  "miss\ndemise\nswift\nroof\ncurious\nobtain\ninherit\nmetal\nextend\nsurface\nreview\ncruise\nfall\nflash\npave\nearly\nuntil\nfringe\npotato\ngarment\njob\nundo\nglass\noval",
+  "Miss\tDEMISE\tSwift\tROOF\tCurious\tOBTAIN\tInherit\tMETAL\tExtend\tSURFACE\tReview\tCRUISE\tFall\tFLASH\tPave\tEARLY\tUntil\tFRINGE\tPotato\tGARMENT\tJob\tUNDO\tGlass\tOVAL",
+  "miss demise swift roof curious obtain inherit metal extend surface review cruise fall flash pave early until fringe potato garment job undo glass oval"
+ ],
  "signed": [
   {
    "version": "v4r2",

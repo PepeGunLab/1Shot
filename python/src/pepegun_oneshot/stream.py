@@ -30,7 +30,7 @@ from urllib.parse import urlsplit
 from ._core import _unlike, _wallet
 from .client import AsyncOneShot
 from .errors import OneShotError
-from .models import Quote, Venues, from_wire
+from .models import Quote, Venues, _or, from_wire
 from .units import amount_text, asset_of
 
 
@@ -288,28 +288,28 @@ class Watch:
     async def _hear(self, text: str) -> str:
         try:
             x = json.loads(text)
-        except ValueError:
+        except (ValueError, RecursionError):
             return ""
         if not isinstance(x, dict):
             return ""
         if x.get("type") == "bye":
-            return str(x.get("reason") or "")
+            return x["reason"] if isinstance(x.get("reason"), str) else ""
         if x.get("id") != self._id:
             return ""
         if x.get("type") == "quote":
             try:
-                q, v = from_wire(Quote, x["quote"]), from_wire(Venues, x["venues"]) if x.get("venues") else None
-            except (KeyError, TypeError, ValueError) as e:
+                q, v = from_wire(Quote, x.get("quote")), from_wire(Venues, x["venues"]) if x.get("venues") else None
+            except ValueError as e:
                 await self._tell(OneShotError("bad_response", f"an answer that is not the API's: {e}"), None)
                 return ""
             self._final = False
-            await self._quote(q, v, x.get("book"))
+            await self._quote(q, v, _or(dict, x.get("book")))
         elif x.get("type") == "still":
-            await self._call(self._still, x.get("blockTime"))
-        elif x.get("type") == "error":
-            said, again = x.get("error") or {}, x.get("retryAfterMs")
-            self._final = again is None
-            await self._tell(OneShotError(said.get("code", "internal"), said.get("message", ""), details=said.get("details"), request_id=said.get("requestId")), None if again is None else again / 1000)
+            await self._call(self._still, _or(int, x.get("blockTime")))
+        elif x.get("type") == "error" and isinstance(x.get("error"), dict):
+            said, again = x["error"], _or(float, x.get("retryAfterMs"))
+            self._final = "retryAfterMs" in x and x["retryAfterMs"] is None
+            await self._tell(OneShotError(_or(str, said.get("code"), "internal"), _or(str, said.get("message"), ""), details=_or(dict, said.get("details")), request_id=_or(str, said.get("requestId"))), None if again is None else again / 1000)
         return ""
 
     async def _quote(self, q: Quote, v: Optional[Venues], book: Optional[dict[str, Any]]) -> None:

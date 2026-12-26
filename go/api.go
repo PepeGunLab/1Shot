@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/pepegunlab/1shot/go/internal/cell"
 	"github.com/pepegunlab/1shot/go/internal/wire"
@@ -33,7 +34,16 @@ func (c *Client) Tokens(ctx context.Context, p TokensParams) (*TokenPage, error)
 	q.add("search", p.Search)
 	q.number("limit", p.Limit)
 	q.add("cursor", p.Cursor)
-	return ask[TokenPage](ctx, c, request{kind: KindCatalog, method: "GET", path: "/v1/tokens", query: q.String()})
+	page, err := ask[TokenPage](ctx, c, request{kind: KindCatalog, method: "GET", path: "/v1/tokens", query: q.String()})
+	if err == nil && page.Tokens == nil {
+		return nil, notTheAPIs("its tokens")
+	}
+	return page, err
+}
+
+// notTheAPIs: an answer without what has to be in it.
+func notTheAPIs(what string) error {
+	return &Error{Code: CodeBadResponse, Status: http.StatusOK, Message: "an answer that is not the API's: " + what}
 }
 
 // TokensByAddress gives the coins at these addresses: a wallet's coins with their prices in one question ([WorthGram] says what a balance is worth). Find each by its Address: they come in the service's own order,
@@ -48,6 +58,9 @@ func (c *Client) TokensByAddress(ctx context.Context, addresses []string) (*Toke
 		if err != nil {
 			return nil, err
 		}
+		if page.Tokens == nil {
+			return nil, notTheAPIs("its tokens")
+		}
 		if addresses = addresses[n:]; len(addresses) == 0 && len(all.Tokens) == 0 {
 			return page, nil // (one question, one answer: as it came)
 		}
@@ -58,7 +71,11 @@ func (c *Client) TokensByAddress(ctx context.Context, addresses []string) (*Toke
 
 // Token gives one coin by its address, in any form.
 func (c *Client) Token(ctx context.Context, address string) (*Token, error) {
-	return ask[Token](ctx, c, request{kind: KindCatalog, method: "GET", path: "/v1/tokens/{address}", at: "/v1/tokens/" + url.PathEscape(address)})
+	t, err := ask[Token](ctx, c, request{kind: KindCatalog, method: "GET", path: "/v1/tokens/{address}", at: "/v1/tokens/" + url.PathEscape(address)})
+	if err == nil && t.Address == "" {
+		return nil, notTheAPIs("its address")
+	}
+	return t, err
 }
 
 // FindToken gives the coin a person names: the one with exactly this ticker, the deepest of them when there are several, or the one at this address. Upper and lower case are alike, ₮ is T, and a leading $ is left out.
@@ -68,7 +85,7 @@ func (c *Client) Token(ctx context.Context, address string) (*Token, error) {
 // show a person what it is by [Token.Friendly], and look at [Token.Imitates] and [Token.Check].
 func (c *Client) FindToken(ctx context.Context, text string) (*Token, error) {
 	want := ticker(text)
-	if want == "" {
+	if strings.TrimFunc(text, func(r rune) bool { return r == '$' || unicode.IsSpace(r) }) == "" {
 		return nil, &Error{Code: CodeInvalidRequest, Message: "which coin? A ticker or an address", Details: map[string]any{"field": "text"}}
 	}
 	text = strings.TrimSpace(text)
@@ -132,7 +149,11 @@ func (c *Client) Pools(ctx context.Context, p PoolsParams) (*PoolPage, error) {
 	q.add("dex", string(p.Dex))
 	q.number("limit", p.Limit)
 	q.add("cursor", p.Cursor)
-	return ask[PoolPage](ctx, c, request{kind: KindCatalog, method: "GET", path: "/v1/pools", query: q.String()})
+	page, err := ask[PoolPage](ctx, c, request{kind: KindCatalog, method: "GET", path: "/v1/pools", query: q.String()})
+	if err == nil && page.Pools == nil {
+		return nil, notTheAPIs("its pools")
+	}
+	return page, err
 }
 
 // QuoteParams is a trade: From, To and Amount have to be there, the rest may be left out.
@@ -239,9 +260,14 @@ func (p QuoteParams) Check(q *Quote) error {
 	if q.SlippageBps != slippage {
 		return other("another slippage")
 	}
+	for _, a := range []Amount{q.AmountIn, q.AmountOut, q.MinAmountOut, q.Fees.PlatformFeeNano, q.Fees.PartnerFeeNano} {
+		if n := a.Int(); n == nil || n.Sign() < 0 { // (one that was not told, too)
+			return other("an amount that is no whole number")
+		}
+	}
 	in, asked := q.AmountIn.Int(), p.Amount.Int()
 	switch {
-	case in == nil || asked == nil || in.Sign() <= 0:
+	case asked == nil || in.Sign() == 0:
 		return other("another amount")
 	case in.Cmp(asked) > 0:
 		return other("more than the amount asked")
@@ -313,6 +339,9 @@ func (c *Client) Build(ctx context.Context, q *Quote, p BuildParams) (*Build, er
 	if err != nil {
 		return nil, err
 	}
+	if b.TrackID == "" || !b.Transaction.signable() {
+		return nil, notTheAPIs("its trackId, or its transaction")
+	}
 	other := ""
 	if !sameAddress(b.Wallet.Address, wallet) {
 		other = "another wallet"
@@ -362,10 +391,14 @@ func (c *Client) UnlockTransaction(ctx context.Context, wallet, token string) (*
 	if err := walletIs(wallet); err != nil {
 		return nil, err
 	}
-	return ask[Unlock](ctx, c, request{kind: KindBuild, method: "POST", path: "/v1/swap/unlock", body: struct {
+	u, err := ask[Unlock](ctx, c, request{kind: KindBuild, method: "POST", path: "/v1/swap/unlock", body: struct {
 		Wallet string `json:"wallet"`
 		Token  string `json:"token"`
 	}{wallet, wire.Asset(token)}})
+	if err == nil && u.Locked && (u.TrackID == "" || !u.Transaction.signable()) {
+		return nil, notTheAPIs("locked, and nothing to open it with")
+	}
+	return u, err
 }
 
 // Me tells about your own key: how often it may ask, which fees its swaps carry, how much it has asked today.

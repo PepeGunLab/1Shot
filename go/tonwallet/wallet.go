@@ -14,13 +14,16 @@ import (
 	"crypto/ed25519"
 	"crypto/hmac"
 	"crypto/sha512"
+	_ "embed"
 	"encoding/base64"
 	"errors"
 	"fmt"
 	"math/big"
 	"net/http"
 	"strings"
+	"sync"
 	"time"
+	"unicode"
 
 	oneshot "github.com/pepegunlab/1shot/go"
 	"github.com/pepegunlab/1shot/go/internal/cell"
@@ -79,6 +82,9 @@ type Wallet struct {
 var _ oneshot.Wallet = (*Wallet)(nil)
 
 // New makes the wallet behind the 24 words of a TON wallet. Words with a password are not supported.
+//
+// The words are checked before anything is made of them, each against TON's list and all of them together: a mistyped one would open another wallet, an empty one, and nobody would be told. The error names a word that is
+// none by its number alone.
 func New(words string, o Options) (*Wallet, error) {
 	seed, err := seedOf(words)
 	if err != nil {
@@ -123,15 +129,41 @@ func FromKey(key ed25519.PrivateKey, o Options) (*Wallet, error) {
 	return w, nil
 }
 
-// seedOf is the key's seed behind the words: TON's own way, which is not the one of other chains.
+// seedOf is the key's seed behind the words: TON's own way, which is not the one of other chains. Whatever stands between them, large letters and small ones do not matter.
 func seedOf(words string) ([]byte, error) {
-	l := strings.Fields(strings.ToLower(words))
+	l := strings.Fields(strings.Map(func(r rune) rune {
+		if r == 'İ' { // (Go alone makes a plain i of it)
+			return r
+		}
+		return unicode.ToLower(r)
+	}, words))
+	for i, w := range l {
+		if len(l) == 24 && !listed()[w] {
+			return nil, noWords(fmt.Sprintf("word %d of the 24 is not one of TON's 2048 words", i+1))
+		}
+	}
 	h := hmac.New(sha512.New, []byte(strings.Join(l, " ")))
 	entropy := h.Sum(nil)
 	if len(l) != 24 || pbkdf2(entropy, "TON seed version", 100_000/256)[0] != 0 {
-		return nil, invalid("these are not the 24 words of a TON wallet")
+		return nil, noWords("these are not the 24 words of a TON wallet")
 	}
 	return pbkdf2(entropy, "TON default seed", 100_000)[:ed25519.SeedSize], nil
+}
+
+//go:embed words.txt
+var list string
+
+// listed are the 2048 words that TON wallets are made of (BIP-39's English list). One phrase in 256 of any other words passes the check after this one, and opens a wallet that is nobody's.
+var listed = sync.OnceValue(func() map[string]bool {
+	all := map[string]bool{}
+	for _, w := range strings.Fields(list) {
+		all[w] = true
+	}
+	return all
+})
+
+func noWords(why string) error {
+	return &oneshot.Error{Code: oneshot.CodeInvalidRequest, Message: why, Details: map[string]any{"field": "words"}}
 }
 
 // pbkdf2 with HMAC-SHA512, its first 64 bytes (RFC 8018). Go has it in crypto/pbkdf2 since 1.24.
@@ -346,9 +378,9 @@ func (c center) Seqno(ctx context.Context, address string) (uint32, error) {
 	if err != nil {
 		return 0, err
 	}
-	text, ok := r.Number(0)
-	n, ok2 := new(big.Int).SetString(text, 0)
-	if !ok || !ok2 || !n.IsUint64() || n.Uint64() > 1<<32-1 {
+	text, _ := r.Number(0)
+	n, err := server.Number(text)
+	if err != nil || !n.IsUint64() || n.Uint64() > 1<<32-1 {
 		return 0, server.ErrForm
 	}
 	return uint32(n.Uint64()), nil

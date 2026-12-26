@@ -20,7 +20,7 @@ from pepegun_oneshot.verify.cell import CellError, any_bag, bytes_of, friendly, 
 from pepegun_oneshot.verify.check import Account, No, Terms, check, check_unlock  # noqa: E402
 
 VECTORS = ROOT.parent / "vectors" / "verify.json.gz"
-V = json.loads(gzip.decompress(VECTORS.read_bytes())) if VECTORS.exists() else {"codes": {}, "cases": [], "unlocks": []}
+V = json.loads(gzip.decompress(VECTORS.read_bytes())) if VECTORS.exists() else {"codes": {}, "cases": [], "quotes": [], "unlocks": []}
 
 
 class Reads:
@@ -74,12 +74,12 @@ def drive(flow, reads):
 
 def quote_of(case, **over):
     a = case["ask"]
-    fees, sell = [int(f["nano"]) for f in a["fees"]], a["side"] == "sell"
+    fees, sell = [f["nano"] for f in a["fees"]], a["side"] == "sell"
     coin = {"asset": a["master"], "symbol": "X", "decimals": 9, "check": {"verdict": "ok", "buyTaxBps": a.get("cutBps") or 0, "sellTaxBps": 0}}
     gram = {"asset": "native", "symbol": "GRAM", "decimals": 9}
-    j = {"quoteId": "q", "expiresAt": 0, "side": a["side"], "wallet": a["wallet"], "from": coin if sell else gram, "to": gram if sell else coin, "amountIn": a["amountIn"], "amountOut": a["minOut"],
-         "minAmountOut": str(int(a["minOut"]) - (sum(fees) if sell else 0)), "slippageBps": a["slippageBps"], "priceImpactBps": 0, "route": {"kind": "single", "legs": []}, "defaultPool": None, "savedNano": None,
-         "transaction": {"messageCount": 1, "attachedNano": "1", "requiredBalanceNano": "1", "networkFeeNano": "1"}, "fees": {"platformFeeNano": str(fees[0] if fees else 0), "partnerFeeNano": str(fees[1] if len(fees) > 1 else 0), "how": "separate-message"},
+    j = {"quoteId": "q", "expiresAt": 0, "side": a["side"], "wallet": a["wallet"], "from": coin if sell else gram, "to": gram if sell else coin, "amountIn": a["amountIn"], **case["quote"],
+         "slippageBps": a["slippageBps"], "priceImpactBps": 0, "route": {"kind": "single", "legs": []}, "defaultPool": None, "savedNano": None,
+         "transaction": {"messageCount": 1, "attachedNano": "1", "requiredBalanceNano": "1", "networkFeeNano": "1"}, "fees": {"platformFeeNano": fees[0] if fees else "0", "partnerFeeNano": fees[1] if len(fees) > 1 else "0", "how": "separate-message"},
          "gramUsd": None, "mustAccept": [], "warnings": []}  # fmt: skip
     return from_wire(Quote, {**j, **over})
 
@@ -165,6 +165,23 @@ class VerifyBuild(unittest.TestCase):
             a = c["ask"]
             proof = verify_build(quote_of(c), c["request"], Reads(c), now=a["now"], max_messages=a["maxMessages"], partner_fee_to=a["fees"][1]["to"] if len(a["fees"]) > 1 else None)
             self.assertTrue(proof.ok, f"{c['name']}: {proof.why}")
+
+    def test_the_numbers_of_a_quote_alone(self):
+        """messages that do just what these numbers say are refused all the same when the numbers do not hold together, or when a fee is more than its part of what the person is shown"""
+        by, bad, sound, refused, fees = {c["name"]: c for c in V["cases"]}, [], 0, 0, 0
+        for q in V["quotes"]:
+            c = by[q["case"]]
+            a, why = c["ask"], None
+            try:
+                proof = verify_build(quote_of(c, **q["quote"]), q["request"], Reads(c), now=a["now"], max_messages=a["maxMessages"], partner_fee_to=a["fees"][1]["to"] if len(a["fees"]) > 1 else None)
+                why = proof.why if not proof.ok else None
+            except ValueError as e:  # (numbers that are none do not even become a Quote)
+                why = f"the quote does not hold together: {e}"
+            if (why is None) == ("why" in q) or why and not why.startswith(q["why"]):
+                bad.append(f"{c['name']}: {q['name']}: {why or 'passes'}")
+            sound, refused, fees = sound + (why is None), refused + (why is not None), fees + ("fee" in (why or "") and "hold" not in why)
+        self.assertEqual([], bad[:6])
+        self.assertTrue(refused >= 800 and fees >= 288 and sound >= 659, (refused, fees, sound))
 
     def test_what_is_not_agreed(self):
         q, a = quote_of(self.case), self.case["ask"]

@@ -17,6 +17,14 @@ type Builds struct {
 	Codes   map[string]string `json:"codes"`
 	Cases   []Case            `json:"cases"`
 	Unlocks []Case            `json:"unlocks"`
+	// Quotes are other numbers in the quote of the case of that name, and messages that do exactly what these numbers say. With a Why it has to be refused all the same, without one it has to pass.
+	Quotes []struct {
+		Name    string                     `json:"name"`
+		Case    string                     `json:"case"`
+		Quote   map[string]json.RawMessage `json:"quote"`
+		Request json.RawMessage            `json:"request"`
+		Why     string                     `json:"why"`
+	} `json:"quotes"`
 }
 
 // Case is one real build with everything around it.
@@ -37,6 +45,11 @@ type Case struct {
 		MaxMessages int   `json:"maxMessages"`
 		Now         int64 `json:"now"`
 	} `json:"ask"`
+	// Quote is what the person was shown, on a sale after the fees.
+	Quote struct {
+		AmountOut    string `json:"amountOut"`
+		MinAmountOut string `json:"minAmountOut"`
+	} `json:"quote"`
 	Request json.RawMessage `json:"request"`
 	Reads   struct {
 		Accounts map[string]*struct {

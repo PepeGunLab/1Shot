@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math/big"
 	"net"
+	"net/http"
 	"slices"
 	"strings"
 	"time"
@@ -161,6 +162,14 @@ func (c *Client) Swap(ctx context.Context, p SwapParams) (*SwapResult, error) {
 	fits := func(q *Quote) error { // (every quote, and before a person is asked)
 		if q.QuoteID == "" {
 			return unbuildable(q)
+		}
+		if q.MinAmountOut.Int().Sign() == 0 {
+			return about(CodeAmountTooSmall, q, "the least this swap promises is nothing: take more, or a smaller slippage")
+		}
+		if odd := unsound(q, len(q.Route.Legs)); odd != "" {
+			e := about(CodeBadResponse, q, "the quote does not hold together: %s", odd)
+			e.Status = http.StatusOK
+			return e
 		}
 		if p.MaxImpactBps > 0 && q.PriceImpactBps > p.MaxImpactBps {
 			e := about(CodeHighImpact, q, "this swap would move the price by %g %%, more than %g %%: take less, or name MaxImpactBps if it is meant", float64(q.PriceImpactBps)/100, float64(p.MaxImpactBps)/100)

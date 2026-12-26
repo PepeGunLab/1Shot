@@ -16,6 +16,7 @@ import { known, names, trade } from './asked.js';
 import { pause, type OneShot } from './client.js';
 import { OneShotError } from './errors.js';
 import { unlike } from './fit.js';
+import { isObject, quoteOf } from './shape.js';
 import type { Book, Quote, QuoteParams, Venues } from './types.js';
 
 export interface LiveQuote { quote: Quote; /** what each exchange gives; null when it came from a plain request */ venues: Venues | null; /** the plain pools behind it; null: none, or a plain request */ book: Book | null; /** the how manieth to this very question, over lost connections too */ n: number }
@@ -100,16 +101,21 @@ export function watch(shot: OneShot, params: QuoteParams, o: WatchOptions = {}):
 
   let bye = '';
   const hear = (data: string): void => {
-    let x: { type?: string; id?: number; quote?: Quote; venues?: Venues; book?: Book | null; blockTime?: number | null; error?: { code?: string; message?: string; details?: Record<string, unknown>; requestId?: string }; retryAfterMs?: number | null; reason?: string } | null;
+    let x: unknown;
     try { x = JSON.parse(data); } catch { return; }
-    if (x?.type === 'bye') { bye = x.reason ?? ''; return; }
-    if (!x || x.id !== id) return;
-    let other = '';
-    try { if (x.type === 'quote' && x.quote) other = unlike(x.quote, p); } catch { other = 'an answer that is not the API\'s'; }
-    if (other) tell(new OneShotError({ code: 'bad_response', message: `the quote is not the one asked for: ${other}`, details: { quote: x.quote } }), null);
-    else if (x.type === 'quote' && x.quote) { final = false; give(x.quote, x.venues ?? null, x.book ?? null); }
-    else if (x.type === 'still') still(x.blockTime ?? null);
-    else if (x.type === 'error' && x.error) { final = x.retryAfterMs === null; tell(new OneShotError({ code: x.error.code ?? 'internal', message: x.error.message ?? '', details: x.error.details, requestId: x.error.requestId }), x.retryAfterMs ?? null); }
+    if (!isObject(x)) return;
+    if (x.type === 'bye') { bye = typeof x.reason === 'string' ? x.reason : ''; return; }
+    if (x.id !== id) return;
+    const some = <T>(y: unknown): T | null => (isObject(y) ? (y as T) : null), word = (y: unknown): string | null => (typeof y === 'string' ? y : null), number = (y: unknown): number | null => (typeof y === 'number' ? y : null);
+    if (x.type === 'quote') {
+      const q = isObject(x.quote) ? quoteOf(x.quote as unknown as Quote) : 'no quote in it', other = typeof q === 'string' ? `an answer that is not the API's: ${q}` : unlike(q, p) && `the quote is not the one asked for: ${unlike(q, p)}`;
+      if (typeof q === 'string' || other) tell(new OneShotError({ code: 'bad_response', message: other, details: { quote: x.quote } }), null);
+      else { final = false; give(q, some<Venues>(x.venues), some<Book>(x.book)); }
+    } else if (x.type === 'still') still(number(x.blockTime));
+    else if (x.type === 'error' && isObject(x.error)) {
+      final = x.retryAfterMs === null;
+      tell(new OneShotError({ code: word(x.error.code) ?? 'internal', message: word(x.error.message) ?? '', details: some(x.error.details), requestId: word(x.error.requestId) }), number(x.retryAfterMs));
+    }
   };
   let lost: (() => void) | null = null;
   const connect = (): void => {

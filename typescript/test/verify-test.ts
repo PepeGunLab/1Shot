@@ -9,9 +9,9 @@ import { verifyBuild, verifyUnlock } from '../src/verify/index.js';
 import type { Quote, SendTransactionRequest } from '../src/types.js';
 
 interface Ask { side: 'buy' | 'sell'; wallet: string; master: string; amountIn: string; minOut: string; cutBps?: number; slippageBps: number; fees: { to: string; nano: string }[]; maxMessages: number; now: number }
-interface Case { name: string; ask: Ask; request: SendTransactionRequest; reads: { accounts: Record<string, { code: string; data: string; balance: string } | null>; wallets: Record<string, string | null>; held: Record<string, string> }; expect: { legs: Record<string, unknown>[]; gasNano: string; accounts: string[] }; altered: { name: string; request: SendTransactionRequest; why: string; impactBps?: number }[]; also?: { name: string; request: SendTransactionRequest; impactBps: number }[] }
+interface Case { name: string; ask: Ask; quote: { amountOut: string; minAmountOut: string }; request: SendTransactionRequest; reads: { accounts: Record<string, { code: string; data: string; balance: string } | null>; wallets: Record<string, string | null>; held: Record<string, string> }; expect: { legs: Record<string, unknown>[]; gasNano: string; accounts: string[] }; altered: { name: string; request: SendTransactionRequest; why: string; impactBps?: number }[]; also?: { name: string; request: SendTransactionRequest; impactBps: number }[] }
 interface Opening { name: string; ask: { wallet: string; master: string; now: number }; request: SendTransactionRequest; reads: Case['reads']; expect: { at: string; gasNano: string; queryId: string }; altered: { name: string; request: SendTransactionRequest; ask?: Partial<Opening['ask']>; wallets?: Record<string, string> }[] }
-const V = JSON.parse(gunzipSync(readFileSync(new URL('../../vectors/verify.json.gz', import.meta.url))).toString('utf8')) as { codes: Record<string, string>; cases: Case[]; unlocks: Opening[] };
+const V = JSON.parse(gunzipSync(readFileSync(new URL('../../vectors/verify.json.gz', import.meta.url))).toString('utf8')) as { codes: Record<string, string>; cases: Case[]; quotes: { name: string; case: string; quote: Partial<Quote>; request: SendTransactionRequest; why?: string }[]; unlocks: Opening[] };
 let passed = 0, failed = 0;
 const check = (n: string, ok: boolean, extra: unknown = ''): void => { if (ok) passed++; else failed++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}${!ok && extra !== '' ? '  ' + JSON.stringify(extra).slice(0, 700) : ''}`); };
 const bytes = (s: string): Uint8Array => Uint8Array.from(Buffer.from(s, 'base64'));
@@ -54,8 +54,8 @@ check('V3 nothing was asked that the vectors do not hold', missing.length === 0,
 
 // verifyBuild: the numbers of the quote a person saw
 const quoteOf = (c: Case): Quote => {
-  const sum = c.ask.fees.reduce((t, f) => t + BigInt(f.nano), 0n), sell = c.ask.side === 'sell', coin = { asset: c.ask.master, symbol: 'X', decimals: 9, check: { verdict: 'ok', buyTaxBps: c.ask.cutBps ?? 0, sellTaxBps: 0 } }, gram = { asset: 'native', symbol: 'GRAM', decimals: 9 };
-  return { quoteId: 'q', side: c.ask.side, wallet: c.ask.wallet, from: sell ? coin : gram, to: sell ? gram : coin, amountIn: c.ask.amountIn, minAmountOut: (BigInt(c.ask.minOut) - (sell ? sum : 0n)).toString(), slippageBps: c.ask.slippageBps, fees: { platformFeeNano: c.ask.fees[0]?.nano ?? '0', partnerFeeNano: c.ask.fees[1]?.nano ?? '0', how: 'separate-message' } } as unknown as Quote;
+  const sell = c.ask.side === 'sell', coin = { asset: c.ask.master, symbol: 'X', decimals: 9, check: { verdict: 'ok', buyTaxBps: c.ask.cutBps ?? 0, sellTaxBps: 0 } }, gram = { asset: 'native', symbol: 'GRAM', decimals: 9 };
+  return { quoteId: 'q', side: c.ask.side, wallet: c.ask.wallet, from: sell ? coin : gram, to: sell ? gram : coin, amountIn: c.ask.amountIn, ...c.quote, priceImpactBps: 0, slippageBps: c.ask.slippageBps, fees: { platformFeeNano: c.ask.fees[0]?.nano ?? '0', partnerFeeNano: c.ask.fees[1]?.nano ?? '0', how: 'separate-message' } } as unknown as Quote;
 };
 {
   const bad: string[] = [];
@@ -75,6 +75,16 @@ const quoteOf = (c: Case): Quote => {
   check('B5 how far the parts may stand apart is the impact of the quote the person saw', (await sv(t!.impactBps)).ok && !(await sv(t!.impactBps - 1)).ok && !(await sv()).ok && !(await sv(10_001)).ok);
   const silent = await verifyBuild({ quote: q, build: { transaction: c.request }, now: c.ask.now }, { account: () => Promise.reject(Object.assign(new Error('nobody'), { unread: true })), walletOf: () => Promise.reject(Object.assign(new Error('nobody'), { unread: true })), held: () => Promise.reject(new Error('x')) });
   check('B4 nobody answers about the chain: not proven, and said to be only that', !silent.ok && silent.unread, silent);
+}
+{ // the numbers of a quote alone: messages that do just what they say are refused all the same when they do not hold together, or when a fee is more than its part of what the person is shown
+  const by = new Map(V.cases.map((c) => [c.name, c])), bad: string[] = [];
+  let sound = 0, refused = 0, fees = 0;
+  for (const q of V.quotes) {
+    const c = by.get(q.case)!, partner = c.ask.fees[1]?.to, v = await verifyBuild({ quote: { ...quoteOf(c), ...q.quote }, build: { transaction: q.request }, maxMessages: c.ask.maxMessages, now: c.ask.now, ...(partner ? { partnerFeeTo: partner } : {}) }, readsOf(c, []));
+    if (v.ok ? q.why : !q.why || !v.why.startsWith(q.why)) bad.push(`${c.name}: ${q.name}: ${v.ok ? 'passes' : v.why}`);
+    if (v.ok) sound++; else { refused++; if (/fee/.test(v.why)) fees++; }
+  }
+  check(`B6 ${refused} quotes that do not hold together, or with a fee that is no part of what is shown, are refused though the messages agree with them (${fees} of them for the fee); ${sound} that do hold pass`, !bad.length && refused >= 815 && fees >= 288 && sound >= 659, bad.slice(0, 6));
 }
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

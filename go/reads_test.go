@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math/big"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -388,4 +389,44 @@ func TestOneSharedForAll(t *testing.T) {
 		t.Error("the public reads remember what never changes, so they are shared")
 	}
 	var _ Reads = answers{}
+}
+
+// said is a server that has one word for everybody.
+type said struct {
+	mu     sync.Mutex
+	asked  int
+	wallet string
+}
+
+func (s *said) Account(context.Context, string) (*Account, error) { return nil, server.ErrNothing }
+func (s *said) Held(context.Context, string) (*big.Int, error)    { return nil, server.ErrNothing }
+func (s *said) head(context.Context) (int64, error)               { return 0, server.ErrNothing }
+func (s *said) WalletOf(context.Context, string, string) (string, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.asked++
+	return s.wallet, nil
+}
+
+// Whose wallet is whose is asked once, and anew after a while: a coin whose own code is changed names another one.
+func TestWhoseWalletIsRememberedForAWhile(t *testing.T) {
+	defer func(d time.Duration) { namedLasts = d }(namedLasts)
+	if namedLasts != 10*time.Minute {
+		t.Error(namedLasts)
+	}
+	s := &said{wallet: testRaw}
+	r := &inTurn{sources: []source{s}}
+	ask := func(want string, times int) {
+		t.Helper()
+		if w, err := r.WalletOf(ctx, testRaw, testWallet); err != nil || w != want || s.asked != times {
+			t.Errorf("%s, asked %d times: %v", w, s.asked, err)
+		}
+	}
+	ask(testRaw, 1)
+	s.wallet = testWallet
+	ask(testRaw, 1)
+	namedLasts = 0
+	ask(testWallet, 2)
+	namedLasts = time.Hour
+	ask(testWallet, 2)
 }

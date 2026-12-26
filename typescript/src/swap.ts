@@ -1,7 +1,7 @@
 import { known, names, refuse, walletOf } from './asked.js';
 import { pause, stopped, type OneShot } from './client.js';
-import { OneShotError } from './errors.js';
-import { further } from './fit.js';
+import { OneShotError, worded } from './errors.js';
+import { further, unsound, whole } from './fit.js';
 import { GRAM } from './units.js';
 import type { AmountLike, AssetId, Build, Dex, Quote, Received, SendTransactionRequest, Signed, SwapStatus, Track } from './types.js';
 import type { Reads } from './verify/index.js';
@@ -26,7 +26,7 @@ export interface SwapParams {
   /** 100 = 1 % */ slippageBps?: number; /** 4 (v4), 255 (W5) */ maxMessages?: number; exclude?: readonly Dex[]; direct?: boolean; validForSeconds?: number;
   /**
    * sees every quote before it is built, and says yes: `true`, or `{ accept: quote.mustAccept }` once a person has accepted the risks named there. Anything else is a no.
-   * `before` is the quote it saw last, when the price has got worse since; null the first time. Say what is different, `explain(quote, lang, before)` has the words: the same screen again looks like the same price.
+   * An object without that list is a mistake, and told as one. `before` is the quote it saw last, when the price has got worse since; null the first time. Say what is different, `explain(quote, lang, before)` has the words: the same screen again looks like the same price.
    * Without `confirm` the first quote is taken as agreed, and a worse one is never taken silently ('price_moved')
    */
   confirm?: (quote: Quote, before: Quote | null) => boolean | { accept: readonly string[] } | Promise<boolean | { accept: readonly string[] }>;
@@ -58,12 +58,17 @@ export interface SwapResult {
  * rejected by transaction» also comes when the very same message has already gone through.
  */
 export function isRejection(e: unknown): boolean {
-  const x = e as { name?: unknown; message?: unknown; code?: unknown } | null, text = `${String(x?.name ?? '')} ${String(x?.message ?? e ?? '')}`;
+  const x = e as { name?: unknown; message?: unknown; code?: unknown } | null, text = `${worded(x?.name)} ${worded(x?.message ?? e)}`;
   if (x?.code === 300 || /UserReject/i.test(text)) return true;
-  if (/AbortError|CanceledError|TimeoutError|NetworkError|ERR_CANCELED/.test(`${text} ${String(x?.code ?? '')}`) || /external message|exit ?code/i.test(text)) return false;
+  if (/AbortError|CanceledError|TimeoutError|NetworkError|ERR_CANCELED/.test(`${text} ${worded(x?.code)}`) || /external message|exit ?code/i.test(text)) return false;
   return /reject|declin/i.test(text) || (/cancel/i.test(text) && /user/i.test(text));
 }
-const signedOf = (x: SignAnswer): Signed => (typeof x === 'string' ? (/^[0-9a-fA-F]{64}$/.test(x) || x.length === 44 ? { hash: x } : { boc: x }) : x && typeof x === 'object' ? { ...(x.boc ? { boc: x.boc } : x.hash ? { hash: x.hash } : {}) } : {});
+/** (what cannot be read of it is left out: the swap is found by its own numbers as well) */
+const signedOf = (x: SignAnswer): Signed => {
+  if (typeof x === 'string') return /^[0-9a-fA-F]{64}$/.test(x) || x.length === 44 ? { hash: x } : { boc: x };
+  const { boc, hash } = x && typeof x === 'object' ? x : ({} as Signed);
+  return typeof boc === 'string' && boc ? { boc } : typeof hash === 'string' && hash ? { hash } : {};
+};
 
 export async function runSwap(shot: OneShot, p: SwapParams): Promise<SwapResult> {
   known('swap()', p, SWAP);
@@ -77,10 +82,13 @@ export async function runSwap(shot: OneShot, p: SwapParams): Promise<SwapResult>
     bounds(q);
     if (least !== null && BigInt(q.minAmountOut) < least) throw new OneShotError({ code: 'price_moved', message: 'the least this swap promises is below your `minAmountOut`', details: { quote: q, minAmountOut: least.toString() } });
     if (p.confirm) {
-      const said = await p.confirm(q, seen);
+      const said: unknown = await p.confirm(q, seen);
       if (p.signal?.aborted) throw stopped();
-      if (said !== true && !(said && typeof said === 'object')) throw new OneShotError({ code: 'declined', message: 'not confirmed', details: { quote: q } });
-      if (said !== true) said.accept.forEach((x) => accepted.add(x));
+      if (said && typeof said === 'object') {
+        const { accept } = said as { accept?: unknown };
+        if (Array.isArray(accept) || accept instanceof Set) accept.forEach((x) => accepted.add(String(x)));
+        else refuse('confirm', '`confirm` gives back true, or { accept: [...] } with the risks a person has accepted: an object without that list says neither');
+      } else if (said !== true) throw new OneShotError({ code: 'declined', message: 'not confirmed', details: { quote: q } });
     }
     risks(q);
     floor = BigInt(q.minAmountOut); seen = q;
@@ -88,6 +96,9 @@ export async function runSwap(shot: OneShot, p: SwapParams): Promise<SwapResult>
   /** what no quote may be, the first one or a renewed one */
   const bounds = (q: Quote): void => {
     if (!q.quoteId) throw unbuildable(q);
+    if (/^0+$/.test(q.minAmountOut)) throw new OneShotError({ code: 'amount_too_small', message: 'the least this swap promises is nothing: take more, or a smaller slippage', details: { quote: q } });
+    const odd = unsound(q, q.route.legs.length);
+    if (odd) throw new OneShotError({ code: 'bad_response', status: 200, message: `the quote does not hold together: ${odd}`, details: { quote: q } });
     if (q.priceImpactBps > far) throw new OneShotError({ code: 'high_impact', message: `this swap moves the price by ${q.priceImpactBps / 100} %, more than ${far / 100} %: take less, or pass \`maxImpactBps\` if it is meant`, details: { quote: q, maxImpactBps: far } });
   };
   const risks = (q: Quote): void => {
@@ -143,8 +154,8 @@ export async function runUnlock(shot: OneShot, p: UnlockParams): Promise<UnlockR
 }
 
 export const netOf = (q: Quote, l: Received[]): Received[] => {
-  let fee = q.side === 'sell' ? BigInt(q.fees.platformFeeNano) + BigInt(q.fees.partnerFeeNano) : 0n;
-  return l.map((x) => { if (x.asset !== GRAM || !fee) return x; const v = BigInt(x.amount), take = v < fee ? v : fee; fee -= take; return { ...x, amount: (v - take).toString() }; });
+  let fee = q.side === 'sell' ? [q.fees.platformFeeNano, q.fees.partnerFeeNano].reduce((t, x) => (whole(x) ? t + BigInt(x) : t), 0n) : 0n;
+  return l.map((x) => { if (x.asset !== GRAM || !fee || !whole(x.amount)) return x; const v = BigInt(x.amount), take = v < fee ? v : fee; fee -= take; return { ...x, amount: (v - take).toString() }; });
 };
 const unbuildable = (q: Quote): OneShotError => new OneShotError({ code: 'not_buildable', message: 'this coin is only shown yet: its trades are not built here', details: { quote: q, warnings: q.warnings } });
 const unproven = (said: { why: string; unread: boolean }): OneShotError => new OneShotError({ code: 'unverified', message: said.unread ? `the transaction could not be checked, nobody answered about the chain: ${said.why}` : `the transaction is not what was agreed: ${said.why}`, details: { why: said.why, unread: said.unread } });
@@ -161,7 +172,7 @@ function tell(t: Track, heard: Heard, p: Pick<SwapParams, 'onStatus'>, trackId: 
 }
 /** a mistake in the caller's own function, after the signature: it stops the waiting, and must not hide which swap it was */
 function yours(name: string, trackId: string, f: () => void): void {
-  try { f(); } catch (cause) { throw new OneShotError({ code: 'aborted', message: `stopped by an error of your ${name}: ${String((cause as Error)?.message ?? cause)}`, details: { trackId }, cause }); }
+  try { f(); } catch (cause) { throw new OneShotError({ code: 'aborted', message: `stopped by an error of your ${name}: ${worded((cause as Error | null)?.message ?? cause)}`, details: { trackId }, cause }); }
 }
 /** an error of the time after the signature: with the id that tells what became of the swap */
 const after = (e: OneShotError, trackId: string): OneShotError => (e.trackId ? e : new OneShotError({ code: e.code, message: e.message, status: e.status, details: { ...e.details, trackId }, requestId: e.requestId, retryAfter: e.retryAfter, cause: e.cause }));
@@ -181,7 +192,7 @@ async function finish(shot: OneShot, p: Pick<SwapParams, 'onStatus' | 'onSignErr
     await rest(timing.silentMs);
     for (const until = what.transaction.validUntil + PATIENCE_S; ;) {
       try { const track = await shot.track(trackId, {}, { signal: stop.signal }); if (track.final || track.txHash) { tell(track, heard, p, trackId); return { track }; } }
-      catch (x) { if ((x as OneShotError).code === 'aborted' || Date.now() / 1000 > until) return { lost: x }; }
+      catch (x) { if ((x instanceof OneShotError && x.code === 'aborted') || Date.now() / 1000 > until) return { lost: x }; }
       await rest(timing.besideMs);
     }
   };
@@ -208,15 +219,17 @@ async function finish(shot: OneShot, p: Pick<SwapParams, 'onStatus' | 'onSignErr
 const PATIENCE_S = 900;
 const HOPELESS = new Set(['unauthorized', 'forbidden', 'not_found', 'not_implemented']);
 export async function runWait(shot: OneShot, swap: Pick<Build, 'trackId' | 'transaction'> | string, o: WaitOptions, heard: Heard = { last: '' }): Promise<Track> {
-  const trackId = typeof swap === 'string' ? swap : swap.trackId, signed: Signed = o.boc ? { boc: o.boc } : o.hash ? { hash: o.hash } : {}, has = !!(signed.boc || signed.hash);
-  let until = (typeof swap === 'string' ? Date.now() / 1000 + 600 : swap.transaction.validUntil) + PATIENCE_S, bare = !has, useless = !has;
+  const trackId = typeof swap === 'string' ? swap : swap?.trackId, ends = typeof swap === 'string' ? undefined : swap?.transaction?.validUntil, signed = signedOf(o), has = !!(signed.boc || signed.hash);
+  if (typeof trackId !== 'string' || !trackId) refuse('trackId', 'which swap? `wait(trackId)`, or the build itself');
+  let until = (Number.isFinite(ends) ? ends! : Date.now() / 1000 + 600) + PATIENCE_S, bare = !has, useless = !has;
   for (;;) {
     let t: Track | null = null;
     try { t = await shot.track(trackId, bare ? {} : signed, { signal: o.signal }); }
     catch (x) {
-      const e = x as OneShotError;
+      // (not one of this library's: a mistake in the caller's own `onResponse`)
+      if (!(x instanceof OneShotError)) throw new OneShotError({ code: 'aborted', message: `stopped by an error of your own: ${worded((x as Error | null)?.message ?? x)}`, details: { trackId }, cause: x });
+      const e = x;
       if (e.code === 'aborted') throw stopped({ trackId });
-      if (!(e instanceof OneShotError)) throw e;
       if (HOPELESS.has(e.code)) throw after(e, trackId);
       // (the wallet's answer may be one the server cannot read, or fails on: the swap's own numbers find it as well)
       const unread = e.code === 'invalid_request';

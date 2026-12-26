@@ -82,3 +82,17 @@ func TestWhatAServerSays(t *testing.T) {
 		t.Error("an address that is none")
 	}
 }
+
+// Hex after 0x, else ten figures ("010" is ten); anything else is no answer.
+func TestNumber(t *testing.T) {
+	for text, want := range map[string]int64{"0x1F": 31, "0X1f": 31, "31": 31, "010": 10, "0x0": 0, "0": 0} {
+		if n, err := Number(text); err != nil || n.Int64() != want {
+			t.Errorf("%q: %v %v", text, n, err)
+		}
+	}
+	for _, text := range []string{"", "0x", "-0x1", "0x-1", "-5", "+5", " 5", "5 ", "1e3", "0b11", "0o17", "1_000", "0x1_0", "5.0", "x", "٣", "0x" + strings.Repeat("f", 65), strings.Repeat("9", 81)} {
+		if n, err := Number(text); err == nil {
+			t.Errorf("%q: %v", text, n)
+		}
+	}
+}

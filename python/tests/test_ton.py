@@ -5,6 +5,7 @@ import base64
 import hashlib
 import json
 import sys
+import time
 import unittest
 from pathlib import Path
 
@@ -76,10 +77,91 @@ class TheKey(unittest.TestCase):
         self.assertEqual(W["publicKey"], self.signer[0].hex())
         words = W["words"].split()
         self.assertEqual(W["seed"], key_of("  " + "  ".join(words).upper() + "\n").hex())  # (whatever stands between them)
-        for bad in ("one two three", " ".join(["abandon"] * 24), "", " ".join(words[1:]), " ".join(reversed(words)), " ".join([*words[:3], words[3] + "x", *words[4:]])):
+        self.assertEqual([W["seed"]] * len(W["taken"]), [key_of(x).hex() for x in W["taken"]])
+        for x in W["refused"]:  # (the very words of all three libraries: a word that is none is named by its number, never by itself. Four of these open another wallet for who does not look the words up)
+            for given in (x["words"], x["words"].split(" "), tuple(x["words"].split(" "))):
+                with self.assertRaises(OneShotError) as c:
+                    KeyWallet(given)
+                e = c.exception
+                self.assertEqual(("invalid_request", x["why"], {"field": "words"}), (e.code, e.message, e.details), x["name"])
+        self.assertGreaterEqual(len(W["refused"]), 19)
+        for bad in (5, [None, 5], b"miss demise", {}):
             with self.assertRaises(OneShotError) as c:
                 key_of(bad)
             self.assertEqual("words", c.exception.details["field"])
+
+    def test_the_list(self):
+        from pepegun_oneshot.ton import _listed
+
+        text = (ROOT / "src" / "pepegun_oneshot" / "ton_words.txt").read_bytes()
+        self.assertEqual("2f5eed53a4727b4bf8880d8f3f199efc90e58503646d9ff8eff3a2ed3b24dbda", hashlib.sha256(text).hexdigest())  # (BIP-39's english.txt, and the list of @ton/crypto)
+        self.assertEqual((2048, True), (len(_listed()), set(W["words"].split()) <= _listed()))
+
+    def test_a_seed_of_another_length(self):
+        for bad in (b"", b"x" * 31, b"x" * 64, "x" * 32):
+            with self.assertRaises(OneShotError) as c:
+                KeyWallet(seed=bad)
+            self.assertEqual("seed", c.exception.details["field"])
+
+    def test_threads_and_asyncio_in_one_line(self):
+        """one after another, whoever signs; and the loop goes on while a thread has its turn"""
+        t, seqno, inside, most, order, ticks = {**W["signed"][0]["transaction"], "from": KeyWallet(signer=self.signer).address, "validUntil": 4_000_000_000}, [0], [0], [0], [], [0]
+
+        def server(q):
+            m = json.loads(q.body)["method"]
+            if m == "sendBoc":
+                order.append(seqno[0])
+                seqno[0] += 1
+                inside[0] -= 1
+                return Answer(200, {}, '{"ok": true, "result": {}}')
+            if m == "getAddressInformation":
+                return Answer(200, {}, '{"ok": true, "result": {"state": "active"}}')
+            return Answer(200, {}, json.dumps({"ok": True, "result": {"exit_code": 0, "stack": [["num", hex(seqno[0])]]}}))
+
+        def slow(q):
+            if json.loads(q.body)["method"] == "getAddressInformation" and inside[0] == 0:
+                inside[0] += 1
+                most[0] = max(most[0], inside[0])
+            time.sleep(0.01)
+            return server(q)
+
+        async def aslow(q):
+            return await asyncio.get_running_loop().run_in_executor(None, slow, q)
+
+        w = KeyWallet(signer=self.signer, endpoint="https://x.test/jsonRPC", transport=slow, async_transport=aslow)
+        bodies, make = [], w.external
+        w.external = lambda tx, n: bodies.append(n) or make(tx, n)
+
+        async def all_of_them():
+            async def tick():
+                while True:
+                    ticks[0] += 1
+                    await asyncio.sleep(0.001)
+
+            ticking = asyncio.ensure_future(tick())
+            gone = asyncio.ensure_future(w.asign(t))
+            threads = [asyncio.get_running_loop().run_in_executor(None, w.sign, t) for _ in range(3)]
+            mine = [asyncio.ensure_future(w.asign(t)) for _ in range(3)]
+            await asyncio.sleep(0)
+            mine.pop().cancel()  # (one that waits is stopped: nobody behind it stands still)
+            await asyncio.gather(gone, *threads, *mine)
+            ticking.cancel()
+
+        for _ in range(2):  # (a second loop with the same wallet)
+            seqno[0], w._last = 0, None
+            bodies.clear()
+            asyncio.run(asyncio.wait_for(all_of_them(), 30))
+            self.assertEqual(list(range(6)), bodies)
+        self.assertEqual((1, []), (most[0], w._turn._line))
+        self.assertGreater(ticks[0], 50)
+
+    def test_a_transaction_that_is_none(self):
+        t = {**W["signed"][0]["transaction"], "validUntil": 4_000_000_000}
+        w = self.wallet(lambda q: Answer(200, {}, '{"ok": true, "result": {"state": "uninitialized"}}'))
+        for bad in ({}, None, {**t, "messages": []}, {**t, "messages": None}, {**t, "validUntil": "5"}, {**t, "messages": [{"address": "x", "amount": "1"}]}, {**t, "messages": [{**t["messages"][0], "amount": "-1"}]}, {**t, "messages": [{**t["messages"][0], "payload": "no bag"}]}, {**t, "messages": [{**t["messages"][0], "amount": "9" * 40}]}):
+            with self.assertRaises(OneShotError) as c:
+                w.sign(bad)
+            self.assertEqual("invalid_request", c.exception.code, bad)
 
     def test_addresses_and_signed_messages(self):
         for x in W["signed"]:

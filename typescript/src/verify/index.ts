@@ -6,7 +6,10 @@
  *     await tonConnectUI.sendTransaction(v.transaction);      // made anew of the checked parts alone
  *
  * `shot.swap()` does this by itself.
+ *
+ * What it cannot prove is the price: `amountOut` and `minAmountOut` are the service's word, and our fee is a part of them on a sale. They are what `confirm` shows a person; who sells without looking compares `amountOut` with a price of his own.
  */
+import { unsound } from '../fit.js';
 import type { Build, Quote, SendTransactionRequest } from '../types.js';
 import { friendly } from './cell.js';
 import { checkBuild, checkUnlock, type Leg, type Reads } from './check.js';
@@ -35,13 +38,15 @@ export async function verifyBuild(i: VerifyInput, reads: Reads = publicReads()):
   let unread = false;
   const no = (why: string): Verdict => ({ ok: false, why, unread });
   try {
-    const { quote: q } = i, t = i.build.transaction, buy = q.side === 'buy', wallet = raw(i.wallet ?? q.wallet ?? ''), amountIn = BigInt(q.amountIn), least = BigInt(q.minAmountOut);
+    const { quote: q } = i, t = i.build.transaction, buy = q.side === 'buy', wallet = raw(i.wallet ?? q.wallet ?? '');
     if (q.wallet !== null && raw(q.wallet) !== wallet) return no('the quote was made for another wallet');
-    const ours = BigInt(q.fees.platformFeeNano), theirs = BigInt(q.fees.partnerFeeNano), slip = BigInt(Math.min(9_999, q.slippageBps));
-    // the GRAM of the swap: what goes in, or what was expected to come out (the least is that less the slippage and the fees)
-    const gram = buy ? amountIn : ((least + ours + theirs) * 10_000n) / (10_000n - slip), most = (part: bigint, min: bigint): bigint => { const f = gram / part > min ? gram / part : min; return f + f / 100n; };
-    if (ours < 0n || ours > most(FEE_PART, FEE_MIN)) return no('a larger fee than the service\'s');
-    if (theirs < 0n || theirs > most(PARTNER_PART, 0n)) return no('a larger partner\'s fee than one per cent');
+    const odd = unsound(q, t.messages.length - [q.fees?.platformFeeNano, q.fees?.partnerFeeNano].filter((x) => /[1-9]/.test(String(x))).length);
+    if (odd) return no(`the quote does not hold together: ${odd}`);
+    const amountIn = BigInt(q.amountIn), least = BigInt(q.minAmountOut), ours = BigInt(q.fees.platformFeeNano), theirs = BigInt(q.fees.partnerFeeNano);
+    // the GRAM of the swap: what goes in, or what the person is told will come out, before the fees. (Not what would come out by the least amount and the slippage: with a large one that is any number)
+    const gram = buy ? amountIn : BigInt(q.amountOut) + ours + theirs, most = (part: bigint, min: bigint): bigint => { const f = gram / part > min ? gram / part : min; return f + f / 100n; };
+    if (ours > most(FEE_PART, FEE_MIN)) return no('a larger fee than the service\'s');
+    if (theirs > most(PARTNER_PART, 0n)) return no('a larger partner\'s fee than one per cent');
     if (theirs > 0n && !i.partnerFeeTo) return no('a partner\'s fee, and nobody said whose: pass `partnerFeeTo`');
     const fees: { to: string; nano: bigint }[] = [], n = t.messages.length;
     if (ours > 0n) { const m = t.messages[n - (theirs > 0n ? 2 : 1)]; if (!m) return no('no fee message'); fees.push({ to: friendly(m.address).raw, nano: ours }); }

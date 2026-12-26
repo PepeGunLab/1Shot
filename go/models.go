@@ -2,6 +2,7 @@ package oneshot
 
 import (
 	"encoding/json"
+	"errors"
 	"strings"
 
 	"github.com/pepegunlab/1shot/go/internal/cell"
@@ -539,6 +540,70 @@ type Received struct {
 
 // Text writes it for a person: "4123.45 DUST" (see [FormatAmount]).
 func (r Received) Text(digits ...int) string { return FormatAmount(r.Amount, r, digits...) }
+
+// moneyOf is what came or went, as far as it can be read: one without a coin or an amount is left out, a ticker or decimals that are none are not known.
+func moneyOf(all json.RawMessage) []Received {
+	l := []Received{}
+	for _, one := range wire.Some[[]json.RawMessage](all) {
+		x := wire.Some[struct{ Asset, Symbol, Decimals, Amount, Exact json.RawMessage }](one)
+		r := Received{Asset: wire.Some[string](x.Asset), Symbol: wire.Some[string](x.Symbol), Decimals: wire.Some[*int](x.Decimals), Amount: wire.Some[Amount](x.Amount), Exact: string(x.Exact) != "false"}
+		if r.Decimals != nil && (*r.Decimals < 0 || *r.Decimals > 255) {
+			r.Decimals = nil
+		}
+		if r.Asset != "" && r.Amount != "" {
+			l = append(l, r)
+		}
+	}
+	return l
+}
+
+// timeOf is a time, 0 when it is none.
+func timeOf(b json.RawMessage) int64 {
+	if n := wire.Some[int64](b); n > -1<<53 && n < 1<<53 {
+		return n
+	}
+	return 0
+}
+
+// UnmarshalJSON reads what became of a swap. That is asked after a wallet has signed, so nothing in it may hide the rest: a part that cannot be read is left out, and the status, whether it is the end, and the
+// transaction are told all the same. Without a status, or without a word on whether it is the end, it is no answer: it is asked again.
+func (t *Track) UnmarshalJSON(b []byte) error {
+	var x struct{ Status, Final, Received, Returned, Legs, TxHash, ValidUntil, UpdatedAt json.RawMessage }
+	if err := json.Unmarshal(b, &x); err != nil {
+		return err
+	}
+	status, final := wire.Some[Status](x.Status), wire.Some[*bool](x.Final)
+	if status == "" || final == nil {
+		return errors.New("it does not say what became of the swap")
+	}
+	*t = Track{Status: status, Final: *final, Received: moneyOf(x.Received), Returned: moneyOf(x.Returned), Legs: []TrackLeg{}, TxHash: wire.Some[string](x.TxHash), ValidUntil: timeOf(x.ValidUntil), UpdatedAt: timeOf(x.UpdatedAt)}
+	for _, one := range wire.Some[[]json.RawMessage](x.Legs) {
+		y := wire.Some[struct{ QueryID, Dex, Status, Reason, Received json.RawMessage }](one)
+		l := TrackLeg{QueryID: wire.Some[string](y.QueryID), Dex: wire.Some[Dex](y.Dex), Status: wire.Some[Status](y.Status), Reason: wire.Some[string](y.Reason)}
+		if len(y.Received) > 0 {
+			if r := moneyOf(json.RawMessage("[" + string(y.Received) + "]")); len(r) == 1 {
+				l.Received = &r[0]
+			}
+		}
+		if l.Status != "" {
+			t.Legs = append(t.Legs, l)
+		}
+	}
+	return nil
+}
+
+// signable: a transaction as far as its form goes, a time, and messages with an address and an amount each.
+func (t *Transaction) signable() bool {
+	if t == nil || t.ValidUntil <= 0 || len(t.Messages) == 0 {
+		return false
+	}
+	for _, m := range t.Messages {
+		if m.Address == "" || m.Amount.Int() == nil || m.Amount.Int().Sign() < 0 {
+			return false
+		}
+	}
+	return true
+}
 
 // Track is what has become of a swap, as the chain tells it now.
 type Track struct {

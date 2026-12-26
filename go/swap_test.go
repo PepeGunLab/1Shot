@@ -160,7 +160,7 @@ func TestAPriceThatMoves(t *testing.T) {
 		asked = append(asked, was+">"+q.QuoteID)
 		return true, nil
 	}
-	s = script{quotes: []reply{first, ok(quoteOf(less)), ok(quoteOf(object{"quoteId": "q3", "minAmountOut": "1"}))}, builds: []reply{moved, moved, ok(buildOf(object{"minAmountOut": "1"}))}}.serve(t)
+	s = script{quotes: []reply{first, ok(quoteOf(less)), ok(quoteOf(object{"quoteId": "q3", "amountOut": "900", "minAmountOut": "890"}))}, builds: []reply{moved, moved, ok(buildOf(object{"minAmountOut": "890"}))}}.serve(t)
 	if _, err := s.client().Swap(ctx, p); err != nil || strings.Join(asked, ",") != "none>q1,q1>q2,q2>q3" {
 		t.Error("the person is asked again: ", err, asked)
 	}
@@ -211,7 +211,7 @@ func TestTheMostItMayMoveThePrice(t *testing.T) {
 	}
 	// a quote made anew is held to it as well, whatever it promises, and nobody is asked about it
 	for _, least := range []Amount{Amount(one().minOut), "1"} {
-		worse := ok(quoteOf(object{"quoteId": "q2", "priceImpactBps": 1501, "minAmountOut": least}))
+		worse := ok(quoteOf(object{"quoteId": "q2", "priceImpactBps": 1501, "amountOut": least, "minAmountOut": least}))
 		s := script{quotes: []reply{moves("q1", 1500), worse}, builds: []reply{refuse(409, CodeQuoteMoved, nil, nil)}}.serve(t)
 		p, asked := swapOf(nil), 0
 		p.MaxImpactBps, p.Confirm = 1500, func(_ context.Context, _, _ *Quote) (bool, []string) { asked++; return true, nil }

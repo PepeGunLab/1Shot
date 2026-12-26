@@ -20,7 +20,7 @@ class Unread(Exception):
 
 
 _GAP = 1.1  # one question a second without a key
-_HEIGHT_LASTS = 300.0
+_HEIGHT_LASTS, _WALLET_LASTS = 300.0, 600.0
 #: when each server that is asked without a key may be asked again: one line for the whole program, whoever asks
 _free: "dict[str, float]" = {}
 _line = threading.Lock()
@@ -37,6 +37,13 @@ def _reason(text: str) -> str:
 
 def _form() -> Exception:
     return ValueError("an answer of another form")
+
+
+def number(v: Any) -> int:
+    """a whole number as these servers write it: ``0x1f``, or ``31``"""
+    if not isinstance(v, str) or not re.fullmatch(r"0[xX][0-9a-fA-F]{1,64}|[0-9]{1,80}", v):
+        raise _form()
+    return int(v, 16 if v[:2] in ("0x", "0X") else 10)
 
 
 def address_bag(raw: str) -> str:
@@ -89,6 +96,8 @@ class _Source:
             if at > now:
                 yield Sleep(at - now)
         a: Answer = yield Http(method, url, {**self.headers, **({"content-type": "application/json"} if body is not None else {}), "user-agent": "pepegun-1shot-python"}, json.dumps(body, separators=(",", ":")) if body is not None else None, self.timeout)  # (no spaces: one gateway cuts a question at its first)
+        if 300 <= a.status < 400:
+            raise ValueError("a redirect, and none is followed")
         if a.status != 200:
             raise ValueError(f"answer {a.status} {_reason(a.text)}".strip())
         return json.loads(a.text)
@@ -146,7 +155,7 @@ class _Center(_Source):
 
     def held(self, w: str) -> Flow:
         s = yield from self._run(w, "get_wallet_data", [], True)
-        return int(s[0][1], 0) if s and s[0][0] == "num" else None
+        return number(s[0][1]) if s and s[0][0] == "num" else None
 
     def head(self) -> Flow:
         r = yield from self._call("getMasterchainInfo", {})
@@ -167,7 +176,7 @@ class _Tonapi(_Source):
 
     def held(self, w: str) -> Flow:
         r = yield from self.json("GET", f"{self._at(w)}/methods/get_wallet_data")
-        return int(r["stack"][0]["num"], 0) if _ran(r.get("exit_code")) else None
+        return number(r["stack"][0]["num"]) if _ran(r.get("exit_code")) else None
 
     def head(self) -> Flow:
         r = yield from self.json("GET", f"{self.url}/v2/blockchain/masterchain-head")
@@ -175,8 +184,8 @@ class _Tonapi(_Source):
 
 
 class NetReads:
-    """One question, the servers in turn: the next one is asked when the one before failed or says there is nothing. Two different ones say that there is nothing: there is nothing; with one server its own word is taken. What never
-    changes (whose wallet is whose) is asked once. May be shared by many clients."""
+    """One question, the servers in turn: the next one is asked when the one before failed or says there is nothing. Two different ones say that there is nothing: there is nothing; with one server its own word is taken. Whose
+    wallet is whose is asked once in ten minutes: only a coin whose own code is changed names another one. May be shared by many clients."""
 
     def __init__(self, sources: "list[_Source]") -> None:
         self._sources, self._wallets, self._turn = sources, {}, 0  # type: ignore[var-annotated]
@@ -226,13 +235,14 @@ class NetReads:
     def flow(self, what: str, *args: str) -> Flow:
         if what == "wallet_of":
             known = self._wallets.get(args)
-            if known is None:
-                known = yield from self._first(what, *args)
-                if known is not None:
-                    if len(self._wallets) > 5_000:
-                        self._wallets.clear()
-                    self._wallets[args] = known
-            return known
+            if known and time.monotonic() - known[0] < _WALLET_LASTS:
+                return known[1]
+            since, wallet = time.monotonic(), (yield from self._first(what, *args))
+            if len(self._wallets) > 5_000:
+                self._wallets.clear()
+            if wallet is not None:
+                self._wallets[args] = (since, wallet)
+            return wallet
         v = yield from self._first(what, *args)
         if what == "held" and v is None:
             raise Unread("nobody says how much is held")
@@ -253,7 +263,11 @@ _shared: Optional[NetReads] = None
 
 
 def public_reads() -> NetReads:
-    """Three public servers, no key: Orbs' gateway, TON Center, TON API. Good for a bot of one person; a service with many swaps does better with a key of its own (``toncenter_reads``, ``tonapi_reads``)."""
+    """Three public servers, no key: Orbs' gateway, TON Center, TON API. Good for a bot of one person; a service with many swaps does better with a key of its own (``toncenter_reads``, ``tonapi_reads``).
+
+    Whom you trust with it: the first of them that answers is believed, the others are asked when it fails or says that there is nothing. That a pool is a real one follows from its code and its address, so nobody can
+    make one up; what it holds now, whose wallet is whose and how much a wallet holds is that one server's word. A false word lets a transaction pass only together with a service that lies to you in the same way. For
+    more than that ask a node of your own: ``reads`` is three short questions."""
     global _shared
     if _shared is None:
         _shared = NetReads([_Center("https://ton.access.orbs.network/route/1/mainnet/toncenter-api-v2/jsonRPC", {}, False, 6.0), _Center("https://toncenter.com/api/v2/jsonRPC", {}, True, 6.0), _Tonapi("https://tonapi.io", {}, True, 6.0)])

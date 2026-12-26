@@ -415,29 +415,24 @@ func (w *Watcher) hear(m []byte) (bye string) {
 		ID        int64           `json:"id"`
 		Quote     json.RawMessage `json:"quote"`
 		Venues    json.RawMessage `json:"venues"`
-		Book      *oneshot.Book   `json:"book"`
-		BlockTime int64           `json:"blockTime"`
-		Reason    string          `json:"reason"`
-		Again     *int64          `json:"retryAfterMs"`
-		Error     struct {
-			Code      oneshot.Code   `json:"code"`
-			Message   string         `json:"message"`
-			RequestID string         `json:"requestId"`
-			Details   map[string]any `json:"details"`
-		} `json:"error"`
+		Book      json.RawMessage `json:"book"`
+		BlockTime json.RawMessage `json:"blockTime"`
+		Reason    json.RawMessage `json:"reason"`
+		Again     json.RawMessage `json:"retryAfterMs"`
+		Error     json.RawMessage `json:"error"`
 	}
 	if json.Unmarshal(m, &x) != nil {
 		return ""
 	}
 	if x.Type == "bye" {
-		return x.Reason
+		return wire.Some[string](x.Reason)
 	}
 	if _, now := w.trade(); x.ID != now {
 		return ""
 	}
 	switch x.Type {
 	case "quote":
-		l := Live{Quote: new(oneshot.Quote), Book: x.Book}
+		l := Live{Quote: new(oneshot.Quote), Book: wire.Some[*oneshot.Book](x.Book)}
 		err := json.Unmarshal(x.Quote, l.Quote)
 		wire.Keep(l.Quote, x.Quote)
 		if err == nil && len(x.Venues) > 0 {
@@ -451,15 +446,19 @@ func (w *Watcher) hear(m []byte) (bye string) {
 		}
 		w.give(x.ID, l)
 	case "still":
-		w.still(x.BlockTime)
+		w.still(wire.Some[int64](x.BlockTime))
 	case "error":
-		e := &oneshot.Error{Code: x.Error.Code, Message: x.Error.Message, RequestID: x.Error.RequestID, Details: x.Error.Details}
+		said := wire.Some[struct{ Code, Message, RequestID, Details json.RawMessage }](x.Error)
+		e := &oneshot.Error{Code: wire.Some[oneshot.Code](said.Code), Message: wire.Some[string](said.Message), RequestID: wire.Some[string](said.RequestID), Details: wire.Some[map[string]any](said.Details)}
+		if e.Code == "" {
+			e.Code = oneshot.CodeInternal
+		}
 		e.Reason, _ = e.Details["reason"].(string)
 		var again time.Duration
-		if x.Again != nil {
-			again = max(time.Millisecond, time.Duration(*x.Again)*time.Millisecond)
+		if ms := wire.Some[*float64](x.Again); ms != nil {
+			again = max(time.Millisecond, time.Duration(min(*ms, 86_400_000))*time.Millisecond)
 		}
-		w.settle(x.ID, again == 0)
+		w.settle(x.ID, string(x.Again) == "null")
 		w.tell(x.ID, e, again)
 	}
 	return ""

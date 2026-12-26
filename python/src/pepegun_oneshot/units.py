@@ -25,6 +25,10 @@ def _bad(message: str, field: Optional[str] = None) -> OneShotError:
     return OneShotError("invalid_request", message, details={"field": field} if field else None)
 
 
+#: an amount in letters: no coin has more
+_LONGEST = 300
+
+
 def _places(decimals: int) -> int:
     if isinstance(decimals, bool) or not isinstance(decimals, int) or not 0 <= decimals <= 255:
         raise _bad("decimals must be a whole number from 0 to 255")
@@ -32,14 +36,15 @@ def _places(decimals: int) -> int:
 
 
 def _whole(units: Any) -> int:
-    if isinstance(units, str) and re.fullmatch(r"-?[0-9]+", units):
+    if isinstance(units, str) and len(units) <= _LONGEST and re.fullmatch(r"-?[0-9]+", units):
         return int(units)
     try:
-        if not isinstance(units, (bool, str)):
-            return operator.index(units)
+        n = 10**_LONGEST if isinstance(units, (bool, str)) else operator.index(units)
     except TypeError:
-        pass
-    raise _bad(f"not a whole number of units: {units!r}")
+        n = 10**_LONGEST
+    if abs(n) < 10**_LONGEST:
+        return n
+    raise _bad(f"not a whole number of units: {units[:60] if isinstance(units, str) else type(units).__name__!r}")
 
 
 def parse_units(amount: Union[str, int, Decimal], decimals: int) -> int:
@@ -52,14 +57,17 @@ def parse_units(amount: Union[str, int, Decimal], decimals: int) -> int:
     if isinstance(amount, int):
         if amount < 0:
             raise _bad("an amount is not below zero")
+        if amount >= 10**_LONGEST:
+            raise _bad(f"an amount of more than {_LONGEST} digits")
         return amount * 10**d
-    text = format(amount, "f") if isinstance(amount, Decimal) else str(amount).strip()
-    m = re.fullmatch(r"([0-9]+)(?:\.([0-9]*))?", text)
+    # (a Decimal of ten letters, 1E+1000000, would be a text of a million)
+    text = ("" if not amount.is_finite() or abs(amount.adjusted()) > _LONGEST or len(amount.as_tuple().digits) > _LONGEST else format(amount, "f")) if isinstance(amount, Decimal) else str(amount).strip()
+    m = re.fullmatch(r"([0-9]+)(?:\.([0-9]*))?", text) if len(text) <= _LONGEST else None
     if not m:
-        raise _bad(f"not a plain decimal number: {text!r}")
+        raise _bad(f"not a plain decimal number: {text[:60] or str(amount)[:60]!r}")
     part = (m.group(2) or "").rstrip("0")
     if len(part) > d:
-        raise _bad(f"{text!r} has more than {d} decimals")
+        raise _bad(f"{text[:60]!r} has more than {d} decimals")
     return int(m.group(1)) * 10**d + int(part.ljust(d, "0") or "0")
 
 
@@ -87,7 +95,7 @@ def format_units(units: Union[int, str], decimals: int, digits: Optional[int] = 
 
 def amount_text(x: Union[int, str]) -> str:
     """what the wire takes: a whole number above zero, as text"""
-    if not isinstance(x, (bool, float)):
+    if not isinstance(x, (bool, float)) and not (isinstance(x, int) and x >= 10**40):
         s = str(x) if isinstance(x, int) else x
         if isinstance(s, str) and re.fullmatch(r"[0-9]{1,40}", s) and s.strip("0"):
             return s

@@ -107,9 +107,18 @@ class WhoIsBelieved(unittest.TestCase):
 
     def test_whose_wallet_is_asked_once(self):
         net, reads = Net(), toncenter_reads("k")
-        for _ in range(3):
-            self.ask(reads, net, "wallet_of", COIN, OWNER)
-        self.assertEqual(1, len(net.asked))
+        t0 = time.monotonic()
+        for later, asked in ((0, 1), (1, 1), (599, 1), (605, 2), (1100, 2), (1300, 3)):  # (and anew after ten minutes)
+            with mock.patch.object(r.time, "monotonic", lambda at=t0 + later: at):
+                self.assertEqual(JW, self.ask(reads, net, "wallet_of", COIN, OWNER))
+            self.assertEqual(asked, len(net.asked), later)
+
+    def test_a_number_as_servers_write_it(self):
+        """hex after 0x, else ten figures (010 is ten); anything else is no answer"""
+        self.assertEqual([31, 31, 10, 0], [r.number(x) for x in ("0x1F", "31", "010", "0x0")])
+        for bad in ("", "0x", "-0x1", "-5", " 5", "5 ", "1e3", "0b11", "0o17", "1_000", "5.0", "x", "٣", 5, None, [], "0x" + "f" * 65):
+            with self.assertRaises(ValueError):
+                r.number(bad)
 
     def test_one_line_without_a_key(self):
         slept = []

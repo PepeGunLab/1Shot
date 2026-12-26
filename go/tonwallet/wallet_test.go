@@ -3,6 +3,7 @@ package tonwallet
 import (
 	"context"
 	"crypto/ed25519"
+	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
@@ -24,6 +25,8 @@ import (
 // What @ton/ton makes of the same words, accepted by the wallets' real code: addresses, first and later messages of both versions.
 type recordedWallets struct {
 	Words, Seed, PublicKey string
+	Refused                []struct{ Name, Words, Why string }
+	Taken                  []string
 	Codes                  map[string]string
 	Signed                 []struct {
 		Version           Version
@@ -75,6 +78,22 @@ func TestWords(t *testing.T) {
 	}
 	if public := r.key(t).Public().(ed25519.PublicKey); hex.EncodeToString(public) != r.PublicKey {
 		t.Error("another public key")
+	}
+	for _, same := range r.Taken {
+		if again, err := seedOf(same); err != nil || string(again) != string(seed) {
+			t.Errorf("%q: %v", same, err)
+		}
+	}
+	// the very words of all three libraries: a word that is none is named by its number, never by itself. Four of these open another wallet for who does not look the words up
+	for _, x := range r.Refused {
+		w, err := New(x.Words, Options{})
+		var e *oneshot.Error
+		if w != nil || !errors.As(err, &e) || e.Code != oneshot.CodeInvalidRequest || e.Message != x.Why || e.Details["field"] != "words" {
+			t.Errorf("%s: %v, not %q", x.Name, err, x.Why)
+		}
+	}
+	if sum := fmt.Sprintf("%x", sha256.Sum256([]byte(list))); len(r.Refused) < 19 || len(listed()) != 2048 || sum != "2f5eed53a4727b4bf8880d8f3f199efc90e58503646d9ff8eff3a2ed3b24dbda" { // (BIP-39's english.txt, and the list of @ton/crypto)
+		t.Error(len(r.Refused), len(listed()), sum)
 	}
 	for _, bad := range []string{"", "one two three", strings.Repeat("abandon ", 24), r.Words + " more"} {
 		var e *oneshot.Error

@@ -32,7 +32,7 @@ const (
 type object = map[string]any
 
 func quote(id, amount string) object {
-	return object{"quoteId": id, "side": "buy", "wallet": nil, "from": object{"asset": "native"}, "to": object{"asset": coin}, "amountIn": amount, "amountOut": "9", "minAmountOut": "8", "slippageBps": 100, "warnings": []any{}}
+	return object{"quoteId": id, "side": "buy", "wallet": nil, "from": object{"asset": "native"}, "to": object{"asset": coin}, "amountIn": amount, "amountOut": "9", "minAmountOut": "8", "slippageBps": 100, "fees": object{"platformFeeNano": "10000000", "partnerFeeNano": "0"}, "warnings": []any{}}
 }
 
 var trade = oneshot.QuoteParams{From: oneshot.GRAM, To: "EQBlqsm144Dq6SjbPI4jjZvA1hqTIP3CvHovbIfW_t-SCALE", Amount: "1000"}

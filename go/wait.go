@@ -25,6 +25,9 @@ const patience = 900
 // It lives through lost connections and a service that is started anew, and gives up fifteen minutes after the swap's own deadline (track_lost). To stop earlier, cancel the context: the error is aborted then, and the
 // swap goes on without you. Every error has the swap in it, [Error.TrackID]: ask again with that, and do not swap again before you know.
 func (c *Client) Wait(ctx context.Context, trackID string, p WaitParams) (*Track, error) {
+	if trackID == "" {
+		return nil, &Error{Code: CodeInvalidRequest, Message: "which swap? Its trackId is empty", Details: map[string]any{"field": "trackId"}}
+	}
 	return c.follow(trackID, c.now().Unix()+600, p.OnStatus).wait(ctx, p.Signed, p.Every)
 }
 

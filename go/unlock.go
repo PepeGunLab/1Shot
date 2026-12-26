@@ -1,9 +1,6 @@
 package oneshot
 
-import (
-	"context"
-	"net/http"
-)
+import "context"
 
 // UnlockParams say whose coins are to be unlocked. Token and who signs have to be there: a Wallet, or an Address with Sign, as in [SwapParams]. The rest is as there, too.
 type UnlockParams struct {
@@ -40,9 +37,6 @@ func (c *Client) Unlock(ctx context.Context, p UnlockParams) (*Track, error) {
 	}
 	if !u.Locked {
 		return nil, nil
-	}
-	if u.Transaction == nil || u.TrackID == "" {
-		return nil, &Error{Code: CodeBadResponse, Status: http.StatusOK, Message: "locked, and nothing to open it with"}
 	}
 	tx := *u.Transaction
 	if !p.SkipVerify {

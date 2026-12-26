@@ -4,7 +4,9 @@
     shot.swap(GRAM, coin, parse_gram("10"), wallet=mine)          # AsyncOneShot: await shot.swap(…, wallet=mine)
 
 W5 (``v5r1``, up to 255 messages at once) or ``v4r2`` (four). All messages of a swap go in one signature, one swap after another. The key stays in this object: it is not stored, sent or logged anywhere.
-One object for one wallet, for plain threads or for one asyncio loop: two objects of the same key would take the same number, and one of the two swaps would be lost.
+One object for one wallet, for plain threads and for asyncio, at once too: two objects of the same key would take the same number, and one of the two swaps would be lost.
+
+The words are checked before anything is made of them, each against TON's list and all of them together: a mistyped one would open another wallet, an empty one, and nobody would be told.
 
 The signature itself is made by ``cryptography`` or ``PyNaCl``: ``pip install "pepegun-1shot[ton]"``.
 """
@@ -14,17 +16,21 @@ from __future__ import annotations
 import asyncio
 import base64
 import binascii
+import concurrent.futures
 import hashlib
 import hmac
 import threading
 import time
+from functools import lru_cache
+from pathlib import Path
 from typing import Any, Callable, Optional, Sequence, Union
 
+from ._fit import signable
 from ._flow import AsyncTransport, Driver, Flow, Sleep, Transport
 from .errors import OneShotError
 from .transports import thread_transport, urllib_transport
 from .verify.cell import Bits, Cell, address_of, any_bag, bytes_of, friendly, raw_address, _crc32c
-from .verify.reads import _Center
+from .verify.reads import _Center, number
 
 _CODES = {
     "v4r2": (
@@ -76,15 +82,35 @@ def to_boc(root: Cell) -> bytes:
 
 
 def key_of(words: Union[str, Sequence[str]]) -> bytes:
-    """the seed of the key behind the words of a TON wallet (24 of them; a password is not supported)"""
-    w = words.split() if isinstance(words, str) else list(words)
-    entropy = hmac.new(" ".join(x.lower() for x in w).encode(), b"", hashlib.sha512).digest()
+    """The seed of the key behind the words of a TON wallet (24 of them; a password is not supported). Whatever stands between them, large letters and small ones do not matter; a word that is none is named by its number
+    alone."""
+
+    def no(why: str) -> OneShotError:
+        return OneShotError("invalid_request", why, details={"field": "words"})
+
+    try:
+        w = (words if isinstance(words, str) else " ".join(map(str, words))).lower().split()
+    except TypeError:
+        w = []
+    for i, x in enumerate(w if len(w) == 24 else (), 1):
+        if x not in _listed():
+            raise no(f"word {i} of the 24 is not one of TON's 2048 words")
+    entropy = hmac.new(" ".join(w).encode(), b"", hashlib.sha512).digest()
     if len(w) != 24 or hashlib.pbkdf2_hmac("sha512", entropy, b"TON seed version", max(1, 100_000 // 256), 64)[0] != 0:
-        raise OneShotError("invalid_request", "these are not the 24 words of a TON wallet", details={"field": "words"})
+        raise no("these are not the 24 words of a TON wallet")
     return hashlib.pbkdf2_hmac("sha512", entropy, b"TON default seed", 100_000, 64)[:32]
 
 
+@lru_cache(maxsize=None)
+def _listed() -> "frozenset[str]":
+    """the 2048 words that TON wallets are made of (BIP-39's English list). One phrase in 256 of any other words passes the check after this one, and opens a wallet that is nobody's"""
+    return frozenset((Path(__file__).parent / "ton_words.txt").read_text("ascii").split())
+
+
 def _signer(seed: bytes) -> "tuple[bytes, Callable[[bytes], bytes]]":
+    if not isinstance(seed, (bytes, bytearray)) or len(seed) != 32:
+        raise OneShotError("invalid_request", "a seed is 32 bytes", details={"field": "seed"})
+    seed = bytes(seed)
     try:
         from cryptography.hazmat.primitives import serialization
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -139,6 +165,34 @@ def message_of(m: "dict[str, Any]") -> Cell:
     return b.uint(1, 1).ref(body).cell()
 
 
+class _Turn:
+    """one after another, in the order they came: from threads and from asyncio alike, and nobody's loop stands still for it"""
+
+    def __init__(self) -> None:
+        self._gate = threading.Lock()  # (held for a moment)
+        self._line: "list[concurrent.futures.Future[None]]" = []
+
+    def join(self) -> "concurrent.futures.Future[None]":
+        """a place in the line: done when it is its turn"""
+        f: "concurrent.futures.Future[None]" = concurrent.futures.Future()
+        with self._gate:
+            self._line.append(f)
+            self._call()
+        return f
+
+    def leave(self, f: "concurrent.futures.Future[None]") -> None:
+        with self._gate:
+            self._line.remove(f)
+            self._call()
+
+    def _call(self) -> None:
+        if self._line and not self._line[0].done():
+            try:
+                self._line[0].set_result(None)
+            except concurrent.futures.InvalidStateError:  # (it has just been cancelled: it leaves by itself)
+                pass
+
+
 class KeyWallet:
     """``words`` (24) or ``seed`` (32 bytes) · ``version``: ``v5r1`` or ``v4r2`` · ``toncenter_key``, ``endpoint``: where the network is asked and told (TON Center's API v2; a server of your own speaks it too)"""
 
@@ -164,8 +218,7 @@ class KeyWallet:
         self.address = _for_people(self.raw_address)
         self._net = _Center(endpoint or "https://toncenter.com/api/v2/jsonRPC", {"x-api-key": toncenter_key} if toncenter_key else {}, not toncenter_key and not endpoint, 10.0)
         self._plain, self._async = Driver(transport or urllib_transport), Driver(async_transport or thread_transport)
-        self._lock = threading.Lock()
-        self._alock: Optional[asyncio.Lock] = None
+        self._turn = _Turn()
         self._last: "Optional[tuple[int, int]]" = None
 
     def __repr__(self) -> str:
@@ -214,9 +267,11 @@ class KeyWallet:
         s = yield from self._net._run(self.raw_address, "seqno", [])
         if not s or s[0][0] != "num":
             raise ValueError("not a wallet's answer")
-        return int(s[0][1], 0)
+        return number(s[0][1])
 
     def _send(self, transaction: "dict[str, Any]") -> Flow:
+        if not signable(transaction):
+            raise OneShotError("invalid_request", "not a transaction that can be signed")
         if raw_address(transaction.get("from") or self.raw_address) != self.raw_address:
             raise OneShotError("invalid_request", "this transaction is another wallet's", details={"field": "from"})
         if len(transaction["messages"]) > self.max_messages:
@@ -239,7 +294,10 @@ class KeyWallet:
             yield Sleep(1)
         if time.time() >= transaction["validUntil"]:
             raise OneShotError("quote_expired", "the time of this transaction is over: nothing was signed")
-        boc = base64.b64encode(to_boc(self.external(transaction, seqno))).decode()
+        try:
+            boc = base64.b64encode(to_boc(self.external(transaction, seqno))).decode()
+        except (ValueError, TypeError, OverflowError) as e:  # (an address, a bag of cells or an amount that is none: nothing is signed)
+            raise OneShotError("invalid_request", f"not a transaction that can be signed: {_words(e)}") from e
         self._last = (seqno, min(int(transaction["validUntil"]), int(time.time()) + 60))
         for again in range(3):  # (the same bytes again are the same message: the wallet takes it once)
             try:
@@ -252,12 +310,18 @@ class KeyWallet:
 
     def sign(self, transaction: "dict[str, Any]") -> "dict[str, str]":
         """signs and sends; ``OneShot.swap(wallet=…)`` calls it"""
-        with self._lock:
+        mine = self._turn.join()
+        try:
+            mine.result()
             return self._plain.run(self._send(transaction))
+        finally:
+            self._turn.leave(mine)
 
     async def asign(self, transaction: "dict[str, Any]") -> "dict[str, str]":
         """the same for ``AsyncOneShot``"""
-        if self._alock is None:
-            self._alock = asyncio.Lock()
-        async with self._alock:
+        mine = self._turn.join()
+        try:
+            await asyncio.wrap_future(mine)
             return await self._async.arun(self._send(transaction))
+        finally:
+            self._turn.leave(mine)

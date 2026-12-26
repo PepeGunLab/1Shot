@@ -12,6 +12,15 @@ import (
 // Keep puts an answer's own text beside what was read of it (oneshot sets it): see Quote.RawJSON.
 var Keep func(answer any, text json.RawMessage)
 
+// Some reads a part of an answer that need not be what it should: what cannot be read is nothing.
+func Some[T any](b json.RawMessage) (v T) {
+	var x T
+	if json.Unmarshal(b, &x) != nil {
+		return v
+	}
+	return x
+}
+
 // Asset knows the names people have for the network's own coin; everything else stays as it is.
 func Asset(name string) string {
 	switch strings.ToUpper(strings.TrimSpace(name)) {

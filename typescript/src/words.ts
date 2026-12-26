@@ -31,8 +31,9 @@ function say(group: Group, keys: (string | null)[], lang: Lang, v: Values = {}):
 }
 const pct = (bps: unknown): string | null => (typeof bps === 'number' && Number.isFinite(bps) ? `${Number((bps / 100).toFixed(2))}%` : null);
 const gram = (nano: unknown): string | null => (typeof nano === 'string' && /^\d+$/.test(nano) ? formatAmount(nano, 'native') : null);
-const amount = (units: unknown, of: Named | null | undefined): string | null => (of && typeof units === 'string' && /^\d+$/.test(units) ? formatAmount(units, of) : null);
-const sum = (l: readonly Received[] | null | undefined): string | null => (l?.length ? l.map((x) => (x.exact === false ? '≈ ' : '') + formatAmount(x.amount, x)).join(' + ') : null);
+const amount = (units: unknown, of: Named | null | undefined): string | null => { try { return of && typeof units === 'string' && /^\d+$/.test(units) ? formatAmount(units, of) : null; } catch { return null; } }; // (a coin with decimals that are none: a sentence without the number)
+const listOf = <T>(l: readonly T[] | null | undefined): readonly T[] => (Array.isArray(l) ? l : []);
+const sum = (l: readonly Received[] | null | undefined): string | null => listOf(l).flatMap((x) => { const a = amount(x?.amount, x); return a === null ? [] : [(x.exact === false ? '≈ ' : '') + a]; }).join(' + ') || null;
 
 /** a coin's ticker for a sentence; null when it has none */
 const ticker = (a: { symbol?: string | null } | null | undefined): string | null => fit(a?.symbol) || null;
@@ -44,7 +45,7 @@ function sinceThen(q: Quote, before: Quote, lang: Lang): string[] {
   return out;
 }
 function ofQuote(q: Quote | Build, lang: Lang, before: Quote | null): string[] {
-  const from = 'from' in q ? q.from : null, to = 'to' in q ? q.to : null, coin = q.side === 'sell' ? from : to, launch = 'launch' in q ? q.launch : null, hub = q.route?.legs.find((l) => l.stop)?.stop, must = 'mustAccept' in q ? q.mustAccept : [];
+  const from = 'from' in q ? q.from : null, to = 'to' in q ? q.to : null, coin = q.side === 'sell' ? from : to, launch = 'launch' in q ? q.launch : null, hub = listOf(q.route?.legs).find((l) => l?.stop)?.stop, must = 'mustAccept' in q ? listOf(q.mustAccept) : [];
   const v: Values = {
     in: amount(q.amountIn, from), to: ticker(to), most: launch ? amount(launch.perWallet, to) : null, hub: ticker(hub), stop: hub ? amount(hub.minAmount, hub) : null, buy: pct(coin?.check?.buyTaxBps), sell: pct(coin?.check?.sellTaxBps),
     slippage: 'slippageBps' in q ? pct(q.slippageBps) : null, impact: pct(q.priceImpactBps), original: ticker(coin?.imitates),
@@ -52,7 +53,7 @@ function ofQuote(q: Quote | Build, lang: Lang, before: Quote | null): string[] {
   const out = before && 'to' in q ? sinceThen(q, before, lang) : [];
   if (coin?.imitates) out.push(say('risks', ['imitates'], lang, v)!);
   if (coin?.check?.verdict === 'unknown') out.push(say('risks', ['unchecked'], lang)!); // (nobody has looked: an empty list would say that there is nothing to know)
-  for (const w of new Set([...must, ...q.warnings])) out.push(say('risks', [q.side === 'sell' ? `${w}:sell` : null, w], lang, v) ?? say('warnings', [w === 'amount_clamped' && launch?.cut ? `${w}:${launch.cut}` : null, w], lang, v) ?? w);
+  for (const w of new Set([...must, ...listOf(q.warnings)])) out.push(say('risks', [q.side === 'sell' ? `${w}:sell` : null, w], lang, v) ?? say('warnings', [w === 'amount_clamped' && launch?.cut ? `${w}:${launch.cut}` : null, w], lang, v) ?? w);
   return out;
 }
 function ofError(e: OneShotError, lang: Lang): string {
@@ -66,7 +67,7 @@ function ofError(e: OneShotError, lang: Lang): string {
 /** a result knows the fees of a sale, a track does not: each says which GRAM it means, for the two numbers differ */
 function ofEnd(x: Track | SwapResult | UnlockResult, lang: Lang): string {
   const result = 'track' in x, t = result ? x.track : x, all = result ? x.net : x.received, got = sum(all), late = 'signError' in x ? x.signError : null, s = t.status;
-  const key = s === 'refunded' && t.legs.some((l) => l.reason === 'graduated') ? 'refunded:graduated' : s === 'unknown' || s === 'pending' ? `${s}:${t.txHash ? 'sent' : 'none'}` : s === 'expired' && late ? (late instanceof OneShotError && late.code === 'send_failed' ? 'expired:send_failed' : 'expired:error') : null;
+  const key = s === 'refunded' && listOf(t.legs).some((l) => l?.reason === 'graduated') ? 'refunded:graduated' : s === 'unknown' || s === 'pending' ? `${s}:${t.txHash ? 'sent' : 'none'}` : s === 'expired' && late ? (late instanceof OneShotError && late.code === 'send_failed' ? 'expired:send_failed' : 'expired:error') : null;
   const told = say('ends', [key, s], lang, { got, back: sum(t.returned) }) ?? s, sale = got !== null && all.some((r) => r.asset === GRAM) && (s === 'success' || s === 'partial');
   return sale ? `${told} ${say('ends', [result ? 'note:net' : 'note:gross'], lang)!}` : told;
 }

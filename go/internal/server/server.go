@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math/big"
 	"net/http"
 	"net/url"
 	"strings"
@@ -41,9 +42,6 @@ func New(at string, o Options) *Server {
 			h.Set(o.Header, o.Key)
 		}
 	}}
-	if s.http == nil {
-		s.http = http.DefaultClient
-	}
 	if s.timeout <= 0 {
 		s.timeout = 6 * time.Second
 	}
@@ -53,6 +51,27 @@ func New(at string, o Options) *Server {
 	}
 	return s
 }
+
+// Do sends a request and follows no redirect: a key goes to the address it was given for, and nowhere else. The caller's client is used as it is, and left as it is; nil is http.DefaultClient.
+func Do(h *http.Client, q *http.Request) (*http.Response, error) {
+	if h == nil {
+		h = http.DefaultClient
+	}
+	x := *h
+	x.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	if InBrowser() { // (there the browser itself would follow)
+		q.Header["js.fetch:redirect"] = []string{"manual"}
+	}
+	return x.Do(q)
+}
+
+// Redirects says whether an answer is one. (A browser tells of it with the status 0 and nothing else.)
+func Redirects(r *http.Response) bool {
+	return r.StatusCode == 0 || r.StatusCode >= 300 && r.StatusCode < 400
+}
+
+// InBrowser: this program is a page's, or that of a page's worker (Go compiled to WebAssembly). See browser_js.go.
+var InBrowser = func() bool { return false }
 
 // ErrForm: the answer is not one of this API.
 var ErrForm = errors.New("an answer of another form")
@@ -107,7 +126,7 @@ func (s *Server) do(ctx context.Context, method, at string, body []byte, to any)
 		q.Header.Set("Content-Type", "application/json")
 	}
 	s.header(q.Header)
-	res, err := s.http.Do(q)
+	res, err := Do(s.http, q)
 	if err != nil {
 		var u *url.Error
 		if errors.As(err, &u) {
@@ -119,6 +138,9 @@ func (s *Server) do(ctx context.Context, method, at string, body []byte, to any)
 	b, err := io.ReadAll(io.LimitReader(res.Body, 16<<20))
 	if err != nil {
 		return err
+	}
+	if Redirects(res) {
+		return errors.New("a redirect, and none is followed")
 	}
 	if res.StatusCode != http.StatusOK {
 		var x struct {
@@ -232,6 +254,22 @@ func (r *Run) Number(i int) (string, bool) {
 	}
 	s, ok := r.Stack[i][1].(string)
 	return s, ok
+}
+
+// Number reads a whole number as these servers write it: "0x1f", or "31".
+func Number(text string) (*big.Int, error) {
+	digits, base, most := text, 10, 80
+	if strings.HasPrefix(text, "0x") || strings.HasPrefix(text, "0X") {
+		digits, base, most = text[2:], 16, 64
+	}
+	if digits == "" || len(digits) > most || strings.ContainsAny(digits, "+-_") {
+		return nil, ErrForm
+	}
+	n, ok := new(big.Int).SetString(digits, base)
+	if !ok {
+		return nil, ErrForm
+	}
+	return n, nil
 }
 
 // Bag is the i-th thing on the stack, as a bag of cells in base64.

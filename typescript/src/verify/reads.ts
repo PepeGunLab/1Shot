@@ -6,7 +6,7 @@ import type { Account, Reads } from './check.js';
 export class Unread extends Error { readonly unread = true; }
 export interface ReadsOptions {
   /** for one question; 6 000 */ timeoutMs?: number;
-  /** your own fetch */ fetch?: (url: string, init: { method: string; headers: Record<string, string>; body?: string; signal: AbortSignal }) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
+  /** your own fetch. (A redirect is not followed, so that a key stays where it was sent: it has to keep to that) */ fetch?: (url: string, init: { method: string; headers: Record<string, string>; body?: string; signal: AbortSignal; redirect?: 'manual' }) => Promise<{ ok: boolean; status: number; json(): Promise<unknown>; redirected?: boolean }>;
 }
 
 /** a contract's cells as a server writes them: with an index or without a checksum, a cell twice. (The strict reader of cell.ts is for the messages alone) */
@@ -48,6 +48,8 @@ const GAP_MS = 1_100, nap = (ms: number): Promise<void> => new Promise((ok) => s
 const bag64 = (s: string): Cell => anyBag(bytesOf(s)), bagHex = (s: string): Cell => anyBag(unhex(s));
 const form = (): never => { throw new Error('an answer of another form'); };
 const text = (v: unknown): string => (typeof v === 'string' && v ? v : form());
+/** a whole number as these servers write it: '0x1f', or '31' */
+const number = (v: unknown): bigint => (typeof v === 'string' && /^(0x[0-9a-f]{1,64}|\d{1,80})$/i.test(v) ? BigInt(v) : form());
 const stateOf = (s: unknown, code: unknown, data: unknown, bag: (x: string) => Cell, balance: unknown): Account | null => (s === 'active' ? { code: bag(text(code)), data: bag(text(data)), ...(/^\d+$/.test(String(balance)) ? { balance: BigInt(String(balance)) } : {}) } : typeof s === 'string' && /^(uninit|uninitialized|nonexist|frozen)$/.test(s) ? null : form());
 /** 0 and 1 are fine, 11 is «I have no such question»; anything else says that this server could not run it, which says nothing about the contract */
 const ran = (exit: unknown): boolean => { if (exit === 0 || exit === 1) return true; if (exit === 11) return false; if (typeof exit !== 'number') return form(); throw new Error(`could not be run: ${exit}`); };
@@ -59,7 +61,8 @@ function http(o: ReadsOptions): (url: string, headers: Record<string, string>, b
   return async (url, headers, body) => {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), o.timeoutMs ?? 6_000);
     try {
-      const r = await f(url, { method: body ? 'POST' : 'GET', headers: { ...headers, ...(body ? { 'content-type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}), signal: ac.signal });
+      const r = await f(url, { method: body ? 'POST' : 'GET', headers: { ...headers, ...(body ? { 'content-type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}), signal: ac.signal, redirect: 'manual' });
+      if (r.redirected || r.status === 0 || (r.status >= 300 && r.status < 400)) throw new Error('a redirect, and none is followed');
       if (!r.ok) throw new Error(`answer ${r.status}`);
       return await r.json();
     } finally { clearTimeout(t); }
@@ -81,7 +84,7 @@ function v2(url: string, headers: Record<string, string>, slow: boolean, ask: Re
     line,
     account: async (a) => { const r = await call('getAddressInformation', { address: a }); await near(r); return stateOf(r.state, r.code, r.data, bag64, r.balance); },
     walletOf: async (m, o) => { const s = await run(m, 'get_wallet_address', [['tvm.Slice', addressBag(o)]]); return s && s[0] ? bag64(text(s[0][1]?.bytes)).read().addr() : null; },
-    held: async (w) => { const s = await run(w, 'get_wallet_data', [], true); return s && s[0]?.[0] === 'num' ? BigInt(s[0][1]) : null; },
+    held: async (w) => { const s = await run(w, 'get_wallet_data', [], true); return s && s[0]?.[0] === 'num' ? number(s[0][1]) : null; },
     head: async () => (await call('getMasterchainInfo', {}))?.last?.seqno ?? form(),
   };
 }
@@ -91,20 +94,20 @@ function tonapi(url: string, headers: Record<string, string>, slow: boolean, ask
     line: slow ? new URL(url).host : null,
     account: async (a) => { const r = await ask(at(a), headers); return stateOf(r.status, r.code, r.data, bagHex, r.balance); },
     walletOf: async (m, o) => { const r = await ask(`${at(m)}/methods/get_wallet_address?args=${encodeURIComponent(o)}`, headers); return ran(r.exit_code) ? bagHex(text(r.stack?.[0]?.cell)).read().addr() : null; },
-    held: async (w) => { const r = await ask(`${at(w)}/methods/get_wallet_data`, headers); return ran(r.exit_code) ? BigInt(text(r.stack?.[0]?.num)) : null; },
+    held: async (w) => { const r = await ask(`${at(w)}/methods/get_wallet_data`, headers); return ran(r.exit_code) ? number(r.stack?.[0]?.num) : null; },
     head: async () => (await ask(`${url}/v2/blockchain/masterchain-head`, headers)).seqno ?? form(),
   };
 }
 
-const PATIENCE_MS = 700, HEIGHT_LASTS_MS = 300_000;
+const PATIENCE_MS = 700, HEIGHT_LASTS_MS = 300_000, WALLET_LASTS_MS = 600_000;
 /** when each server that is asked without a key may be asked again: one line for the whole program, whoever asks */
 const free = new Map<string, number>();
 /**
  * One question, the servers in turn: the next one is asked when the one before failed, says there is nothing, or is silent for a while. Two different ones say that there is nothing: there is nothing. With one
- * server its own word is taken. What never changes (whose wallet is whose) is asked once.
+ * server its own word is taken. Whose wallet is whose is asked once in ten minutes: only a coin whose own code is changed names another one.
  */
 function inTurn(sources: readonly Source[]): Reads {
-  const wallets = new Map<string, Promise<string | null>>();
+  const wallets = new Map<string, { at: number; p: Promise<string | null> }>();
   const line = async (s: Source): Promise<void> => { if (!s.line) return; const t = Date.now(), at = Math.max(t, free.get(s.line) ?? 0); free.set(s.line, at + GAP_MS); if (at > t) await nap(at - t); };
   let turn = 0;
   const first = <T>(of: (s: Source) => Promise<T | null>): Promise<T | null> => {
@@ -127,13 +130,27 @@ function inTurn(sources: readonly Source[]): Reads {
   };
   return {
     account: (a) => first((s) => s.account(a)),
-    walletOf: (m, o) => { const k = `${m}|${o}`; let p = wallets.get(k); if (!p) { if (wallets.size > 5_000) wallets.clear(); wallets.set(k, (p = first((s) => s.walletOf(m, o)))); p.then((v) => { if (v === null) wallets.delete(k); }, () => wallets.delete(k)); } return p; },
+    walletOf: (m, o) => {
+      const k = `${m}|${o}`, known = wallets.get(k);
+      if (known && Date.now() - known.at < WALLET_LASTS_MS) return known.p;
+      if (wallets.size > 5_000) wallets.clear();
+      const now = { at: Date.now(), p: first((s) => s.walletOf(m, o)) }, gone = (): void => { if (wallets.get(k) === now) wallets.delete(k); };
+      wallets.set(k, now);
+      now.p.then((v) => { if (v === null) gone(); }, gone);
+      return now.p;
+    },
     held: async (w) => { const v = await first((s) => s.held(w)); if (v === null) throw new Unread('nobody says how much is held'); return v; },
   };
 }
 
 let shared: Reads | null = null;
-/** three public servers, no key: Orbs' gateway, TON Center, TON API. Good for a page or a bot of one person; a service with many swaps does better with a key of its own (`toncenterReads`, `tonapiReads`) */
+/**
+ * Three public servers, no key: Orbs' gateway, TON Center, TON API. Good for a page or a bot of one person; a service with many swaps does better with a key of its own (`toncenterReads`, `tonapiReads`).
+ *
+ * Whom you trust with it: the first of them that answers is believed, the others are asked when it fails, is silent or says that there is nothing. That a pool is a real one follows from its code and its address, so nobody can make one up;
+ * what it holds now, whose wallet is whose and how much a wallet holds is that one server's word. A false word lets a transaction pass only together with a service that lies to you in the same way. For more than that ask a node of your own:
+ * `Reads` is three short questions.
+ */
 export function publicReads(o: ReadsOptions = {}): Reads {
   if (shared && !o.fetch && !o.timeoutMs) return shared;
   const ask = http(o), center = v2('https://toncenter.com/api/v2/jsonRPC', {}, true, ask, null), api = tonapi('https://tonapi.io', {}, true, ask);

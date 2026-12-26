@@ -5,8 +5,8 @@ function crc16(b: ArrayLike<number>): number {
   return c;
 }
 /** any form of an address → '0:<64 hex>' (the masterchain: '-1:…'); null: it is none, or one of a test network */
-export function rawAddress(a: string | null | undefined): string | null {
-  const x = (a ?? '').trim();
+export function rawAddress(a: unknown): string | null {
+  const x = typeof a === 'string' ? a.trim() : '';
   if (/^(0|-1):[0-9a-fA-F]{64}$/.test(x)) return x.toLowerCase();
   if (!/^[A-Za-z0-9+/_-]{48}$/.test(x)) return null;
   let b: Uint8Array;

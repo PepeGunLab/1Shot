@@ -20,6 +20,9 @@ export type LocalErrorCode =
   /** a watch (`@pepegun/1shot/stream`) that is over was asked for something */ | 'closed';
 export type ErrorCode = ApiErrorCode | LocalErrorCode | (string & {});
 
+/** the words of whatever somebody has thrown: even of a thing that has none */
+export const worded = (x: unknown): string => { try { return String(x ?? ''); } catch { return 'something without words'; } };
+
 const AGAIN = new Set(['rate_limited', 'unavailable', 'network_error']), REQUOTE = new Set(['quote_moved', 'quote_expired', 'invalid_quote', 'price_moved']); // (and `unavailable` when the build did not pass the service's own last check)
 
 /** Everything this library throws. `code` says what happened, `reason` why in more detail, `retryable` and `requote` what helps. */

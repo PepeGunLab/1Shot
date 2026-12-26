@@ -36,7 +36,7 @@ func TestEveryCallAsTheContractHasIt(t *testing.T) {
 		case "balances":
 			return ok(object{GRAM: "12500000000", testCoin: nil})
 		}
-		return ok(object{"status": "ok"})
+		return ok(object{"status": "ok", "tokens": []any{}, "pools": []any{}, "address": testRaw})
 	})
 	var seen []ResponseInfo
 	shot := New(testKey, WithBaseURL(s.URL+"/"), WithOnResponse(func(r ResponseInfo) { seen = append(seen, r) }))
@@ -171,9 +171,9 @@ func TestAmountsAreJudgedBeforeAnythingIsAsked(t *testing.T) {
 func TestDecimals(t *testing.T) {
 	s := serve(t, func(c call, n int) reply {
 		if n > 1 {
-			return ok(object{"decimals": nil})
+			return ok(object{"address": testWallet, "decimals": nil})
 		}
-		return ok(object{"decimals": 6})
+		return ok(object{"address": testRaw, "decimals": 6})
 	})
 	shot := s.client()
 	for _, x := range []struct {
@@ -246,7 +246,7 @@ func TestFindToken(t *testing.T) {
 			return refuse(404, CodeNotFound, nil, nil)
 		}
 		if c.query.Get("search") == "nothing" {
-			list = nil
+			list = []any{}
 		}
 		return ok(object{"tokens": list})
 	})
@@ -433,7 +433,7 @@ func TestAnAnswerHasToFitItsQuestion(t *testing.T) {
 	}{
 		{object{"to": object{"asset": other}}, "another coin"}, {object{"to": object{"asset": GRAM}}, "another coin"}, {object{"side": "sell"}, "another coin"}, {object{"from": object{"asset": other}}, "another coin"},
 		{object{"wallet": other}, "another wallet"}, {object{"wallet": nil}, "another wallet"}, {object{"slippageBps": x.slippage + 1}, "another slippage"}, {object{"amountIn": more}, "more than the amount asked"},
-		{object{"amountIn": "900"}, "another amount"}, {object{"amountIn": "0", "warnings": []string{WarnAmountClamped}}, "another amount"}, {object{"amountIn": nil}, "another amount"},
+		{object{"amountIn": "900"}, "another amount"}, {object{"amountIn": "0", "warnings": []string{WarnAmountClamped}}, "another amount"}, {object{"amountIn": nil}, "an amount that is no whole number"}, {object{"amountOut": nil}, "an amount that is no whole number"}, {object{"minAmountOut": nil}, "an amount that is no whole number"}, {object{"fees": nil}, "an amount that is no whole number"},
 	} {
 		s := script{quotes: []reply{ok(quoteOf(lie.o))}}.serve(t)
 		_, err := s.client().Quote(ctx, ask)
@@ -488,7 +488,7 @@ func TestManyAtOnce(t *testing.T) {
 		if c.kind() == "quote" {
 			return reply{200, quoteOf(object{"to": object{"asset": testRaw}, "amountIn": c.query.Get("amount"), "amountOut": c.query.Get("amount"), "slippageBps": 100, "wallet": nil}), map[string]string{"RateLimit-Limit": "1000", "RateLimit-Remaining": "999", "RateLimit-Reset": "1"}, false, false}
 		}
-		return ok(object{"decimals": 6})
+		return ok(object{"address": testRaw, "decimals": 6})
 	})
 	shot := New("", WithBaseURL(s.URL)) // (on the real clock: one that is moved on by whoever waits runs away from those whose answers are still on their way)
 	var waited atomic.Int64

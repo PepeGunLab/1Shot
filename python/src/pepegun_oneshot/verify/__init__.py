@@ -6,6 +6,9 @@
     send(proof.transaction)                         # made anew of the checked parts alone
 
 ``swap()`` does this by itself.
+
+What it cannot prove is the price: ``amount_out`` and ``min_amount_out`` are the service's word, and our fee is a part of them on a sale. They are what ``confirm`` shows a person; who sells without looking compares
+``amount_out`` with a price of his own.
 """
 
 from __future__ import annotations
@@ -14,6 +17,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Optional, Union
 
+from .._fit import unsound
 from .._flow import AsyncTransport, Call, Driver, Flow, Transport
 from ..models import Build, Quote
 from ..transports import thread_transport, urllib_transport
@@ -48,21 +52,24 @@ def verify_flow(quote: Quote, transaction: "dict[str, Any]", reads: Any, *, wall
         buy, own = quote.side == "buy", raw_address(wallet or quote.wallet or "")
         if quote.wallet is not None and raw_address(quote.wallet) != own:
             return no("the quote was made for another wallet")
-        ours, theirs, least = quote.fees.platform_fee_nano, quote.fees.partner_fee_nano, quote.min_amount_out
-        # the GRAM of the swap: what goes in, or what was expected to come out (the least is that less the slippage and the fees)
-        gram = quote.amount_in if buy else (least + ours + theirs) * 10_000 // (10_000 - min(9_999, quote.slippage_bps))
+        ours, theirs, least, messages = quote.fees.platform_fee_nano, quote.fees.partner_fee_nano, quote.min_amount_out, transaction["messages"]
+        odd = unsound(quote, len(messages) - bool(ours) - bool(theirs))
+        if odd:
+            return no(f"the quote does not hold together: {odd}")
+        # the GRAM of the swap: what goes in, or what the person is told will come out, before the fees. (Not what would come out by the least amount and the slippage: with a large one that is any number)
+        gram = quote.amount_in if buy else quote.amount_out + ours + theirs
 
         def most(part: int, at_least: int) -> int:
             f = max(gram // part, at_least)
             return f + f // 100
 
-        if not 0 <= ours <= most(_FEE_PART, _FEE_MIN):
+        if ours > most(_FEE_PART, _FEE_MIN):
             return no("a larger fee than the service's")
-        if not 0 <= theirs <= most(_PARTNER_PART, 0):
+        if theirs > most(_PARTNER_PART, 0):
             return no("a larger partner's fee than one per cent")
         if theirs and not partner_fee_to:
             return no("a partner's fee, and nobody said whose: pass partner_fee_to")
-        messages, fees = transaction["messages"], []
+        fees = []
         if ours:
             i = len(messages) - (2 if theirs else 1)
             if i < 0:

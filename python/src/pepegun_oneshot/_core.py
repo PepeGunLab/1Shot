@@ -14,10 +14,11 @@ from urllib.parse import quote as _url
 from ._flow import Answer, Beside, Call, Flow, GivenAsync, Http, Sleep
 from ._line import Line, Room
 from .errors import OneShotError
-from .models import Build, Health, LatestSwaps, Me, PoolPage, Quote, Received, SwapResult, Token, TokenCheck, TokenPage, Track, Unlock, Venues, from_wire
+from ._fit import signable, unsound
+from .models import Build, Health, LatestSwaps, Me, PoolPage, Quote, Received, SwapResult, Token, TokenCheck, TokenPage, Track, Unlock, Venues, from_wire, track_of
 from .units import GRAM, GRAM_DECIMALS, amount_text, asset_of, name_of, parse_units, ticker_of, word_of
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BASE_URL = "https://api.pepegun.app"
 
 
@@ -65,17 +66,28 @@ def _signed(x: Any) -> "dict[str, str]":
         return {"boc": base64.b64encode(bytes(x)).decode()}
     if isinstance(x, str) and x:
         return {"hash": x} if re.fullmatch(r"[0-9a-fA-F]{64}", x) or len(x) == 44 else {"boc": x}
-    if isinstance(x, Mapping):
+    if isinstance(x, Mapping):  # (what cannot be read of it is left out: the swap is found by its own numbers as well)
         for k in ("boc", "hash"):
-            if x.get(k):
-                return {k: str(x[k])}
+            v = x.get(k)
+            if isinstance(v, str) and v:
+                return {k: v}
+            if k == "boc" and isinstance(v, (bytes, bytearray)):
+                return _signed(v)
     return {}
+
+
+def _words(e: BaseException) -> str:
+    """the words of an error, even of one that has none"""
+    try:
+        return str(e)
+    except Exception:  # noqa: BLE001 (a mistake in somebody's own __str__)
+        return ""
 
 
 def is_rejection(e: BaseException) -> bool:
     """A wallet's no, in the words of the wallets' libraries. An error of the network is none, whatever its words («request canceled», a timeout): nobody knows what happened then. Nor is a server's: «external message
     rejected by transaction» also comes when the very same message has already gone through."""
-    text = f"{type(e).__name__} {e}"
+    text = f"{type(e).__name__} {_words(e)}"
     if getattr(e, "code", None) == 300 or re.search("UserReject", text, re.I):
         return True
     if isinstance(e, (OSError, TimeoutError, EOFError)) or re.search(r"CancelledError|CanceledError|Timeout|external message|exit ?code", text, re.I):
@@ -154,7 +166,7 @@ def _net(q: Quote, received: "list[Received]") -> "list[Received]":
 
 def _yours(name: str, track_id: str, e: Exception) -> OneShotError:
     """a mistake in the caller's own function, after the signature: it stops the waiting, and must not hide which swap it was"""
-    return OneShotError("aborted", f"stopped by an error of your {name}: {type(e).__name__}: {e}", details={"track_id": track_id})
+    return OneShotError("aborted", f"stopped by an error of your {name}: {type(e).__name__}: {_words(e)}", details={"track_id": track_id})
 
 
 def _after(e: OneShotError, track_id: str) -> OneShotError:
@@ -173,10 +185,36 @@ def _unbuildable(q: Quote) -> OneShotError:
     return OneShotError("not_buildable", "this coin is only shown yet: its trades are not built here", details={"quote": q})
 
 
+def _elsewhere(location: Optional[str]) -> str:
+    """in whose hands a key would be then"""
+    m = re.match(r"(https?://[^/?#\s@]{1,200})(?:[/?#]|$)", location or "")
+    return f"the address answers with a redirect{' to ' + m.group(1) if m else ''}, and none is followed, so that a key stays where it was sent: look at base_url"
+
+
 def _proven(proof: Any) -> "dict[str, Any]":
     if not proof.ok:
         raise OneShotError("unverified", f"the transaction could not be checked, nobody answered about the chain: {proof.why}" if proof.unread else f"the transaction is not what was agreed: {proof.why}", details={"why": proof.why, "unread": proof.unread})
     return proof.transaction
+
+
+def _build_of(j: Any) -> Build:
+    b = from_wire(Build, j)
+    if not b.track_id or not signable(b.transaction):
+        raise ValueError("its transaction" if b.track_id else "its trackId")
+    return b
+
+
+def _unlock_of(j: Any) -> Unlock:
+    u = from_wire(Unlock, j)
+    if u.locked and not (u.track_id and signable(u.transaction)):
+        raise ValueError("locked, and nothing to open it with")
+    return u
+
+
+def _balances_of(j: "dict[str, Any]") -> "dict[str, Optional[int]]":
+    if not all(v is None or isinstance(v, str) and re.fullmatch(r"[0-9]{1,40}", v) for v in j.values()):
+        raise ValueError("an amount that is no whole number")
+    return {k: None if v is None else int(v) for k, v in j.items()}
 
 
 class Core:
@@ -264,7 +302,7 @@ class Core:
             a: Answer = yield Http(method, self.base + path, headers, text, self.timeout)
         except Exception as e:
             self._tell(ResponseInfo(kind, method, _pattern(path), 0, time.monotonic() - t0, attempt, None, None))
-            slow = isinstance(e, TimeoutError) or "timed out" in str(e).lower() or "timeout" in type(e).__name__.lower()
+            slow = isinstance(e, TimeoutError) or "timed out" in _words(e).lower() or "timeout" in type(e).__name__.lower()
             raise OneShotError("network_error", f"no answer within {self.timeout:g} s" if slow else f"no connection ({type(e).__name__})") from e
         finally:
             with self._gate:
@@ -272,7 +310,7 @@ class Core:
 
         def num(name: str) -> Optional[int]:
             v = a.headers.get(name)
-            return int(v) if v is not None and v.isdigit() else None
+            return int(v) if v is not None and re.fullmatch(r"[0-9]{1,15}", v) else None
 
         request_id, limit, remaining, reset = a.headers.get("x-request-id"), num("ratelimit-limit"), num("ratelimit-remaining"), num("ratelimit-reset")
         limits = Limits(limit, remaining, reset, time.time()) if limit is not None and remaining is not None and reset is not None else None
@@ -281,9 +319,11 @@ class Core:
             with self._gate:
                 line.hear(n, limits.limit, limits.remaining, limits.reset, time.monotonic())
         self._tell(ResponseInfo(kind, method, _pattern(path), a.status, time.monotonic() - t0, attempt, request_id, limits))
+        if 300 <= a.status < 400:
+            raise OneShotError("bad_response", _elsewhere(a.headers.get("location")), status=a.status, request_id=request_id)
         try:
             j = json.loads(a.text)
-        except ValueError:
+        except (ValueError, RecursionError):
             j = None
         if 200 <= a.status < 300:
             if not isinstance(j, dict):
@@ -293,19 +333,20 @@ class Core:
         if not isinstance(x, dict) or not isinstance(x.get("code"), str):
             code = "rate_limited" if a.status == 429 else "unavailable" if a.status in (502, 503, 504) else "bad_response"
             raise OneShotError(code, f"HTTP {a.status}, and not from the API itself", status=a.status, request_id=request_id, retry_after=retry_after)
-        details = x.get("details")
-        raise OneShotError(x["code"], str(x.get("message") or x["code"]), status=a.status, details=details if isinstance(details, dict) else None, request_id=x.get("requestId") or request_id, retry_after=retry_after)
+        details, said, theirs = x.get("details"), x.get("message"), x.get("requestId")
+        raise OneShotError(x["code"], said if isinstance(said, str) and said else x["code"], status=a.status, details=details if isinstance(details, dict) else None, request_id=theirs if isinstance(theirs, str) and theirs else request_id, retry_after=retry_after)
 
     def _tell(self, r: ResponseInfo) -> None:
         if self.on_response:
             self.on_response(r)
 
-    def _read(self, cls: Any, kind: str, method: str, path: str, body: "Optional[dict[str, Any]]" = None) -> Flow:
+    def _read(self, read: Any, kind: str, method: str, path: str, body: "Optional[dict[str, Any]]" = None) -> Flow:
+        """``read``: the dataclass of the answer, or what makes one of it. What cannot be read raises a ValueError that names it"""
         j = yield from self.ask(kind, method, path, body)
         try:
-            return from_wire(cls, j)
-        except (KeyError, TypeError, ValueError) as e:
-            raise OneShotError("bad_response", f"an answer that is not the API's: {e}") from e
+            return from_wire(read, j) if isinstance(read, type) else read(j)
+        except ValueError as e:
+            raise OneShotError("bad_response", f"an answer that is not the API's: {e}", status=200) from e
 
     # ── the calls of the contract ──
     def health(self) -> Flow:
@@ -334,7 +375,7 @@ class Core:
 
         if asset_of(t) == GRAM:
             return Token(address=GRAM, friendly=GRAM, symbol="GRAM", name="GRAM", decimals=GRAM_DECIMALS, gram_liquidity_nano=0, pool_count=0, check=TokenCheck("ok", 0, 0), symbol_rank=1, symbol_count=1, price_gram=1.0)
-        if not t.lstrip("$"):
+        if re.fullmatch(r"[$\s]*", t):
             raise OneShotError("invalid_request", "which coin? A ticker or an address", details={"field": "text"})
         if _is_address(t):
             try:
@@ -377,7 +418,7 @@ class Core:
             body["validForSeconds"] = valid_for_seconds
         if accept:
             body["accept"] = list(accept)
-        got: Build = yield from self._read(Build, "build", "POST", "/v1/swap/build", body)
+        got: Build = yield from self._read(_build_of, "build", "POST", "/v1/swap/build", body)
         other = "another wallet" if _raw(got.wallet.address) != _raw(own) else ""
         if not other and isinstance(quote, Quote):
             other = "another trade" if (got.side, got.amount_in) != (quote.side, quote.amount_in) else "less is promised" if got.min_amount_out < quote.min_amount_out else ""
@@ -391,19 +432,18 @@ class Core:
             body["externalBoc"] = signed["boc"]
         elif signed.get("hash"):
             body["messageHash"] = signed["hash"]
-        return self._read(Track, "track", "POST", "/v1/swap/track", body)
+        return self._read(track_of, "track", "POST", "/v1/swap/track", body)
 
     def balances(self, wallet: str, assets: Iterable[str]) -> Flow:
         asked = list(assets)
-        j = yield from self.ask("balances", "GET", f"/v1/wallets/{_url(_wallet(wallet), safe='')}/balances?assets={','.join(_url(a, safe='') for a in dict.fromkeys(map(asset_of, asked)))}")
-        got = {k: None if v is None else int(v) for k, v in j.items()}
+        got: "dict[str, Optional[int]]" = yield from self._read(_balances_of, "balances", "GET", f"/v1/wallets/{_url(_wallet(wallet), safe='')}/balances?assets={','.join(_url(a, safe='') for a in dict.fromkeys(map(asset_of, asked)))}")
         if GRAM in got:  # (under the very words it was asked with)
             gram = got.pop(GRAM)
             got.update({a: gram for a in asked if asset_of(a) == GRAM})
         return got
 
     def unlock_transaction(self, wallet: str, token: str) -> Flow:
-        return self._read(Unlock, "build", "POST", "/v1/swap/unlock", {"wallet": _wallet(wallet), "token": token})
+        return self._read(_unlock_of, "build", "POST", "/v1/swap/unlock", {"wallet": _wallet(wallet), "token": token})
 
     def me(self) -> Flow:
         return self._read(Me, "catalog", "GET", "/v1/me")
@@ -437,8 +477,11 @@ class Core:
                 raise _yours("on_status", track_id, e) from e
 
     def wait(self, swap: Union[Build, str], signed: "dict[str, str]", on_status: Optional[Callable[[Track], Any]], every: float, until: Optional[int] = None, heard: Optional[_Heard] = None) -> Flow:
-        track_id = swap if isinstance(swap, str) else swap.track_id
-        until = (until or (int(time.time()) + 600 if isinstance(swap, str) else swap.transaction["validUntil"])) + self.PATIENCE_S
+        track_id = swap if isinstance(swap, str) else getattr(swap, "track_id", None)
+        if not isinstance(track_id, str) or not track_id:
+            raise OneShotError("invalid_request", "which swap? wait(track_id), or the build itself", details={"field": "swap"})
+        ends = until or (None if isinstance(swap, str) else swap.transaction.get("validUntil"))
+        until = (ends if isinstance(ends, int) else int(time.time()) + 600) + self.PATIENCE_S
         bare = useless = not signed
         heard = heard or _Heard()
         while True:
@@ -458,6 +501,8 @@ class Core:
                     raise OneShotError("track_lost", "the end of this swap could not be learnt: look in the wallet", details={"track_id": track_id}) from e
                 if unread:
                     continue
+            except Exception as e:  # (not one of this library's: a mistake in the caller's own)
+                raise _yours("on_response", track_id, e) from e
             if t is not None:
                 until, bare = max(until, min(t.valid_until, int(time.time()) + 86_400) + self.PATIENCE_S), useless
                 yield from self._hear(t, heard, on_status, track_id)
@@ -499,6 +544,11 @@ class Core:
         def bounds(q: Quote) -> None:
             if not q.quote_id:
                 raise _unbuildable(q)
+            if q.min_amount_out == 0:
+                raise OneShotError("amount_too_small", "the least this swap promises is nothing: take more, or a smaller slippage", details={"quote": q})
+            odd = unsound(q, len(q.route.legs))
+            if odd:
+                raise OneShotError("bad_response", f"the quote does not hold together: {odd}", status=200, details={"quote": q})
             if q.price_impact_bps > far:
                 raise OneShotError("high_impact", f"this swap moves the price by {q.price_impact_bps / 100:g} %, more than {far / 100:g} %: take less, or pass max_impact_bps if it is meant", details={"quote": q, "max_impact_bps": far})
 
@@ -520,7 +570,9 @@ class Core:
                 if said is True:
                     pass
                 elif isinstance(said, (list, tuple, set, frozenset)):
-                    accepted.update(said)
+                    accepted.update(map(str, said))
+                elif said is not None and not isinstance(said, (bool, int, float, str, bytes)):
+                    raise OneShotError("invalid_request", f"confirm gives back True, or the list of risks a person has accepted: {type(said).__name__} says neither", details={"field": "confirm"})
                 else:
                     raise OneShotError("declined", "not confirmed", details={"quote": q})
             risks(q)

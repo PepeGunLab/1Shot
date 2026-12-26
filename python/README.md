@@ -131,15 +131,19 @@ A coin's ticker is a stranger's word. `name_of(coin)` gives it fit for a screen,
 ```python
 from pepegun_oneshot.verify import toncenter_reads, tonapi_reads
 
-reads = toncenter_reads(os.environ["TONCENTER_KEY"])       # make it once: it remembers what never changes
+reads = toncenter_reads(os.environ["TONCENTER_KEY"])       # make it once: it remembers for a while whose wallet is whose
 shot.swap(…, verify=reads)                                 # a service with many swaps: your own key or your own node
 ```
 
 By default three public servers in turn. Nobody answers → the swap is not signed (`unverified`, `details["unread"]`). `verify=False` switches it off.
 
+**Whom you trust with it.** The first of them that answers is believed. That a pool is a real one follows from its code and its address, so nobody can make one up; what it holds now, whose wallet is whose and how much a wallet holds is that one server's word. A false word lets a transaction pass only together with a service that lies to you in the same way. For more than that ask a node of your own: `reads` is an object with three short methods.
+
+**What it cannot see is the price.** `amount_out` and `min_amount_out` are our service's word, and on a sale our fee is a thousandth of them. A person sees the numbers in `confirm`; a program that sells by itself compares `quote.amount_out` there with a price of its own: one far too good is as wrong as one far too bad.
+
 ## Your own key signs
 
-`KeyWallet(words)` is W5; `version="v4r2"` for the older one (the same words have another address there: `mine.address`); `toncenter_key=…` or `endpoint=…` for your own access to the network. The words are checked: a typing mistake is an error, never another, empty wallet. It signs all messages of a swap in one, one swap after another; one object for one wallet. Any object with `address`, `max_messages` and `sign(transaction)` will do in its place.
+`KeyWallet(words)` is W5; `version="v4r2"` for the older one (the same words have another address there: `mine.address`); `toncenter_key=…` or `endpoint=…` for your own access to the network. The words are checked, each against TON's list: a typing mistake is an error that names the word by its number, never another, empty wallet. It signs all messages of a swap in one, one swap after another, from threads and from asyncio alike; one object for one wallet. Any object with `address`, `max_messages` and `sign(transaction)` will do in its place.
 
 Coins bought on **Blum's** launchpad are locked in the wallet that bought them: selling them answers `wallet_locked` until their owner has said once that they may leave it. `shot.unlock(coin, wallet=mine)` is that one word, checked before it is signed like everything else.
 
@@ -162,7 +166,7 @@ async with watch(shot, GRAM, coin, parse_gram("100"), on_error=trouble) as price
 
 ## The rest
 
-`tokens`, `all_tokens`, `token`, `tokens_by_address` (a wallet's coins at once, each with its price and picture: `worth_gram(units, coin)` says what a balance is worth), `pools`, `all_pools`, `venues` (what each exchange alone would give), `balances`, `latest_swaps`, `me` (your own key: its limits, its fee, how much it asked today), `health`. `OneShot(on_response=…)` hears every answer with its time and what is left of your limit. A program with a session of its own gives it, and one with many people at once should have one: `transport=aiohttp_transport(session)`, `httpx_transport(client)`, `requests_transport(session)`.
+`tokens`, `all_tokens`, `token`, `tokens_by_address` (a wallet's coins at once, each with its price and picture: `worth_gram(units, coin)` says what a balance is worth), `pools`, `all_pools`, `venues` (what each exchange alone would give), `balances`, `latest_swaps`, `me` (your own key: its limits, its fee, how much it asked today), `health`. `OneShot(on_response=…)` hears every answer with its time and what is left of your limit. A program with a session of its own gives it, and one with many people at once should have one: `transport=aiohttp_transport(session)`, `httpx_transport(client)`, `requests_transport(session)`. Your key goes to the address it was given for, and nowhere else: no request follows a redirect, one is told as `bad_response`. (A transport of your own has to keep to that.)
 
 **Fees.** 0.1 % of the GRAM in the swap, at least 0.01 GRAM, as one more message of the same transaction; it is in the quote: on top of what you pay in a purchase, already taken off `amount_out` in a sale. Your own fee, up to 1 %, is set on your key and paid straight to the wallet you made it with: pass that address as `partner_fee_to` so that the check knows whose it is.
 

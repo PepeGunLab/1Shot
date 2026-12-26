@@ -55,12 +55,12 @@ func newPublicReads(o ReadsOptions) Reads {
 	return &inTurn{sources: []source{gateway, center, api}}
 }
 
-// TonCenterReads asks TON Center with a key of your own, or any server that speaks its API v2. Keep what it gives: it remembers what never changes.
+// TonCenterReads asks TON Center with a key of your own, or any server that speaks its API v2. Keep what it gives: it remembers for a while whose wallet is whose.
 func TonCenterReads(o ReadsOptions) Reads {
 	return &inTurn{sources: []source{&tonCenter{Server: o.center()}}}
 }
 
-// TonAPIReads asks TON API with a token of your own. Keep what it gives: it remembers what never changes.
+// TonAPIReads asks TON API with a token of your own. Keep what it gives: it remembers for a while whose wallet is whose.
 func TonAPIReads(o ReadsOptions) Reads { return &inTurn{sources: []source{&tonAPI{o.api()}}} }
 
 func (o ReadsOptions) center() *server.Server {
@@ -111,11 +111,7 @@ func accountOf(state, code, data, balance string, decode func(string) ([]byte, e
 }
 
 func amountOf(text string) (*big.Int, error) {
-	n, ok := new(big.Int).SetString(text, 0)
-	if !ok || n.Sign() < 0 {
-		return nil, server.ErrForm
-	}
-	return n, nil
+	return server.Number(text)
 }
 
 // addressIn reads the address a bag of cells begins with.
@@ -359,14 +355,22 @@ func first[T any](ctx context.Context, order []source, enough int, ask func(cont
 	}
 }
 
-// inTurn asks several servers the same questions. Whose wallet is whose never changes, so that is asked once.
+// inTurn asks several servers the same questions. Whose wallet is whose is asked once in ten minutes: only a coin whose own code is changed names another one.
 type inTurn struct {
 	sources []source
 	turn    atomic.Uint32
 
 	mu      sync.Mutex
-	wallets map[[2]string]string
+	wallets map[[2]string]named
 }
+
+type named struct {
+	wallet string
+	at     time.Time
+}
+
+// namedLasts is how long that is remembered. (A test makes it shorter.)
+var namedLasts = 10 * time.Minute
 
 // order: the first server first, the others in turn, and the first once more at the end. With several of them it takes two to say that there is nothing; of one its own word is taken.
 func (r *inTurn) order() ([]source, int) {
@@ -395,11 +399,12 @@ func (r *inTurn) Account(ctx context.Context, address string) (*Account, error) 
 func (r *inTurn) WalletOf(ctx context.Context, master, owner string) (string, error) {
 	k := [2]string{master, owner}
 	r.mu.Lock()
-	w := r.wallets[k]
+	known := r.wallets[k]
 	r.mu.Unlock()
-	if w != "" {
-		return w, nil
+	if known.wallet != "" && time.Since(known.at) < namedLasts {
+		return known.wallet, nil
 	}
+	since := time.Now()
 	order, enough := r.order()
 	w, err := first(ctx, order, enough, func(ctx context.Context, s source) (string, error) { return s.WalletOf(ctx, master, owner) })
 	if errors.Is(err, server.ErrNothing) {
@@ -409,9 +414,9 @@ func (r *inTurn) WalletOf(ctx context.Context, master, owner string) (string, er
 	}
 	r.mu.Lock()
 	if len(r.wallets) > 5_000 || r.wallets == nil {
-		r.wallets = map[[2]string]string{}
+		r.wallets = map[[2]string]named{}
 	}
-	r.wallets[k] = w
+	r.wallets[k] = named{w, since}
 	r.mu.Unlock()
 	return w, nil
 }

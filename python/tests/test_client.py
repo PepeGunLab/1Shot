@@ -363,8 +363,8 @@ class TestSwap(Both):
         self.assertEqual(("price_moved", "q2", []), (r.code, r.details["quote"].quote_id, signed))
         # (whoever is asked again is told of the quote he saw last: the second screen must not look like the first)
         asked, said = [], []
-        first, second, third = quote(amountOut="200000000000"), quote(quoteId="q2", amountOut="160000000000", minAmountOut="1"), quote(quoteId="q3", amountOut="150000000000", minAmountOut="0")
-        r, _ = self.swap(Server(quote=[first, second, third], build=[moved, moved, build(minAmountOut="1")]), confirm=lambda q, b: asked.append((b and b.quote_id, q.quote_id)) or said.append(explain(q, "en", b)) or True)
+        first, second, third = quote(amountOut="200000000000", minAmountOut="194000000000"), quote(quoteId="q2", amountOut="160000000000", minAmountOut="155200000000"), quote(quoteId="q3", amountOut="150000000000", minAmountOut="145500000000")
+        r, _ = self.swap(Server(quote=[first, second, third], build=[moved, moved, build(minAmountOut="145500000000")]), confirm=lambda q, b: asked.append((b and b.quote_id, q.quote_id)) or said.append(explain(q, "en", b)) or True)
         self.assertEqual((True, [(None, "q1"), ("q1", "q2"), ("q2", "q3")]), (getattr(r, "ok", r), asked))
         self.assertEqual([[], "The price has changed: 160 X instead of 200 X.", "The price has changed: 150 X instead of 160 X."], [said[0]] + [x[0].replace("\u00a0", " ") for x in said[1:]])
         self.assertEqual("price_moved", self.swap(Server(), min_amount_out=int(ASK["minOut"]) + 1)[0].code)

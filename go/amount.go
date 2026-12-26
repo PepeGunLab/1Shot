@@ -76,7 +76,7 @@ func ParseUnits(s string, decimals int) (Amount, error) {
 		return bad("decimals are a whole number from 0 to 255, not %d", decimals)
 	}
 	units, part, _ := strings.Cut(strings.TrimSpace(s), ".")
-	if !whole(units) || part != "" && !whole(part) {
+	if len(units)+len(part) > 300 || !whole(units) || part != "" && !whole(part) {
 		return bad("not a plain decimal number: %.60q", s)
 	}
 	part = strings.TrimRight(part, "0")

@@ -18,10 +18,10 @@ export function parseUnits(amount: string | bigint, decimals: number): string {
   const d = places(decimals);
   if (typeof amount === 'bigint') return (amount * 10n ** BigInt(d)).toString();
   if (typeof amount !== 'string') return bad("an amount is a string: parseUnits('12.5', 9)");
-  const m = /^(\d+)(?:\.(\d*))?$/.exec(amount.trim());
-  if (!m) return bad(`not a plain decimal number: '${amount}'`);
+  const text = amount.trim(), m = text.length > 300 ? null : /^(\d+)(?:\.(\d*))?$/.exec(text), said = text.slice(0, 60);
+  if (!m) return bad(`not a plain decimal number: '${said}'`);
   const part = (m[2] ?? '').replace(/0+$/, '');
-  if (part.length > d) return bad(`'${amount}' has more than ${d} decimals`);
+  if (part.length > d) return bad(`'${said}' has more than ${d} decimals`);
   return (BigInt(m[1]) * 10n ** BigInt(d) + BigInt(part.padEnd(d, '0') || '0')).toString();
 }
 

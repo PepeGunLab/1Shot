@@ -1,6 +1,6 @@
 {
   "name": "@pepegun/1shot",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Swaps on TON at the best price over six exchanges at once: a quote, a transaction checked against the chain, and the end of it. Your wallet signs, nobody holds your coins.",
   "keywords": ["ton", "gram", "swap", "dex", "aggregator", "tonconnect", "jetton", "stonfi", "dedust", "1shot"],
   "homepage": "https://docs.pepegun.app/en/api",
@@ -26,7 +26,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "node --import tsx test/client-test.ts && node --import tsx test/verify-test.ts && node --import tsx test/reads-test.ts && node --import tsx test/answers-test.ts && node --import tsx test/words-test.ts && node --import tsx test/miniapp-test.ts && node --import tsx test/package-test.ts",
+    "test": "node --import tsx test/client-test.ts && node --import tsx test/verify-test.ts && node --import tsx test/reads-test.ts && node --import tsx test/odd-test.ts && node --import tsx test/redirects-test.ts && node --import tsx test/answers-test.ts && node --import tsx test/words-test.ts && node --import tsx test/miniapp-test.ts && node --import tsx test/package-test.ts",
     "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
   "peerDependencies": { "@ton/core": ">=0.60.0", "@ton/crypto": ">=3.2.0", "@ton/ton": ">=15.0.0" },

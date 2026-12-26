@@ -26,17 +26,15 @@ func cases(t testing.TB) []recorded.Case { t.Helper(); return record(t).Cases }
 
 // quoteFor is the quote a person saw before a recorded build.
 func quoteFor(c *recorded.Case) *Quote {
-	nine, cut, sum := 9, int(c.Ask.CutBps), new(big.Int)
+	nine, cut := 9, int(c.Ask.CutBps)
 	fees := []Amount{"0", "0"}
 	for i, f := range c.Ask.Fees {
 		fees[i] = Amount(f.Nano)
-		sum.Add(sum, recorded.Number(f.Nano))
 	}
 	coin, gram := AssetInfo{Asset: c.Ask.Master, Symbol: "X", Decimals: &nine, Check: &TokenCheck{Verdict: "ok", BuyTaxBps: &cut}}, AssetInfo{Asset: GRAM, Symbol: "GRAM", Decimals: &nine}
-	q := &Quote{QuoteID: "q", Side: Side(c.Ask.Side), Wallet: c.Ask.Wallet, From: gram, To: coin, AmountIn: Amount(c.Ask.AmountIn), MinAmountOut: Amount(c.Ask.MinOut), SlippageBps: int(c.Ask.SlippageBps), Fees: Fees{PlatformFeeNano: fees[0], PartnerFeeNano: fees[1]}}
+	q := &Quote{QuoteID: "q", Side: Side(c.Ask.Side), Wallet: c.Ask.Wallet, From: gram, To: coin, AmountIn: Amount(c.Ask.AmountIn), AmountOut: Amount(c.Quote.AmountOut), MinAmountOut: Amount(c.Quote.MinAmountOut), SlippageBps: int(c.Ask.SlippageBps), Fees: Fees{PlatformFeeNano: fees[0], PartnerFeeNano: fees[1]}}
 	if q.Side == SideSell {
 		q.From, q.To = coin, gram
-		q.MinAmountOut = AmountOf(new(big.Int).Sub(recorded.Number(c.Ask.MinOut), sum))
 	}
 	return q
 }
@@ -87,6 +85,49 @@ func TestVerifyWithTheQuotesOwnNumbers(t *testing.T) {
 	}
 	if honest < 101 || altered < 3552 {
 		t.Errorf("%d real builds pass and %d altered ones are refused: there should be 101 and 3552", honest, altered)
+	}
+}
+
+// The numbers of a quote alone: messages that do just what these say are refused all the same when they do not hold together, or when a fee is more than its part of what the person is shown.
+func TestTheNumbersOfAQuoteAlone(t *testing.T) {
+	b := record(t)
+	by := map[string]*recorded.Case{}
+	for i := range b.Cases {
+		by[b.Cases[i].Name] = &b.Cases[i]
+	}
+	sound, refused, fees := 0, 0, 0
+	for _, x := range b.Quotes {
+		c, why := by[x.Case], ""
+		p := paramsFor(t, c)
+		p.Build = transactionOf(t, x.Request)
+		all := map[string]json.RawMessage{}
+		text, _ := json.Marshal(p.Quote)
+		_ = json.Unmarshal(text, &all)
+		for k, v := range x.Quote {
+			all[k] = v
+		}
+		text, _ = json.Marshal(all)
+		if p.Quote = new(Quote); json.Unmarshal(text, p.Quote) != nil { // (numbers that are none do not even become a Quote)
+			why = "the quote does not hold together"
+		} else if v, err := Verify(ctx, p); err != nil {
+			var e *Error
+			if !errors.As(err, &e) || e.Code != CodeUnverified || v != nil {
+				t.Errorf("%s: %s: %v", x.Case, x.Name, err)
+				continue
+			}
+			why, _ = e.Details["why"].(string)
+		}
+		if (why == "") != (x.Why == "") || !strings.HasPrefix(why, x.Why) {
+			t.Errorf("%s: %s: %q, not %q", x.Case, x.Name, why, x.Why)
+		}
+		if why == "" {
+			sound++
+		} else if refused++; strings.Contains(why, "fee") {
+			fees++
+		}
+	}
+	if refused < 800 || fees < 288 || sound < 659 {
+		t.Errorf("%d refused, %d of them for the fee, %d pass: there should be more", refused, fees, sound)
 	}
 }
 

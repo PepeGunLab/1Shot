@@ -65,7 +65,7 @@ const end = await shot.wait(build, { boc, onStatus: (t) => console.log(t.status)
 
 **Which coin** a person means tells `shot.find('$dust')`: the one with exactly this ticker, the deepest of them, or the one at this address; never one that is only like it. Anybody may give a coin any ticker: show `coin.friendly` too. `GRAM` and `TON` are understood wherever a coin is asked for.
 
-**`minAmountOut`** is the promise: the exchange pays at least that or gives the input back. `swap()` never takes a worse one silently; pass `confirm: (quote) => …` to ask the person again. The first quote's price is the service's word, and no check can judge it: a program that nobody watches should hold a floor of its own, `minAmountOut`.
+**`minAmountOut`** is the promise: the exchange pays at least that or gives the input back. `swap()` never takes a worse one silently; pass `confirm: (quote) => …` to ask the person again: `true` or `{ accept: quote.mustAccept }` is a yes. The first quote's price is the service's word, and no check can judge it: a program that nobody watches should hold a floor of its own, `minAmountOut`.
 
 **`maxImpactBps`**: how far a swap may move the price. Without `confirm` nobody looks at the quote, so more than 1500 (15 %) is refused with `high_impact` unless you allow it.
 
@@ -144,6 +144,10 @@ await shot.swap({ …, verify: toncenterReads({ apiKey }) });   // a service wit
 
 By default three public servers in turn. Nobody answers → the swap is not signed (`unverified`, `details.unread`). `verify: false` switches it off.
 
+**Whom you trust with it.** The first of them that answers is believed. That a pool is a real one follows from its code and its address, so nobody can make one up; what it holds now, whose wallet is whose and how much a wallet holds is that one server's word. A false word lets a transaction pass only together with a service that lies to you in the same way. For more than that ask a node of your own: `Reads` is three short questions.
+
+**What it cannot see is the price.** `amountOut` and `minAmountOut` are our service's word, and on a sale our fee is a thousandth of them. A person sees the numbers in `confirm`; a program that sells by itself compares `quote.amountOut` there with a price of its own: one far too good is as wrong as one far too bad.
+
 ## Your own key signs
 
 For a bot or a service (`npm i @ton/core @ton/ton @ton/crypto`):
@@ -155,7 +159,7 @@ const mine = await keyWallet({ words: process.env.WALLET_WORDS! });  // the 24 w
 await shot.swap({ from: GRAM, to: coin, amount: parseGram('10'), ...mine });
 ```
 
-It signs all messages in one, one swap after another. The words are checked: a typing mistake is an error, never another, empty wallet. `version: 'v4r2'` for the older wallet (the same words have another address there: `mine.wallet`), `toncenterKey` or `endpoint` for your own access to the network. A wallet of another kind, or a key that is not kept as words: `keyWallet({ contract, secretKey, client })` with those of `@ton/ton`. [examples/own-key.ts](examples/own-key.ts)
+It signs all messages in one, one swap after another. The words are checked, each against TON's list: a typing mistake is an error that names the word by its number, never another, empty wallet. `version: 'v4r2'` for the older wallet (the same words have another address there: `mine.wallet`), `toncenterKey` or `endpoint` for your own access to the network. A wallet of another kind, or a key that is not kept as words: `keyWallet({ contract, secretKey, client })` with those of `@ton/ton`. [examples/own-key.ts](examples/own-key.ts)
 
 Coins bought on **Blum's** launchpad are locked in the wallet that bought them: selling them answers `wallet_locked` until their owner has said once that they may leave it. `await shot.unlock({ token, ...mine })` is that one word, checked before it is signed like everything else.
 
@@ -178,7 +182,7 @@ Node 22 and newer have a WebSocket; for an older one `npm i ws` and pass its `We
 
 ## The rest
 
-`tokens`, `allTokens`, `token`, `tokensByAddress` (a wallet's coins at once, each with its price and picture: `worthGram(units, coin)` says what a balance is worth), `pools`, `allPools`, `venues` (what each exchange alone would give), `balances`, `latestSwaps`, `me` (your own key: its limits, its fee, how much it asked today), `health`. Every method takes `{ signal }`. `new OneShot({ onResponse })` hears every answer with its time and what is left of your limit.
+`tokens`, `allTokens`, `token`, `tokensByAddress` (a wallet's coins at once, each with its price and picture: `worthGram(units, coin)` says what a balance is worth), `pools`, `allPools`, `venues` (what each exchange alone would give), `balances`, `latestSwaps`, `me` (your own key: its limits, its fee, how much it asked today), `health`. Every method takes `{ signal }`. `new OneShot({ onResponse })` hears every answer with its time and what is left of your limit. Your key goes to the address it was given for, and nowhere else: no request follows a redirect, one is told as `bad_response`. (A `fetch` of your own gets `redirect: 'manual'` and has to keep to it.)
 
 **Fees.** 0.1 % of the GRAM in the swap, at least 0.01 GRAM, as one more message of the same transaction; it is in the quote: on top of what you pay in a purchase, already taken off `amountOut` in a sale. Your own fee, up to 1 %, is set on your key and paid straight to the wallet you made it with: pass that address as `partnerFeeTo` so that the check knows whose it is.
 

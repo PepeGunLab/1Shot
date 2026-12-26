@@ -68,7 +68,11 @@ func TestBlumsCoinsAreUnlockedFirst(t *testing.T) {
 			}{}) || a.Wallets != nil {
 				continue
 			}
-			if _, signed, err = try(unlockOf(t, object{"locked": true, "transaction": a.Request, "trackId": "u1"}, StatusSuccess), nil); codeOf(err) != CodeUnverified || signed != nil {
+			want := CodeUnverified
+			if a.Name == "no message" {
+				want = CodeBadResponse // (it is not even the form of a transaction)
+			}
+			if _, signed, err = try(unlockOf(t, object{"locked": true, "transaction": a.Request, "trackId": "u1"}, StatusSuccess), nil); codeOf(err) != want || signed != nil {
 				t.Errorf("%s: %s: %v, %d signed", c.Name, a.Name, err, len(signed))
 			}
 		}

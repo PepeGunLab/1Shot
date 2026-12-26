@@ -92,8 +92,8 @@ const (
 //	}
 //	// sign v.Transaction, not build.Transaction
 //
-// What the quote itself says is not judged here: whether its price is good, and how far the swap moves the price. The parts of a split may stand apart as far as that, so look at [Quote.PriceImpactBps] when you call
-// Verify yourself.
+// What it cannot prove is the price: AmountOut and MinAmountOut are the service's word, and its fee is a part of them on a sale. They are what [SwapParams.Confirm] shows a person; who sells without looking compares
+// AmountOut with a price of his own. Nor does it judge how far the swap moves the price: the parts of a split may stand apart as far as the quote says, so look at [Quote.PriceImpactBps] when you call Verify yourself.
 //
 // [Client.Swap] does all this, and holds the impact to [SwapParams.MaxImpactBps]. The error has the [Code] unverified and says why in Details["why"].
 func Verify(ctx context.Context, p VerifyParams) (*Verified, error) {
@@ -121,18 +121,28 @@ func Verify(ctx context.Context, p VerifyParams) (*Verified, error) {
 	if q.Wallet != "" && !sameAddress(q.Wallet, wallet) {
 		return nil, no("the quote was made for another wallet", nil)
 	}
-	in, least, ours, theirs := q.AmountIn.Int(), q.MinAmountOut.Int(), q.Fees.PlatformFeeNano.Int(), q.Fees.PartnerFeeNano.Int()
-	if in == nil || least == nil || ours == nil || theirs == nil || ours.Sign() < 0 || theirs.Sign() < 0 || q.Side != SideBuy && q.Side != SideSell || q.SlippageBps < 0 || q.SlippageBps > 10_000 {
+	in, out, least, ours, theirs := q.AmountIn.Int(), q.AmountOut.Int(), q.MinAmountOut.Int(), q.Fees.PlatformFeeNano.Int(), q.Fees.PartnerFeeNano.Int()
+	t := &p.Build.Transaction
+	parts := len(t.Messages)
+	for _, fee := range []*big.Int{ours, theirs} {
+		if fee != nil && fee.Sign() > 0 {
+			parts--
+		}
+	}
+	if odd := unsound(q, parts); odd != "" {
+		return nil, no("the quote does not hold together: "+odd, nil)
+	}
+	if q.Side != SideBuy && q.Side != SideSell {
 		return nil, no("the quote does not say what was agreed", nil)
 	}
 	ask := check.Ask{Sell: q.Side == SideSell, Wallet: wallet, AmountIn: in, MinOut: least, SlippageBps: int64(q.SlippageBps), ImpactBps: int64(q.PriceImpactBps), MaxMessages: p.MaxMessages, Now: p.Now.Unix()}
 	coin := q.To
-	grams := in // the GRAM of the swap: what goes in, or what was expected to come out: the least is that less the slippage and the fees
+	// the GRAM of the swap: what goes in, or what the person is told will come out, before the fees. (Not what would come out by the least amount and the slippage: with a large one that is any number)
+	grams := in
 	if ask.Sell {
 		coin = q.From
-		ask.MinOut = new(big.Int).Add(least, new(big.Int).Add(ours, theirs))
-		grams = new(big.Int).Mul(ask.MinOut, big.NewInt(10_000))
-		grams.Quo(grams, big.NewInt(int64(10_000-min(9_999, q.SlippageBps))))
+		fees := new(big.Int).Add(ours, theirs)
+		ask.MinOut, grams = new(big.Int).Add(least, fees), new(big.Int).Add(out, fees)
 	} else if coin.Check != nil && coin.Check.BuyTaxBps != nil {
 		ask.CutBps = int64(*coin.Check.BuyTaxBps)
 	}
@@ -152,7 +162,6 @@ func Verify(ctx context.Context, p VerifyParams) (*Verified, error) {
 	if theirs.Cmp(atMost(partnerPart, 0)) > 0 {
 		return nil, no("a larger partner's fee than one per cent", nil)
 	}
-	t := &p.Build.Transaction
 	if ours.Sign() > 0 { // (its address is the message's own word: what it may take is what was just judged)
 		i := len(t.Messages) - 1
 		if theirs.Sign() > 0 {
@@ -187,6 +196,39 @@ func Verify(ctx context.Context, p VerifyParams) (*Verified, error) {
 		v.Legs = append(v.Legs, VerifiedLeg{Exchange: l.Exchange, Venue: l.Venue, Pool: l.Pool, Hub: l.Hub, AmountIn: AmountOf(l.AmountIn), Min: AmountOf(l.Min), GasNano: AmountOf(l.Gas), QueryID: strconv.FormatUint(l.QueryID, 10), Deadline: int64(min(l.DeadlineAt, math.MaxInt64))})
 	}
 	return v, nil
+}
+
+// unsound: what is wrong with a quote's own numbers; "" when they hold together. The exchanges are asked for its least amount, so a small one beside a small slippage would be a guard that is not there: it is something, not
+// above what is expected, and not lower than the slippage allows. On a sale the fees are looked at together with it, for the slippage is taken off before them. parts: how many the swap is made of, each rounded down by
+// itself (two units of room for each, and a hundredth of a per cent of the whole).
+func unsound(q *Quote, parts int) string {
+	for _, a := range []Amount{q.AmountIn, q.AmountOut, q.MinAmountOut, q.Fees.PlatformFeeNano, q.Fees.PartnerFeeNano} {
+		if len(a) > 40 || !whole(string(a)) {
+			return "an amount that is no whole number"
+		}
+	}
+	if q.SlippageBps < 1 || q.SlippageBps > 10_000 {
+		return "a slippage that is none"
+	}
+	fees := new(big.Int)
+	if q.Side == SideSell {
+		fees.Add(q.Fees.PlatformFeeNano.Int(), q.Fees.PartnerFeeNano.Int())
+	}
+	out, least := new(big.Int).Add(q.AmountOut.Int(), fees), new(big.Int).Add(q.MinAmountOut.Int(), fees)
+	if least.Cmp(fees) == 0 {
+		return "it promises nothing"
+	}
+	if least.Cmp(out) > 0 {
+		return "it promises more than it expects"
+	}
+	tenThousand := big.NewInt(10_000)
+	floor := new(big.Int).Mul(out, big.NewInt(int64(10_000-q.SlippageBps)))
+	floor.Quo(floor, tenThousand)
+	room := new(big.Int).Quo(floor, tenThousand)
+	if room.Add(room, big.NewInt(int64(2*max(1, parts)))).Add(room, least).Cmp(floor) < 0 {
+		return "it promises less than its slippage allows"
+	}
+	return ""
 }
 
 // VerifyUnlockParams is a transaction that opens a wallet with coins from Blum's launchpad, and what it has to be. Reads and Now are as in [VerifyParams].

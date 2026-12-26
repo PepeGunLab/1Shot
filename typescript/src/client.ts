@@ -1,17 +1,18 @@
 import { rawAddress } from './address.js';
-import { known, names, trade, walletOf } from './asked.js';
+import { known, names, refuse, trade, walletOf } from './asked.js';
 import { unlike, whole } from './fit.js';
 import { OneShotError } from './errors.js';
 import { Line, Room } from './line.js';
+import { balancesOf, buildOf, isObject, poolsOf, quoteOf, tokenOf, tokensOf, trackOf, unlockOf } from './shape.js';
 import { runSwap, runUnlock, runWait, type SwapParams, type UnlockParams, type UnlockResult, type SwapResult, type WaitOptions } from './swap.js';
 import { amountText, assetOf, GRAM, GRAM_DECIMALS, isAddress, nameOf, parseUnits, tickerOf, wordOf } from './units.js';
 import type { Balances, Build, BuildOptions, Health, LatestSwaps, Me, Pool, PoolPage, PoolsParams, Quote, QuoteParams, Signed, Token, TokenPage, TokensParams, Track, Unlock, Venues, VenuesParams } from './types.js';
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.0.1';
 export const BASE_URL = 'https://api.pepegun.app';
 
-export interface FetchInit { method: string; headers: Record<string, string>; body?: string; signal?: AbortSignal }
-export interface FetchAnswer { status: number; headers: { get(name: string): string | null }; text(): Promise<string> }
+export interface FetchInit { method: string; headers: Record<string, string>; body?: string; signal?: AbortSignal; /** a redirect is not followed, so that a key stays where it was sent: a fetch of your own has to keep to it */ redirect?: 'manual' }
+export interface FetchAnswer { status: number; headers: { get(name: string): string | null }; text(): Promise<string>; redirected?: boolean }
 export type FetchLike = (url: string, init: FetchInit) => Promise<FetchAnswer>;
 
 /** what the server said of a request's allowance, `at` (ms, this machine's clock): `limit` in a row, `remaining` of them left, all of them again after `reset` seconds */
@@ -53,7 +54,13 @@ function query(p: Record<string, string | number | boolean | undefined>): string
   return l.length ? `?${l.join('&')}` : '';
 }
 const pattern = (path: string): string => path.replace(/\?.*$/, '').replace(/^(\/v1\/(?:tokens|wallets)\/)[^/]+/, '$1{address}');
-const inBrowser = (): boolean => typeof (globalThis as { window?: unknown }).window !== 'undefined' && typeof (globalThis as { document?: unknown }).document !== 'undefined';
+/** a page, or a worker of one: every browser calls itself Mozilla. (Servers have workers as well, Cloudflare's and Deno's, and those have names of their own) */
+const inBrowser = (): boolean => {
+  const g = globalThis as { window?: unknown; document?: unknown; WorkerGlobalScope?: unknown; navigator?: { userAgent?: unknown } };
+  return (typeof g.window !== 'undefined' && typeof g.document !== 'undefined') || (typeof g.WorkerGlobalScope === 'function' && /^Mozilla\//.test(String(g.navigator?.userAgent ?? '')));
+};
+/** in whose hands a key would be then */
+const elsewhere = (location: string | null): string => { let to = ''; try { const u = new URL(location ?? ''); if (/^https?:$/.test(u.protocol)) to = ` to ${u.origin}`; } catch { /* a path, or nothing */ } return `the address answers with a redirect${to}, and none is followed, so that a key stays where it was sent: look at \`baseUrl\``; };
 /** waits, and throws the moment `signal` says stop */
 export function pause(ms: number, signal?: AbortSignal): Promise<void> {
   return new Promise((ok, no) => {
@@ -101,12 +108,12 @@ export class OneShot {
   health(o?: RequestOptions): Promise<Health> { return this.#ask('health', 'GET', '/v1/health', undefined, o); }
 
   /** coins with a market, the deepest first; `search` takes a ticker, a name, an address or a link with one */
-  tokens(p: TokensParams = {}, o?: RequestOptions): Promise<TokenPage> { return this.#ask('catalog', 'GET', `/v1/tokens${query({ search: p.search, limit: p.limit, cursor: p.cursor })}`, undefined, o); }
+  tokens(p: TokensParams = {}, o?: RequestOptions): Promise<TokenPage> { return this.#ask('catalog', 'GET', `/v1/tokens${query({ search: p.search, limit: p.limit, cursor: p.cursor })}`, undefined, o, tokensOf); }
   /** all of them, page after page: `for await (const t of shot.allTokens({ search: 'pepe' }))` */
   async *allTokens(p: Omit<TokensParams, 'cursor'> = {}, o?: RequestOptions): AsyncGenerator<Token, void, undefined> {
     for (let cursor: string | undefined; ;) { const x = await this.tokens({ limit: 100, ...p, cursor }, o); yield* x.tokens; if (!x.nextCursor) return; cursor = x.nextCursor; }
   }
-  token(address: string, o?: RequestOptions): Promise<Token> { return this.#ask('catalog', 'GET', `/v1/tokens/${e(address)}`, undefined, o); }
+  token(address: string, o?: RequestOptions): Promise<Token> { return this.#ask('catalog', 'GET', `/v1/tokens/${e(address)}`, undefined, o, tokenOf); }
   /**
    * The coins at these addresses: a wallet's coins with their prices in one question (`worthGram` says what a balance is worth). Find each by its `address`: they come in the service's own order, and one that is not among them has
    * no market that a swap could use.
@@ -114,7 +121,7 @@ export class OneShot {
    */
   async tokensByAddress(addresses: readonly string[], o?: RequestOptions): Promise<TokenPage> {
     const all: TokenPage = { tokens: [], nextCursor: null, gramUsd: null };
-    for (let i = 0; i < addresses.length; i += 100) { const x = await this.#ask<TokenPage>('catalog', 'GET', `/v1/tokens${query({ addresses: addresses.slice(i, i + 100).join(',') })}`, undefined, o); all.tokens.push(...x.tokens); all.gramUsd = x.gramUsd; }
+    for (let i = 0; i < addresses.length; i += 100) { const x = await this.#ask('catalog', 'GET', `/v1/tokens${query({ addresses: addresses.slice(i, i + 100).join(',') })}`, undefined, o, tokensOf); all.tokens.push(...x.tokens); all.gramUsd = x.gramUsd; }
     return all;
   }
   /**
@@ -124,7 +131,7 @@ export class OneShot {
   async find(text: string, o?: RequestOptions): Promise<Token> {
     const t = String(text).trim(), none = (close: string[]): OneShotError => new OneShotError({ code: 'unknown_token', message: `there is no token ${wordOf(t)}${close.length ? `; close ones: ${close.map((s) => nameOf({ symbol: s })).join(', ')}` : ''}`, details: { text: t, close } });
     if (assetOf(t) === GRAM) return { address: GRAM, friendly: GRAM, symbol: 'GRAM', name: 'GRAM', decimals: GRAM_DECIMALS, gramLiquidityNano: '0', poolCount: 0, check: { verdict: 'ok', buyTaxBps: 0, sellTaxBps: 0 }, priceGram: 1, supply: null, image: null, symbolRank: 1, symbolCount: 1, imitates: null, flags: { mintable: null, adminRevoked: null, walletStandard: null } };
-    if (!t.replace(/^\$/, '')) throw new OneShotError({ code: 'invalid_request', message: 'which coin? A ticker or an address', details: { field: 'text' } });
+    if (/^[$\s]*$/.test(t)) refuse('text', 'which coin? A ticker or an address');
     if (isAddress(t)) return this.token(t, o).catch((x: unknown) => { throw x instanceof OneShotError && x.code === 'not_found' ? none([]) : x; });
     const l = (await this.tokens({ search: t.replace(/^\$/, ''), limit: 20 }, o)).tokens, hit = l.find((x) => tickerOf(x.symbol) === tickerOf(t));
     if (!hit) throw none([...new Set(l.map((x) => x.symbol).filter((x): x is string => !!x))].slice(0, 5));
@@ -132,14 +139,14 @@ export class OneShot {
   }
 
   /** pools with their reserves and fees, the deepest first (with a key only) */
-  pools(p: PoolsParams = {}, o?: RequestOptions): Promise<PoolPage> { return this.#ask('catalog', 'GET', `/v1/pools${query({ token: p.token, dex: p.dex, limit: p.limit, cursor: p.cursor })}`, undefined, o); }
+  pools(p: PoolsParams = {}, o?: RequestOptions): Promise<PoolPage> { return this.#ask('catalog', 'GET', `/v1/pools${query({ token: p.token, dex: p.dex, limit: p.limit, cursor: p.cursor })}`, undefined, o, poolsOf); }
   async *allPools(p: Omit<PoolsParams, 'cursor'> = {}, o?: RequestOptions): AsyncGenerator<Pool, void, undefined> {
     for (let cursor: string | undefined; ;) { const x = await this.pools({ limit: 100, ...p, cursor }, o); yield* x.pools; if (!x.nextCursor) return; cursor = x.nextCursor; }
   }
 
   /** the best route for this very amount, over all exchanges at once. With `wallet` it can be built from for about half a minute */
   async quote(asked: QuoteParams, o?: RequestOptions): Promise<Quote> {
-    const p = trade('quote()', asked), q = await this.#ask<Quote>('quote', 'GET', `/v1/quote${query({ from: p.from, to: p.to, amount: p.amount, slippageBps: p.slippageBps, wallet: p.wallet, exclude: p.exclude?.join(','), direct: p.direct ? true : undefined, maxMessages: p.maxMessages })}`, undefined, o);
+    const p = trade('quote()', asked), q = await this.#ask('quote', 'GET', `/v1/quote${query({ from: p.from, to: p.to, amount: p.amount, slippageBps: p.slippageBps, wallet: p.wallet, exclude: p.exclude?.join(','), direct: p.direct ? true : undefined, maxMessages: p.maxMessages })}`, undefined, o, quoteOf);
     const other = unlike(q, p);
     if (other) throw new OneShotError({ code: 'bad_response', status: 200, message: `the quote is not the one asked for: ${other}`, details: { quote: q } });
     return q;
@@ -150,10 +157,11 @@ export class OneShot {
   /** the transaction for a quote: `transaction` is what TonConnect's `sendTransaction` takes. It never promises less than the quote did */
   async build(quote: Quote | string, p: BuildOptions = {}, o?: RequestOptions): Promise<Build> {
     known('build()', p, BUILD);
+    if (quote === null || quote === undefined || (typeof quote !== 'string' && quote.quoteId && !(whole(quote.amountIn) && whole(quote.minAmountOut)))) refuse('quote', 'a build of which quote? One that `quote()` gave, or its `quoteId`');
     const quoteId = typeof quote === 'string' ? quote : quote.quoteId, wallet = p.wallet ?? (typeof quote === 'string' ? undefined : quote.wallet ?? undefined);
     if (!quoteId) throw new OneShotError({ code: 'not_buildable', message: typeof quote !== 'string' && quote.wallet ? 'this coin is only shown yet: its trades are not built here' : 'this quote was made without `wallet`, for showing alone: ask again with it', details: { warnings: typeof quote === 'string' ? [] : quote.warnings } });
-    const b = await this.#ask<Build>('build', 'POST', '/v1/swap/build', { quoteId, wallet: walletOf(wallet), ...(p.validForSeconds !== undefined ? { validForSeconds: p.validForSeconds } : {}), ...(p.accept?.length ? { accept: [...p.accept] } : {}) }, o);
-    const other = rawAddress(b.wallet?.address) !== rawAddress(wallet) ? 'another wallet' : !whole(b.amountIn) || !whole(b.minAmountOut) ? 'an amount that is no whole number' : typeof quote === 'string' ? '' : b.side !== quote.side || b.amountIn !== quote.amountIn ? 'another trade' : BigInt(b.minAmountOut) < BigInt(quote.minAmountOut) ? 'less is promised' : '';
+    const b = await this.#ask('build', 'POST', '/v1/swap/build', { quoteId, wallet: walletOf(wallet), ...(p.validForSeconds !== undefined ? { validForSeconds: p.validForSeconds } : {}), ...(p.accept?.length ? { accept: [...p.accept] } : {}) }, o, buildOf);
+    const other = rawAddress(b.wallet.address) !== rawAddress(wallet) ? 'another wallet' : !whole(b.amountIn) || !whole(b.minAmountOut) ? 'an amount that is no whole number' : typeof quote === 'string' ? '' : b.side !== quote.side || b.amountIn !== quote.amountIn ? 'another trade' : BigInt(b.minAmountOut) < BigInt(quote.minAmountOut) ? 'less is promised' : '';
     if (other) throw new OneShotError({ code: 'bad_response', status: 200, message: `the build is not the quote's: ${other}` });
     return b;
   }
@@ -161,7 +169,7 @@ export class OneShot {
   /** what became of a swap, as the chain tells it now. `signed`: what the wallet gave back, if it did */
   async track(swap: Build | string, signed: Signed = {}, o?: RequestOptions): Promise<Track> {
     const trackId = typeof swap === 'string' ? swap : swap.trackId;
-    return this.#ask('track', 'POST', '/v1/swap/track', { trackId, ...(signed.boc ? { externalBoc: signed.boc } : signed.hash ? { messageHash: signed.hash } : {}) }, o);
+    return this.#ask('track', 'POST', '/v1/swap/track', { trackId, ...(signed.boc ? { externalBoc: signed.boc } : signed.hash ? { messageHash: signed.hash } : {}) }, o, trackOf);
   }
   /** asks until the end: `await shot.wait(build, { boc })`. Also for a swap signed before your program was started anew: `shot.wait(trackId)` */
   wait(swap: Build | string, o: WaitOptions = {}): Promise<Track> { return runWait(this, swap, o); }
@@ -173,14 +181,14 @@ export class OneShot {
    *  asked for, checked against the chain, signed, followed to its end. null: nothing was locked */
   unlock(p: UnlockParams): Promise<UnlockResult | null> { return runUnlock(this, p); }
   /** … and only the transaction for it */
-  async unlockTransaction(wallet: string, token: string, o?: RequestOptions): Promise<Unlock> { return this.#ask('build', 'POST', '/v1/swap/unlock', { wallet: walletOf(wallet), token }, o); }
+  async unlockTransaction(wallet: string, token: string, o?: RequestOptions): Promise<Unlock> { return this.#ask('build', 'POST', '/v1/swap/unlock', { wallet: walletOf(wallet), token }, o, unlockOf); }
 
   /** about your own key: how often it may ask, which fees its swaps carry, how much it asked today */
   me(o?: RequestOptions): Promise<Me> { return this.#ask('catalog', 'GET', '/v1/me', undefined, o); }
 
   /** up to five balances of a wallet, read from the chain now */
   async balances(wallet: string, assets: readonly string[], o?: RequestOptions): Promise<Balances> {
-    const b = await this.#ask<Balances>('balances', 'GET', `/v1/wallets/${e(walletOf(wallet))}/balances?assets=${[...new Set(assets.map(assetOf))].map(e).join(',')}`, undefined, o);
+    const b = await this.#ask('balances', 'GET', `/v1/wallets/${e(walletOf(wallet))}/balances?assets=${[...new Set(assets.map(assetOf))].map(e).join(',')}`, undefined, o, balancesOf);
     if (!(GRAM in b)) return b;
     const { [GRAM]: gram, ...rest } = b; // (GRAM under the very words it was asked with)
     return { ...rest, ...Object.fromEntries(assets.filter((a) => assetOf(a) === GRAM).map((a) => [a, gram!])) };
@@ -194,7 +202,7 @@ export class OneShot {
     const known = this.#decimals.get(asset);
     if (known !== undefined) return known;
     const d = (await this.token(asset, o)).decimals;
-    if (d === null) throw new OneShotError({ code: 'not_found', message: 'nobody knows how many decimals this coin has: name the amount in its smallest unit', details: { asset } });
+    if (d === null || d === undefined) throw new OneShotError({ code: 'not_found', message: 'nobody knows how many decimals this coin has: name the amount in its smallest unit', details: { asset } });
     this.#decimals.set(asset, d);
     return d;
   }
@@ -207,7 +215,8 @@ export class OneShot {
   /** the stream's opening (stream.ts): where, and with what */
   openStream(): { url: string; headers: Record<string, string> } { return { url: `${this.#base.replace(/^http/, 'ws')}/v1/stream`, headers: this.#key ? { authorization: `Bearer ${this.#key}` } : {} }; }
 
-  async #ask<T>(kind: RequestKind, method: 'GET' | 'POST', path: string, body: unknown, o?: RequestOptions): Promise<T> {
+  /** `read`: what of the answer has to be there, and as what (shape.ts); a word of it: what is not */
+  async #ask<T>(kind: RequestKind, method: 'GET' | 'POST', path: string, body: unknown, o?: RequestOptions, read?: (x: T) => T | string): Promise<T> {
     const headers: Record<string, string> = { accept: 'application/json' };
     if (this.#key && kind !== 'health') headers.authorization = `Bearer ${this.#key}`;
     if (body !== undefined) headers['content-type'] = 'application/json';
@@ -217,9 +226,10 @@ export class OneShot {
     try {
       for (let attempt = 0; ; attempt++) {
         const n = await this.#turn(line, me, since, refusal, o?.signal);
-        try { return await this.#once<T>(kind, method, path, headers, text, attempt, line, n, o?.signal); }
+        try { return await this.#once<T>(kind, method, path, headers, text, attempt, line, n, o?.signal, read); }
         catch (x) {
-          const err = x as OneShotError, busy = err.code === 'unavailable' && err.reason === 'busy';
+          if (!(x instanceof OneShotError)) throw x; // (a mistake in the caller's own `onResponse`)
+          const err = x, busy = err.code === 'unavailable' && err.reason === 'busy';
           if (err.code === 'rate_limited' || busy) { // (too many: the line waits, and this one goes first when it moves again)
             line.refused(clock(), (err.retryAfter ?? 1) * 1_000);
             if (busy) line.room.busy(clock());
@@ -253,11 +263,11 @@ export class OneShot {
       await pause(Math.max(due, line.tick(me)), signal);
     }
   }
-  async #once<T>(kind: RequestKind, method: 'GET' | 'POST', path: string, headers: Record<string, string>, body: string | undefined, attempt: number, line: Line, n: number, signal?: AbortSignal): Promise<T> {
+  async #once<T>(kind: RequestKind, method: 'GET' | 'POST', path: string, headers: Record<string, string>, body: string | undefined, attempt: number, line: Line, n: number, signal?: AbortSignal, read?: (x: T) => T | string): Promise<T> {
     const ac = new AbortController(), t0 = Date.now(), stop = (): void => ac.abort(), t = setTimeout(stop, this.#o.timeoutMs);
     signal?.addEventListener('abort', stop, { once: true });
     let r: FetchAnswer, text: string;
-    try { r = await this.#fetch(this.#base + path, { method, headers, ...(body !== undefined ? { body } : {}), signal: ac.signal }); text = await r.text(); }
+    try { r = await this.#fetch(this.#base + path, { method, headers, ...(body !== undefined ? { body } : {}), signal: ac.signal, redirect: 'manual' }); text = await r.text(); }
     catch (cause) {
       if (signal?.aborted) throw stopped();
       this.#o.onResponse?.({ kind, method, path: pattern(path), status: 0, ms: Date.now() - t0, attempt, requestId: null, limits: null });
@@ -267,14 +277,17 @@ export class OneShot {
     const requestId = h('x-request-id'), [limit, remaining, reset] = [num('ratelimit-limit'), num('ratelimit-remaining'), num('ratelimit-reset')], limits = limit !== null && remaining !== null && reset !== null ? { limit, remaining, reset, at: Date.now() } : null;
     if (limits) { this.limits[kind] = limits; line.hear(n, limits, clock()); }
     this.#o.onResponse?.({ kind, method, path: pattern(path), status: r.status, ms: Date.now() - t0, attempt, requestId, limits });
+    // (a browser tells of a redirect with the status 0 and nothing else)
+    if (r.redirected || r.status === 0 || (r.status >= 300 && r.status < 400)) throw new OneShotError({ code: 'bad_response', status: r.status, message: elsewhere(h('location')), requestId });
     let json: unknown;
     try { json = JSON.parse(text); } catch { json = undefined; }
     if (r.status >= 200 && r.status < 300) {
-      if (json === null || typeof json !== 'object') throw new OneShotError({ code: 'bad_response', status: r.status, message: 'an answer that is not the API\'s', requestId });
-      return json as T;
+      const got = isObject(json) ? (read ? read(json as T) : (json as T)) : '';
+      if (typeof got === 'string') throw new OneShotError({ code: 'bad_response', status: r.status, message: `an answer that is not the API's${got ? `: ${got}` : ''}`, requestId });
+      return got;
     }
     const x = (json as { error?: Record<string, unknown> } | undefined)?.error, retryAfter = num('retry-after');
     if (typeof x?.code !== 'string') throw new OneShotError({ code: r.status === 429 ? 'rate_limited' : r.status >= 502 && r.status <= 504 ? 'unavailable' : 'bad_response', status: r.status, message: `HTTP ${r.status}, and not from the API itself`, requestId, retryAfter });
-    throw new OneShotError({ code: x.code, status: r.status, message: typeof x.message === 'string' ? x.message : x.code, details: x.details as Record<string, unknown> | undefined, requestId: typeof x.requestId === 'string' ? x.requestId : requestId, retryAfter });
+    throw new OneShotError({ code: x.code, status: r.status, message: typeof x.message === 'string' ? x.message : x.code, details: isObject(x.details) ? x.details : null, requestId: typeof x.requestId === 'string' ? x.requestId : requestId, retryAfter });
   }
 }

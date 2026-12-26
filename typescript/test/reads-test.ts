@@ -13,7 +13,7 @@ const toHex = (b64: string): string => Buffer.from(b64, 'base64').toString('hex'
 
 type Say = 'yes' | 'none' | 'fail' | 'far' | 'silent';
 /** orbs, center, api: how each of them behaves now; `height`: the network's */
-function net(say: { orbs: Say; center: Say; api: Say }, height = { n: 90_000_000 }) {
+function net(say: { orbs: Say; center: Say; api: Say }, height = { n: 90_000_000 }, num: unknown = '0x7') {
   const asked: string[] = [];
   const fetch = async (url: string, init: { body?: string; signal: AbortSignal }): Promise<{ ok: boolean; status: number; json(): Promise<unknown> }> => {
     const who = url.includes('orbs') ? 'orbs' : url.includes('toncenter') ? 'center' : 'api', how = say[who], json = (j: unknown, status = 200) => ({ ok: status === 200, status, json: async () => j }), block = { block_id: { seqno: how === 'far' ? height.n - 500_000 : height.n } };
@@ -23,8 +23,8 @@ function net(say: { orbs: Say; center: Say; api: Say }, height = { n: 90_000_000
     if (what === 'getMasterchainInfo') return json({ result: { last: { seqno: height.n } } });
     if (what === 'head') return json({ seqno: height.n });
     if (how === 'fail') return json({}, 500);
-    if (who === 'api') return json(what === 'account' ? (how === 'none' ? { status: 'nonexist' } : { status: 'active', code: toHex(V.codes[x.code]!), data: toHex(x.data), balance: 5 }) : how === 'none' ? { exit_code: 11, stack: [] } : what === 'get_wallet_address' ? { exit_code: 0, stack: [{ cell: slice(jw).toBoc().toString('hex') }] } : { exit_code: 0, stack: [{ num: '0x7' }] });
-    return json({ result: what === 'getAddressInformation' ? (how === 'none' ? { state: 'uninitialized', ...block } : { state: 'active', code: V.codes[x.code], data: x.data, balance: '5', ...block }) : { ...block, exit_code: how === 'none' ? 11 : 0, stack: how === 'none' ? [] : what === 'get_wallet_address' ? [['cell', { bytes: slice(jw).toBoc().toString('base64') }]] : [['num', '0x7']] } });
+    if (who === 'api') return json(what === 'account' ? (how === 'none' ? { status: 'nonexist' } : { status: 'active', code: toHex(V.codes[x.code]!), data: toHex(x.data), balance: 5 }) : how === 'none' ? { exit_code: 11, stack: [] } : what === 'get_wallet_address' ? { exit_code: 0, stack: [{ cell: slice(jw).toBoc().toString('hex') }] } : { exit_code: 0, stack: [{ num }] });
+    return json({ result: what === 'getAddressInformation' ? (how === 'none' ? { state: 'uninitialized', ...block } : { state: 'active', code: V.codes[x.code], data: x.data, balance: '5', ...block }) : { ...block, exit_code: how === 'none' ? 11 : 0, stack: how === 'none' ? [] : what === 'get_wallet_address' ? [['cell', { bytes: slice(jw).toBoc().toString('base64') }]] : [['num', num]] } });
   };
   return { asked, fetch: fetch as never };
 }
@@ -51,7 +51,11 @@ check('A1 each server\'s own words: TON Center, TON API, the three in turn', (aw
 }
 {
   const n = net(yes), r = toncenterReads({ apiKey: 'k', fetch: n.fetch }); await Promise.all([r.walletOf(...coin), r.walletOf(...coin)]); await r.walletOf(...coin);
-  check('A6 whose wallet is whose is asked once', n.asked.length === 1, n.asked);
+  const real = Date.now, then = real(); Date.now = () => then + 599_000; await r.walletOf(...coin); const kept = n.asked.length; Date.now = () => then + 601_000; await r.walletOf(...coin); await r.walletOf(...coin); Date.now = real;
+  check('A6 whose wallet is whose is asked once, and anew after ten minutes', kept === 1 && n.asked.length === 2, [kept, n.asked]);
+  const says = async (num: unknown): Promise<string> => { const y = net(yes, undefined, num), of = async (q: Reads): Promise<string> => q.held(jw).then(String, (e: { unread?: boolean }) => (e.unread ? 'unread' : 'raw')); return [await of(toncenterReads({ apiKey: 'k', fetch: y.fetch })), await of(tonapiReads({ token: 't', fetch: y.fetch }))].join(); };
+  const numbers = [await says('0x1F'), await says('31'), await says('010')], none = await Promise.all(['', '0x', '-0x1', '-5', ' 5', '5 ', '1e3', '0b11', '0o17', '1_000', '5.0', 'x', 5, null, [], '0x' + 'f'.repeat(65)].map(says));
+  check('A9 a number as servers write it: hex after 0x, else ten figures (010 is ten); anything else is no answer', JSON.stringify(numbers) === '["31,31","31,31","10,10"]' && none.every((y) => y === 'unread,unread'), [numbers, none]);
   const s = net(yes), t0 = Date.now(); await Promise.all([toncenterReads({ fetch: s.fetch }).held(jw), toncenterReads({ fetch: s.fetch }).held(jw)]);
   check('A7 without a key: one line for the whole program, a question a second', Date.now() - t0 >= 1_000, Date.now() - t0);
   const slow = net({ ...yes, orbs: 'silent' }), t1 = Date.now(), got = await publicReads({ fetch: slow.fetch }).walletOf(...coin);

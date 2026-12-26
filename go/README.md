@@ -140,15 +140,19 @@ A coin's ticker is a stranger's word. `oneshot.NameOf(coin)` gives it fit for a 
 `Swap` and `Verify` read the transaction back byte by byte: every message goes to an exchange's own contract or to a pool proven from its code and its first state; the parts add up to what was agreed; the least amount stands inside; the result, a refund and the change go to the person's wallet and to nobody else; no message more than the fee that was named. What it needs to know of the chain it asks of servers that are not ours.
 
 ```go
-reads := oneshot.TonCenterReads(oneshot.ReadsOptions{Key: os.Getenv("TONCENTER_KEY")}) // make it once: it remembers what never changes
+reads := oneshot.TonCenterReads(oneshot.ReadsOptions{Key: os.Getenv("TONCENTER_KEY")}) // make it once: it remembers for a while whose wallet is whose
 shot.Swap(ctx, oneshot.SwapParams{…, Reads: reads})                                     // a service with many swaps: your own key or your own node
 ```
 
-By default three public servers in turn. Nobody answers → the swap is not signed (`unverified`, and `errors.Is(err, oneshot.ErrUnread)`). `Reads` is an interface of three methods for a node of your own. `SkipVerify` switches the check off.
+By default three public servers in turn. Nobody answers → the swap is not signed (`unverified`, and `errors.Is(err, oneshot.ErrUnread)`). `SkipVerify` switches the check off.
+
+**Whom you trust with it.** The first of them that answers is believed. That a pool is a real one follows from its code and its address, so nobody can make one up; what it holds now, whose wallet is whose and how much a wallet holds is that one server's word. A false word lets a transaction pass only together with a service that lies to you in the same way. For more than that ask a node of your own: `Reads` is an interface of three short methods.
+
+**What it cannot see is the price.** `AmountOut` and `MinAmountOut` are our service's word, and on a sale our fee is a thousandth of them. A person sees the numbers in `Confirm`; a program that sells by itself compares `quote.AmountOut` there with a price of its own: one far too good is as wrong as one far too bad.
 
 ## Your own key signs
 
-`tonwallet.New(words, …)` is W5; `Options{Version: tonwallet.V4R2}` for the older one (the same words have another address there: `mine.Address()`). The words are checked: a typing mistake is an error, never another, empty wallet. `TonCenterKey` or `Endpoint` for your own access to the network, `Network` for another way to it. It signs all messages of a swap in one, one swap after another; make one for one wallet and share it. Any type with `Address`, `MaxMessages` and `Sign` will do in its place.
+`tonwallet.New(words, …)` is W5; `Options{Version: tonwallet.V4R2}` for the older one (the same words have another address there: `mine.Address()`). The words are checked, each against TON's list: a typing mistake is an error that names the word by its number, never another, empty wallet. `TonCenterKey` or `Endpoint` for your own access to the network, `Network` for another way to it. It signs all messages of a swap in one, one swap after another; make one for one wallet and share it. Any type with `Address`, `MaxMessages` and `Sign` will do in its place.
 
 ## A price that lives
 
@@ -174,7 +178,7 @@ return prices.Err() // why it is over; nil after Close
 
 ## The rest
 
-`Tokens`, `AllTokens`, `Token`, `TokensByAddress` (a wallet's coins at once, each with its price and picture: `WorthGram(units, coin)` says what a balance is worth), `Pools`, `AllPools`, `Venues` (what each exchange alone would give), `Balances`, `LatestSwaps`, `Me` (your own key: how often it may ask, its fee, how much it asked today), `Health`. `AllTokens` and `AllPools` are for `range` and need Go 1.23. `oneshot.WithOnResponse` hears every answer with its time and what is left of your limit; `WithHTTPClient` takes a client of your own.
+`Tokens`, `AllTokens`, `Token`, `TokensByAddress` (a wallet's coins at once, each with its price and picture: `WorthGram(units, coin)` says what a balance is worth), `Pools`, `AllPools`, `Venues` (what each exchange alone would give), `Balances`, `LatestSwaps`, `Me` (your own key: how often it may ask, its fee, how much it asked today), `Health`. `AllTokens` and `AllPools` are for `range` and need Go 1.23. `oneshot.WithOnResponse` hears every answer with its time and what is left of your limit; `WithHTTPClient` takes a client of your own. Your key goes to the address it was given for, and nowhere else: no request follows a redirect, one is told as `bad_response`.
 
 **Fees.** 0.1 % of the GRAM in the swap, at least 0.01 GRAM, as one more message of the same transaction; it is in the quote: on top of what you pay in a purchase, already taken off `AmountOut` in a sale. Your own fee, up to 1 %, is set on your key and paid straight to the wallet you made it with: pass that address as `PartnerFeeTo` so that the check knows whose it is.
 

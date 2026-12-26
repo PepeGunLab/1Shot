@@ -7,6 +7,7 @@ is there. New values of the open words (exchanges, warnings, kinds of a market) 
 from __future__ import annotations
 
 import dataclasses
+import re
 import sys
 import types
 import typing
@@ -32,33 +33,41 @@ def _shape(cls: type) -> "tuple[tuple[str, str, Any, bool], ...]":
 def _value(hint: Any, v: Any) -> Any:
     origin = typing.get_origin(hint)
     if origin in _UNIONS:
-        if v is None:
-            return None
-        return _value(next(a for a in typing.get_args(hint) if a is not type(None)), v)
-    if v is None:
-        return None
+        return None if v is None else _value(next(a for a in typing.get_args(hint) if a is not type(None)), v)
+    if hint is Any:
+        return v
     if origin is list:
-        return [_value(typing.get_args(hint)[0], x) for x in v]
-    if hint is int:
-        return int(v)  # (amounts come as decimal strings, times and basis points as numbers)
-    if hint is float:
-        return float(v)
-    if isinstance(hint, type) and dataclasses.is_dataclass(hint):
+        if isinstance(v, list):
+            return [_value(typing.get_args(hint)[0], x) for x in v]
+    elif hint is int:  # (amounts come as decimal strings, times and basis points as numbers)
+        if isinstance(v, (int, float)) and not isinstance(v, bool) or isinstance(v, str) and re.fullmatch(r"-?[0-9]{1,80}", v):
+            return int(v)
+    elif hint is float:
+        if isinstance(v, (int, float)) and not isinstance(v, bool):
+            return float(v)
+    elif isinstance(hint, type) and dataclasses.is_dataclass(hint):
         return from_wire(hint, v)
-    return v
+    elif isinstance(v, origin or hint):
+        return v
+    raise TypeError("nothing where something has to be" if v is None else f"{type(v).__name__} where it has to be another thing")
 
 
 def from_wire(cls: "type[T]", j: Any) -> T:
-    """an answer → its dataclass; what is missing and has no default raises KeyError"""
+    """an answer → its dataclass; what is missing and has no default, and what is not what it has to be, raises a ValueError that names it"""
     if not isinstance(j, dict):
-        raise TypeError(f"{cls.__name__}: not an object")
+        raise ValueError(f"{cls.__name__} is no object")
     kw: dict[str, Any] = {}
     made: Any = cls
     for name, wire, hint, needed in _shape(made):
         if wire in j:
-            kw[name] = _value(hint, j[wire])
+            try:
+                kw[name] = _value(hint, j[wire])
+                if name == "decimals" and kw[name] is not None and not 0 <= kw[name] <= 255:
+                    raise TypeError("no number of decimals")
+            except (TypeError, OverflowError) as e:
+                raise ValueError(f"{cls.__name__}.{wire}: {e}") from e
         elif needed:
-            raise KeyError(f"{cls.__name__}.{wire}")
+            raise ValueError(f"{cls.__name__}.{wire} is missing")
     return typing.cast(T, made(**kw, raw=j))
 
 
@@ -376,6 +385,37 @@ class Track:
     raw: dict[str, Any] = _raw()
     #: only of what ``unlock()`` gives back: as in ``SwapResult``
     sign_error: Optional[BaseException] = field(default=None, compare=False, metadata={"own": True})
+
+
+def _or(hint: Any, v: Any, other: Any = None) -> Any:
+    try:
+        return _value(hint, v)
+    except (TypeError, ValueError, OverflowError):
+        return other
+
+
+def _money(l: Any) -> "list[Received]":
+    """what came or went, as far as it can be read: one without an asset or an amount is left out, a ticker or decimals that are none are not known"""
+    out = []
+    for r in l if isinstance(l, list) else []:
+        n = r.get("amount") if isinstance(r, dict) and isinstance(r.get("asset"), str) and r["asset"] else None
+        if isinstance(n, str) and re.fullmatch(r"[0-9]{1,40}", n):
+            decimals = r.get("decimals")
+            out.append(Received(r["asset"], _or(str, r.get("symbol")), decimals if type(decimals) is int and 0 <= decimals <= 255 else None, int(n), r.get("exact") is not False, raw=r))
+    return out
+
+
+def _time(v: Any) -> int:
+    return v if type(v) is int and abs(v) < 2**53 else 0
+
+
+def track_of(j: Any) -> Track:
+    """What became of a swap. This one is asked after a wallet has signed, so nothing in it may hide the rest: a part that cannot be read is left out, and the status, whether it is the end, and the transaction are
+    told all the same. Without a status, or without a word on whether it is the end, it is no answer: it is asked again."""
+    if not isinstance(j, dict) or not isinstance(j.get("status"), str) or not j["status"] or not isinstance(j.get("final"), bool):
+        raise ValueError("it does not say what became of the swap")
+    legs = [TrackLeg(_or(str, x.get("queryId"), ""), _or(str, x.get("dex"), ""), x["status"], next(iter(_money([x.get("received")])), None), _or(str, x.get("reason")), raw=x) for x in j["legs"] if isinstance(x, dict) and isinstance(x.get("status"), str) and x["status"]] if isinstance(j.get("legs"), list) else []  # fmt: skip
+    return Track(j["status"], j["final"], _money(j.get("received")), _money(j.get("returned")), legs, _or(str, j.get("txHash")) or None, _time(j.get("validUntil")), _time(j.get("updatedAt")), raw=j)
 
 
 @dataclass(frozen=True)

@@ -19,7 +19,7 @@ import (
 )
 
 // Version is this library's.
-const Version = "1.0.0"
+const Version = "1.0.1"
 
 // BaseURL is where the API lives.
 const BaseURL = "https://api.pepegun.app"
@@ -55,7 +55,8 @@ func WithBaseURL(address string) Option {
 	return func(c *Client) { c.base = strings.TrimRight(address, "/") }
 }
 
-// WithHTTPClient sets the HTTP client; http.DefaultClient otherwise. Its own Timeout, if it has one, holds beside [WithTimeout].
+// WithHTTPClient sets the HTTP client; http.DefaultClient otherwise. Its own Timeout, if it has one, holds beside [WithTimeout]. Whatever it does otherwise, here no redirect is followed: a key goes to the address it
+// was given for, and nowhere else.
 func WithHTTPClient(h *http.Client) Option {
 	return func(c *Client) {
 		if h != nil {
@@ -79,9 +80,6 @@ func WithPatience(d time.Duration) Option { return func(c *Client) { c.patience 
 
 // WithOnResponse hears of every answer, for metrics of your own. It is called from the goroutine of the request, so it should be quick.
 func WithOnResponse(f func(ResponseInfo)) Option { return func(c *Client) { c.onResponse = f } }
-
-// inBrowser: this program is a page's (Go compiled to WebAssembly). See browser_js.go.
-var inBrowser = func() bool { return false }
 
 // New makes a client. The key ("p1s_sk_…") comes from the service; without one only [Client.Health] answers. Keep it on your server: whoever has it asks in your name.
 func New(apiKey string, options ...Option) *Client {
@@ -157,7 +155,7 @@ func (c *Client) OpenStream(ctx context.Context, header http.Header) (*http.Resp
 	}
 	h := *c.http
 	h.Timeout = 0 // (it would hold for the whole life of the stream; the context holds for its opening)
-	res, err := h.Do(q)
+	res, err := server.Do(&h, q)
 	if err != nil {
 		return nil, &Error{Code: CodeNetworkError, Message: "no connection: " + inner(err).Error(), Err: inner(err)}
 	}
@@ -167,7 +165,7 @@ func (c *Client) OpenStream(ctx context.Context, header http.Header) (*http.Resp
 // sign says who asks.
 func (c *Client) sign(q *http.Request) *Error {
 	k := c.key()
-	if !inBrowser() { // (a page's requests carry the browser's own name)
+	if !server.InBrowser() { // (a page's requests carry the browser's own name)
 		q.Header.Set("User-Agent", "pepegun-1shot-go/"+Version)
 	} else if strings.HasPrefix(k, "p1s_sk_") {
 		return &Error{Code: CodeUnsafeKey, Message: "a secret key (p1s_sk_…) in a browser is everybody's key: use a publishable one (p1s_pk_…), or ask from your server"}
@@ -358,7 +356,7 @@ func (c *Client) once(ctx context.Context, r request, body []byte, attempt int, 
 			c.onResponse(info)
 		}
 	}
-	res, err := c.http.Do(q)
+	res, err := server.Do(c.http, q)
 	var b []byte
 	if err == nil {
 		b, err = io.ReadAll(io.LimitReader(res.Body, mostBytes+1))
@@ -394,6 +392,10 @@ func (c *Client) once(ctx context.Context, r request, body []byte, attempt int, 
 	tell()
 
 	e := &Error{Code: CodeBadResponse, Status: res.StatusCode, RequestID: info.RequestID}
+	if server.Redirects(res) {
+		e.Message = "the address answers with a redirect" + origin(res.Header.Get("Location")) + ", and none is followed, so that a key stays where it was sent: look at the base URL"
+		return nil, "", e
+	}
 	if res.StatusCode >= 200 && res.StatusCode < 300 {
 		if t := bytes.TrimLeft(b, " \t\r\n"); len(b) > mostBytes || len(t) == 0 || t[0] != '{' {
 			e.Message = "an answer that is not the API's"
@@ -404,15 +406,12 @@ func (c *Client) once(ctx context.Context, r request, body []byte, attempt int, 
 	if s, ok := number("Retry-After"); ok {
 		e.RetryAfter, e.waitTold = time.Duration(s)*time.Second, true
 	}
-	var said struct {
-		Error struct {
-			Code      Code           `json:"code"`
-			Message   string         `json:"message"`
-			RequestID string         `json:"requestId"`
-			Details   map[string]any `json:"details"`
-		} `json:"error"`
+	var x struct {
+		Error struct{ Code, Message, RequestID, Details json.RawMessage }
 	}
-	if json.Unmarshal(b, &said) != nil || said.Error.Code == "" {
+	_ = json.Unmarshal(b, &x) // (each part is read by itself: what a code means does not hang on the others)
+	code := wire.Some[Code](x.Error.Code)
+	if code == "" {
 		switch {
 		case res.StatusCode == http.StatusTooManyRequests:
 			e.Code = CodeRateLimited
@@ -422,12 +421,24 @@ func (c *Client) once(ctx context.Context, r request, body []byte, attempt int, 
 		e.Message = fmt.Sprintf("HTTP %d, and not from the API itself", res.StatusCode)
 		return nil, "", e
 	}
-	e.Code, e.Message, e.Details = said.Error.Code, said.Error.Message, said.Error.Details
+	e.Code = code
+	if e.Message, e.Details = wire.Some[string](x.Error.Message), wire.Some[map[string]any](x.Error.Details); e.Message == "" {
+		e.Message = string(e.Code)
+	}
 	e.Reason, _ = e.Details["reason"].(string)
-	if said.Error.RequestID != "" {
-		e.RequestID = said.Error.RequestID
+	if id := wire.Some[string](x.Error.RequestID); id != "" {
+		e.RequestID = id
 	}
 	return nil, "", e
+}
+
+// origin is where a redirect points to, as far as a person has to know it: in whose hands a key would be then.
+func origin(location string) string {
+	u, err := url.Parse(location)
+	if err != nil || u.Scheme != "https" && u.Scheme != "http" || u.Host == "" {
+		return ""
+	}
+	return " to " + u.Scheme + "://" + u.Host
 }
 
 // aborted: the caller's context is over.
