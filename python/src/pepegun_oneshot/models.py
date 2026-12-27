@@ -57,12 +57,12 @@ def _value(hint: Any, v: Any) -> Any:
 
 def from_wire(cls: "type[T]", j: Any) -> T:
     """an answer → its dataclass; what is missing and has no default, and what is not what it has to be, raises a ValueError that names it"""
+    made: Any = cls
     if isinstance(j, list) and getattr(cls, "_ROW", False):  # (a line of a table comes as a bare list)
-        j = dict(zip((wire for _, wire, _, _ in _shape(cls)), j))
+        j = dict(zip((wire for _, wire, _, _ in _shape(made)), j))
     if not isinstance(j, dict):
         raise ValueError(f"{cls.__name__} is no object")
     kw: dict[str, Any] = {}
-    made: Any = cls
     for name, wire, hint, needed in _shape(made):
         if wire in j:
             try:
