@@ -438,7 +438,7 @@ paths:
       operationId: getLatestSwaps
       summary: The latest confirmed swaps of the bot and of the site
       description: |
-        At most 20, newest first, each at least 10 minutes old. Amounts rounded to 2 significant digits, the time down to 10 minutes.
+        At most 20, newest first, each shown within a minute or so of its end. Amounts rounded to 2 significant digits, the time down to the minute.
         Never a wallet, a user or a transaction. Coins our check calls a trap and coins with an unusual name are left out.
       responses:
         '200':
@@ -672,8 +672,8 @@ components:
       type: object
       required: [verdict, buyTaxBps, sellTaxBps]
       description: |
-        Our own verdict about a jetton. `ok` its wallet code is an audited or proven one, or our emulated buy and sale of it went
-        through whole · `taxed` a cut is taken (`buyTaxBps` / `sellTaxBps`) · `honeypot` a sale (or a buy) of it is refused · `unknown` not
+        Our own verdict about a jetton. `ok` it can be bought and sold whole ·
+        `taxed` a cut is taken (`buyTaxBps` / `sellTaxBps`) · `honeypot` a sale (or a buy) of it is refused · `unknown` not
         checked. Not given for `native`.
       properties:
         verdict: { type: string, enum: [ok, taxed, honeypot, unknown] }
@@ -1160,12 +1160,12 @@ components:
             properties:
               from: { $ref: '#/components/schemas/RoundAmount' }
               to: { $ref: '#/components/schemas/RoundAmount' }
-              asset: { type: [string, 'null'], pattern: '^0:[0-9a-f]{64}$', description: 'The address of the coin that is not GRAM; null when it is not known.' }
+              asset: { type: [string, 'null'], pattern: '^(0|-1):[0-9a-f]{64}$', description: 'The address of the coin that is not GRAM; null when it is not known.' }
               dexes: { type: array, minItems: 1, items: { type: string, enum: [dedust, stonfi, tonco, bidask, coffee, moon] }, description: 'The exchanges of the route, each once.' }
               parts: { type: integer, minimum: 1, description: How many parts it was split into (1 = not split). }
               hubSymbol: { type: [string, 'null'], description: The coin in the middle of a route. }
               savedNano: { type: [string, 'null'], pattern: '^[0-9]{1,40}$', description: 'What 1Shot saved, two decimals of a GRAM. Swaps it did not make better are not in this list.' }
-              minute: { type: integer, description: 'Unix seconds, rounded down to 10 minutes.' }
+              minute: { type: integer, description: 'Unix seconds, rounded down to the minute.' }
         updatedAt: { type: [integer, 'null'], description: When the list was last made; null when there is none. }
         saved:
           type: [object, 'null']
