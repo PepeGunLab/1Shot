@@ -1,5 +1,9 @@
 # Changes
 
+## 1.1.0
+
+Three calls that need no key: `Coins` lists every coin with a page of its own on pepegun.app, `Coin` gives what stands on that page (price, highest price, a chart, pools, links), `Stats` tells how much people trade through PepeGun, by day, by exchange and by the way of trading. Nothing in your code has to change.
+
 ## 1.0.1
 
 **Update if you make a wallet of words.** `tonwallet.New` looks every word up in TON's list now and names a mistyped one by its number. Before, one mistyped phrase in 256 was taken all the same, and opened another wallet, an empty one.

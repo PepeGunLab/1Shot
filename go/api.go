@@ -435,9 +435,32 @@ func (c *Client) Balances(ctx context.Context, wallet string, assets ...string) 
 	return all, nil
 }
 
-// LatestSwaps gives a few of the latest swaps of others: rounded, some minutes old, without a wallet or a transaction.
+// LatestSwaps gives a few of the latest swaps of others: rounded, their time to the minute, without a wallet or a transaction.
 func (c *Client) LatestSwaps(ctx context.Context) (*LatestSwaps, error) {
 	return ask[LatestSwaps](ctx, c, request{kind: KindLatest, method: "GET", path: "/v1/swaps/latest"})
+}
+
+// Stats says how much people trade through PepeGun: by day, by exchange and by the way of trading, what pepegun.app/stats shows. It needs no key.
+func (c *Client) Stats(ctx context.Context) (*Stats, error) {
+	return ask[Stats](ctx, c, request{kind: KindStats, method: "GET", path: "/v1/stats"})
+}
+
+// Coins lists every coin with a page of its own on pepegun.app, the deepest first. It needs no key.
+func (c *Client) Coins(ctx context.Context) (*Coins, error) {
+	return ask[Coins](ctx, c, request{kind: KindCoins, method: "GET", path: "/v1/coins"})
+}
+
+// Coin gives what stands on the page of a coin: its price, its highest, a chart, its pools, its links. It is named as in the address of its page (pepegun.app/token/{name}) or by its contract's address;
+// a coin without a page is not_found. It needs no key.
+func (c *Client) Coin(ctx context.Context, name string) (*CoinPage, error) {
+	if name = strings.TrimSpace(name); name == "" {
+		return nil, &Error{Code: CodeInvalidRequest, Message: "which coin? Its name on pepegun.app, or its address", Details: map[string]any{"field": "name"}}
+	}
+	p, err := ask[CoinPage](ctx, c, request{kind: KindCoins, method: "GET", path: "/v1/coins/{name}", at: "/v1/coins/" + url.PathEscape(name)})
+	if err == nil && (p.Name == "" || p.Raw == "") {
+		return nil, notTheAPIs("its name or its contract")
+	}
+	return p, err
 }
 
 // Decimals says how many decimals a coin has. It is asked once for each coin and remembered.

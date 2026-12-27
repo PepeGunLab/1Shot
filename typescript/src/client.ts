@@ -3,12 +3,12 @@ import { known, names, refuse, trade, walletOf } from './asked.js';
 import { unlike, whole } from './fit.js';
 import { OneShotError } from './errors.js';
 import { Line, Room } from './line.js';
-import { balancesOf, buildOf, isObject, poolsOf, quoteOf, tokenOf, tokensOf, trackOf, unlockOf } from './shape.js';
+import { balancesOf, buildOf, coinOf, coinsOf, isObject, poolsOf, quoteOf, statsOf, tokenOf, tokensOf, trackOf, unlockOf } from './shape.js';
 import { runSwap, runUnlock, runWait, type SwapParams, type UnlockParams, type UnlockResult, type SwapResult, type WaitOptions } from './swap.js';
 import { amountText, assetOf, GRAM, GRAM_DECIMALS, isAddress, nameOf, parseUnits, tickerOf, wordOf } from './units.js';
-import type { Balances, Build, BuildOptions, Health, LatestSwaps, Me, Pool, PoolPage, PoolsParams, Quote, QuoteParams, Signed, Token, TokenPage, TokensParams, Track, Unlock, Venues, VenuesParams } from './types.js';
+import type { Balances, Build, BuildOptions, CoinPage, Coins, Health, LatestSwaps, Me, Pool, PoolPage, PoolsParams, Quote, QuoteParams, Signed, Stats, Token, TokenPage, TokensParams, Track, Unlock, Venues, VenuesParams } from './types.js';
 
-export const VERSION = '1.0.1';
+export const VERSION = '1.1.0';
 export const BASE_URL = 'https://api.pepegun.app';
 
 export interface FetchInit { method: string; headers: Record<string, string>; body?: string; signal?: AbortSignal; /** a redirect is not followed, so that a key stays where it was sent: a fetch of your own has to keep to it */ redirect?: 'manual' }
@@ -17,7 +17,7 @@ export type FetchLike = (url: string, init: FetchInit) => Promise<FetchAnswer>;
 
 /** what the server said of a request's allowance, `at` (ms, this machine's clock): `limit` in a row, `remaining` of them left, all of them again after `reset` seconds */
 export interface Limits { limit: number; remaining: number; reset: number; at: number }
-export type RequestKind = 'health' | 'catalog' | 'quote' | 'venues' | 'build' | 'track' | 'balances' | 'latest';
+export type RequestKind = 'health' | 'catalog' | 'quote' | 'venues' | 'build' | 'track' | 'balances' | 'latest' | 'stats' | 'coins';
 export interface ResponseInfo { kind: RequestKind; method: 'GET' | 'POST'; /** as the API describes it, without an address in it: '/v1/wallets/{address}/balances' */ path: string; status: number; ms: number; /** 0 the first time, then 1, 2 … */ attempt: number; requestId: string | null; limits: Limits | null }
 
 export interface OneShotOptions {
@@ -44,7 +44,9 @@ export interface RequestOptions { signal?: AbortSignal }
 const OPTIONS = names<OneShotOptions>({ apiKey: 1, baseUrl: 1, timeoutMs: 1, retries: 1, maxWaitMs: 1, patienceMs: 1, fetch: 1, onResponse: 1, dangerouslyAllowBrowser: 1 });
 const BUILD = names<BuildOptions>({ wallet: 1, validForSeconds: 1, accept: 1 }), VENUES = names<VenuesParams>({ from: 1, to: 1, amount: 1, maxMessages: 1 });
 /** what the service counts together: the latest swaps are its catalog's; quotes, tables and builds are worked on in the same few places, its small questions in others */
-const classOf = (k: RequestKind): RequestKind => (k === 'latest' ? 'catalog' : k), roomOf = (k: RequestKind): string => (k === 'quote' || k === 'venues' || k === 'build' ? 'plans' : k === 'health' ? k : 'small');
+/** open to everybody: asked without the key, and counted by the address they come from */
+const OPEN: ReadonlySet<RequestKind> = new Set<RequestKind>(['health', 'stats', 'coins']);
+const classOf = (k: RequestKind): RequestKind => (k === 'latest' ? 'catalog' : k), roomOf = (k: RequestKind): string => (k === 'quote' || k === 'venues' || k === 'build' ? 'plans' : OPEN.has(k) ? k : 'small');
 /** (never goes back, and does not stand still when somebody sets the computer's clock) */
 const clock = (): number => performance.now();
 
@@ -53,7 +55,7 @@ function query(p: Record<string, string | number | boolean | undefined>): string
   const l = Object.entries(p).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => `${k}=${e(String(v))}`);
   return l.length ? `?${l.join('&')}` : '';
 }
-const pattern = (path: string): string => path.replace(/\?.*$/, '').replace(/^(\/v1\/(?:tokens|wallets)\/)[^/]+/, '$1{address}');
+const pattern = (path: string): string => path.replace(/\?.*$/, '').replace(/^(\/v1\/(?:tokens|wallets)\/)[^/]+/, '$1{address}').replace(/^(\/v1\/coins\/)[^/]+/, '$1{name}');
 /** a page, or a worker of one: every browser calls itself Mozilla. (Servers have workers as well, Cloudflare's and Deno's, and those have names of their own) */
 const inBrowser = (): boolean => {
   const g = globalThis as { window?: unknown; document?: unknown; WorkerGlobalScope?: unknown; navigator?: { userAgent?: unknown } };
@@ -196,6 +198,16 @@ export class OneShot {
   /** a few of the latest swaps, rounded, without a wallet or a transaction */
   latestSwaps(o?: RequestOptions): Promise<LatestSwaps> { return this.#ask('latest', 'GET', '/v1/swaps/latest', undefined, o); }
 
+  /** how much people trade through PepeGun: by day, by exchange, by the way of trading (what pepegun.app/stats shows). Needs no key */
+  stats(o?: RequestOptions): Promise<Stats> { return this.#ask('stats', 'GET', '/v1/stats', undefined, o, statsOf); }
+  /** every coin with a page of its own on pepegun.app, the deepest first. Needs no key */
+  coins(o?: RequestOptions): Promise<Coins> { return this.#ask('coins', 'GET', '/v1/coins', undefined, o, coinsOf); }
+  /** What stands on the page of a coin: its price, its highest, a chart, its pools, its links. By its name there (`pepegun.app/token/{name}`) or by its address; a coin without a page is `not_found`. Needs no key */
+  async coin(name: string, o?: RequestOptions): Promise<CoinPage> {
+    if (typeof name !== 'string' || !name.trim()) refuse('name', 'which coin? Its name on pepegun.app, or its address');
+    return this.#ask('coins', 'GET', `/v1/coins/${e(name.trim())}`, undefined, o, coinOf);
+  }
+
   /** how many decimals a coin has; asked once */
   async decimals(asset: string, o?: RequestOptions): Promise<number> {
     if (assetOf(asset) === GRAM) return GRAM_DECIMALS;
@@ -218,7 +230,7 @@ export class OneShot {
   /** `read`: what of the answer has to be there, and as what (shape.ts); a word of it: what is not */
   async #ask<T>(kind: RequestKind, method: 'GET' | 'POST', path: string, body: unknown, o?: RequestOptions, read?: (x: T) => T | string): Promise<T> {
     const headers: Record<string, string> = { accept: 'application/json' };
-    if (this.#key && kind !== 'health') headers.authorization = `Bearer ${this.#key}`;
+    if (this.#key && !OPEN.has(kind)) headers.authorization = `Bearer ${this.#key}`;
     if (body !== undefined) headers['content-type'] = 'application/json';
     if (!inBrowser()) headers['user-agent'] = `pepegun-1shot-js/${VERSION}`;
     const text = body === undefined ? undefined : JSON.stringify(body), line = this.#line(kind), since = clock(), me = line.join();

@@ -19,7 +19,7 @@ import (
 )
 
 // Version is this library's.
-const Version = "1.0.1"
+const Version = "1.1.0"
 
 // BaseURL is where the API lives.
 const BaseURL = "https://api.pepegun.app"
@@ -114,6 +114,8 @@ const (
 	KindTrack    Kind = "track"
 	KindBalances Kind = "balances"
 	KindLatest   Kind = "latest"
+	KindStats    Kind = "stats"
+	KindCoins    Kind = "coins"
 )
 
 // Limits is what the service said of a key's allowance: Limit requests at once, Remaining of them left at the time At, all of them again when Reset has passed since.
@@ -276,8 +278,8 @@ func (c *Client) line(k Kind) *line {
 	switch k {
 	case KindQuote, KindVenues, KindBuild:
 		in = "plans"
-	case KindHealth:
-		in = "health"
+	case KindHealth, KindStats, KindCoins: // (counted by the address they come from)
+		in = string(k)
 	}
 	if c.rooms[in] == nil {
 		c.rooms[in] = new(room)
@@ -347,7 +349,7 @@ func (c *Client) once(ctx context.Context, r request, body []byte, attempt int, 
 	if err := c.sign(q); err != nil {
 		return nil, "", err
 	}
-	if r.kind == KindHealth { // (whether the service answers is asked without a key)
+	if r.kind == KindHealth || r.kind == KindStats || r.kind == KindCoins { // (open to everybody: asked without a key)
 		q.Header.Del("Authorization")
 	}
 	info, start := ResponseInfo{Kind: r.kind, Method: r.method, Path: r.path, Attempt: attempt}, time.Now()

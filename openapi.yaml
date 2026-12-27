@@ -452,6 +452,75 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '429': { $ref: '#/components/responses/RateLimited' }
+  /v1/stats:
+    get:
+      tags: [Site]
+      operationId: getStats
+      summary: How much people trade through PepeGun
+      description: |
+        Volume, swaps and wallets by day, by exchange and by the way of trading: everything together, PepeGun Bot alone, 1Shot on the site alone.
+        Every swap that sent our wallet its fee counts, also the free ones of a partner's chat, which send it a mark of 0.0001 GRAM. Volume is the GRAM side of a swap.
+        Totals only, never a wallet or a single swap. Made anew about every ten minutes. What pepegun.app/stats shows.
+        No key, any page may read it.
+      security: []
+      responses:
+        '200':
+          description: The numbers.
+          headers:
+            X-Request-Id: { $ref: '#/components/headers/X-Request-Id' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Stats' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /v1/coins:
+    get:
+      tags: [Site]
+      operationId: getCoins
+      summary: The coins with a page on pepegun.app
+      description: |
+        Every coin that has a page of its own, https://pepegun.app/token/{name}, the deepest first. A coin gets one by itself when both sides of its pools
+        hold $10,000, and keeps it. No key, any page may read it.
+      security: []
+      responses:
+        '200':
+          description: The coins.
+          headers:
+            X-Request-Id: { $ref: '#/components/headers/X-Request-Id' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Coins' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /v1/coins/{name}:
+    get:
+      tags: [Site]
+      operationId: getCoin
+      summary: What stands on the page of a coin
+      description: |
+        By the name in the address of its page, or by the address of the coin's contract. Prices are US dollars for one whole coin; the lines of the chart come
+        from the trades we have on record and are made anew about every ten minutes. No key, any page may read it.
+      security: []
+      parameters:
+        - name: name
+          in: path
+          required: true
+          description: The name in the page's address, or the coin's address in any form.
+          schema: { type: string, maxLength: 80 }
+      responses:
+        '200':
+          description: The coin.
+          headers:
+            X-Request-Id: { $ref: '#/components/headers/X-Request-Id' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CoinPage' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Unavailable' }
   /v1/img/{hash}.webp:
     get:
       tags: [Catalog]
@@ -473,6 +542,31 @@ paths:
             X-Request-Id: { $ref: '#/components/headers/X-Request-Id' }
           content:
             image/webp:
+              schema: { type: string, format: binary }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /v1/img/{hash}.jpg:
+    get:
+      tags: [Catalog]
+      operationId: getLargeImage
+      summary: The large picture of a coin
+      description: |
+        What `imageLarge` of a coin with a page of its own points to: 320 by 320, JPEG. No key, any page may show it, and it may be kept for a day.
+      security: []
+      parameters:
+        - name: hash
+          in: path
+          required: true
+          description: The second half of the coin's raw address.
+          schema: { type: string, pattern: '^[0-9a-f]{64}$' }
+      responses:
+        '200':
+          description: The picture.
+          headers:
+            X-Request-Id: { $ref: '#/components/headers/X-Request-Id' }
+          content:
+            image/jpeg:
               schema: { type: string, format: binary }
         '400': { $ref: '#/components/responses/BadRequest' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -564,7 +658,7 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/ErrorBody' }
     Forbidden:
-      description: '`forbidden` — `details.reason`: `origin` (not allowed), `scope` (not for this caller), `quote-wallet` / `quote-caller` (the quote was made for another wallet / caller).'
+      description: '`forbidden` — `details.reason`: `https` (the request came over plain http), `origin` (not allowed), `scope` (not for this caller), `quote-wallet` / `quote-caller` (the quote was made for another wallet / caller).'
       content:
         application/json:
           schema: { $ref: '#/components/schemas/ErrorBody' }
@@ -715,7 +809,8 @@ components:
           pattern: '^[0-9]{1,40}$'
           description: >-
             How many there are of it in all, in its smallest units; null when it is not known. `supply / 10^decimals × priceGram × gramUsd` is the value
-            of all of them (FDV). A coin that is still being minted or burned may be a little off.
+            of all of them (FDV). A coin that is still being minted or burned may be a little off. Of a coin on its launchpad (`launch`): as many as
+            there will be once it is sold out, and its price is `launch.priceGram`.
         check: { $ref: '#/components/schemas/TokenCheck' }
         symbolRank: { type: integer, minimum: 1, description: '1 = the deepest of the listed coins with this symbol (upper / lower case alike); 2, 3 … are the copies.' }
         symbolCount: { type: integer, minimum: 1, description: How many listed coins use this symbol. }
@@ -732,6 +827,10 @@ components:
             raisedNano: { type: [string, 'null'], pattern: '^[0-9]{1,40}$' }
             goalNano: { type: [string, 'null'], pattern: '^[0-9]{1,40}$' }
             feeBps: { type: [integer, 'null'], minimum: 0 }
+            priceGram:
+              type: [number, 'null']
+              exclusiveMinimum: 0
+              description: 'GRAM for one whole coin after the last trade there (nobody has traded it yet: what the first buyer finds); null when it is not known. With `supply` it says what the whole coin is worth; a sale of many brings less, so for a balance ask for a quote.'
         flags:
           type: object
           properties:
@@ -1119,7 +1218,7 @@ components:
           items: { type: string, enum: [catalog, pools, quote, build, track] }
           description: |
             What the caller may ask for; everything else answers `403 forbidden` with the reason `scope`. `catalog`: coins and the latest swaps. `pools`: `/v1/pools`.
-            `quote`: quotes, venues and balances. `build`: `/v1/swap/build` and `/v1/swap/unlock`. `track`: `/v1/swap/track`. This endpoint and `/v1/health` need none of them.
+            `quote`: quotes, venues and balances. `build`: `/v1/swap/build` and `/v1/swap/unlock`. `track`: `/v1/swap/track`. This endpoint, `/v1/stats` and `/v1/health` need none of them.
             New values may appear.
         limits:
           type: object
@@ -1176,6 +1275,157 @@ components:
             swaps: { type: integer, minimum: 0, description: On how many swaps. }
             largestNano: { type: string, pattern: '^[0-9]{1,40}$', description: The largest saving on one swap. }
             since: { type: integer, description: 'Unix seconds, the day it is counted from.' }
+    Stats:
+      type: object
+      required: [updatedAt, gramUsd, views]
+      properties:
+        updatedAt: { type: integer, description: 'Unix seconds: when the numbers were made.' }
+        gramUsd: { type: [number, 'null'], description: US dollars per GRAM now. }
+        views:
+          type: object
+          required: [all, bot, site]
+          properties:
+            all: { $ref: '#/components/schemas/StatsView' }
+            bot: { $ref: '#/components/schemas/StatsView' }
+            site: { $ref: '#/components/schemas/StatsView' }
+    StatsView:
+      type: object
+      required: [since, all, d30, d7, d1, days, venues, ways]
+      properties:
+        since: { type: [string, 'null'], pattern: '^20[0-9]{2}-[0-9]{2}-[0-9]{2}$', description: The day of the first swap (UTC); null when there is none. }
+        all: { $ref: '#/components/schemas/StatsSum' }
+        d30: { $ref: '#/components/schemas/StatsSum' }
+        d7: { $ref: '#/components/schemas/StatsSum' }
+        d1: { $ref: '#/components/schemas/StatsSum' }
+        days:
+          type: object
+          description: 'A day (UTC) → its swaps, its volume in GRAM, its wallets. Days without a swap are not there.'
+          additionalProperties: { type: array, minItems: 3, maxItems: 3, items: { type: number, minimum: 0 } }
+        venues:
+          type: array
+          description: 'Exchanges and launchpads, the largest volume first: name, swaps, volume in GRAM.'
+          items: { type: array, minItems: 3, maxItems: 3, items: { type: [string, number] } }
+        ways:
+          type: array
+          description: 'How people trade in the bot (`hand`, `sniper`, `limit`, `copy`): way, swaps, volume in GRAM.'
+          items: { type: array, minItems: 3, maxItems: 3, items: { type: [string, number] } }
+    StatsSum:
+      type: object
+      required: [n, gram, wallets, coins]
+      properties:
+        n: { type: integer, minimum: 0, description: Swaps. }
+        gram: { type: number, minimum: 0, description: 'Volume, GRAM.' }
+        wallets: { type: integer, minimum: 0, description: 'Wallets that traded; those of the site are counted when the bot knows them.' }
+        coins: { type: integer, minimum: 0, description: Coins traded. }
+    Coins:
+      type: object
+      required: [updatedAt, gramUsd, coins]
+      properties:
+        updatedAt: { type: integer }
+        gramUsd: { type: [number, 'null'], description: US dollars per GRAM now. }
+        coins: { type: array, items: { $ref: '#/components/schemas/CoinShort' } }
+    CoinShort:
+      type: object
+      required: [name, address, symbol, title, image, priceUsd, change24h, liquidityUsd, fdvUsd, volumeUsd, since, listed]
+      properties:
+        name: { type: string, pattern: '^[a-z0-9-]{1,40}$', description: 'Its name in the address of its page. It never changes.' }
+        address: { type: string }
+        symbol: { type: string }
+        title: { type: [string, 'null'], description: 'Its full name, when it says more than the ticker.' }
+        image: { $ref: '#/components/schemas/Image' }
+        priceUsd: { type: [number, 'null'] }
+        change24h: { type: [number, 'null'], description: 'Per cent in 24 hours; null when nobody knows the price of a day ago.' }
+        liquidityUsd: { type: integer, minimum: 0, description: 'Both sides of its pools.' }
+        fdvUsd: { type: [integer, 'null'] }
+        volumeUsd: { type: [integer, 'null'], description: 'Traded in 24 hours, as far as we have it on record.' }
+        since: { type: integer, description: 'Unix seconds: since when it has a page.' }
+        listed: { type: boolean, description: 'Offered to search engines: not when little is left in its pools or it cannot be sold.' }
+    CoinPage:
+      type: object
+      required: [name, address, symbol, title, image, priceUsd, change24h, liquidityUsd, fdvUsd, volumeUsd, since, listed, imageLarge, raw, decimals, supply, priceGram, gramUsd, liquidityGram, change, trades, volumeWeekUsd, ath, born, burned, check, flags, twins, imitates, pools, poolCount, links, about, chart, similar, updatedAt]
+      properties:
+        name: { type: string }
+        address: { type: string }
+        symbol: { type: string }
+        title: { type: [string, 'null'] }
+        image: { $ref: '#/components/schemas/Image' }
+        priceUsd: { type: [number, 'null'] }
+        change24h: { type: [number, 'null'] }
+        liquidityUsd: { type: integer }
+        fdvUsd: { type: [integer, 'null'] }
+        volumeUsd: { type: [integer, 'null'] }
+        since: { type: integer }
+        listed: { type: boolean }
+        imageLarge: { type: [string, 'null'], description: 'Its picture, 320 by 320, JPEG.' }
+        raw: { type: string, pattern: '^((0|-1):[0-9a-f]{64}|native)$', description: 'Its contract; `native`: GRAM itself, whose `address` is empty.' }
+        decimals: { type: [integer, 'null'] }
+        supply: { type: [string, 'null'] }
+        priceGram: { type: [number, 'null'] }
+        gramUsd: { type: [number, 'null'] }
+        liquidityGram: { type: integer }
+        change:
+          type: object
+          description: 'Per cent, by the price in US dollars: an hour, a day, a week, a month.'
+          required: [h1, d1, d7, d30]
+          properties:
+            h1: { type: [number, 'null'] }
+            d1: { type: [number, 'null'] }
+            d7: { type: [number, 'null'] }
+            d30: { type: [number, 'null'] }
+        trades: { type: [integer, 'null'], description: 'In 24 hours, as far as we have them on record.' }
+        volumeWeekUsd: { type: [integer, 'null'] }
+        ath:
+          type: [object, 'null']
+          description: The highest price it ever had.
+          required: [usd, at]
+          properties:
+            usd: { type: number }
+            at: { type: integer }
+        born: { type: [integer, 'null'], description: 'Traded since (unix seconds).' }
+        burned: { type: [number, 'null'], minimum: 0, maximum: 1, description: 'The share of the liquidity of its main pool that nobody can take out.' }
+        check: { $ref: '#/components/schemas/TokenCheck' }
+        flags:
+          type: object
+          required: [mintable, adminRevoked, walletStandard]
+          properties:
+            mintable: { type: [boolean, 'null'] }
+            adminRevoked: { type: [boolean, 'null'] }
+            walletStandard: { type: [boolean, 'null'] }
+        twins:
+          type: object
+          description: 'How many coins have this ticker, and which of them it is by its depth.'
+          required: [count, rank]
+          properties:
+            count: { type: integer }
+            rank: { type: integer }
+        imitates: { $ref: '#/components/schemas/Imitates' }
+        pools:
+          type: array
+          items:
+            type: object
+            required: [exchange, with, liquidityUsd]
+            properties:
+              exchange: { type: string }
+              with: { type: string }
+              liquidityUsd: { type: integer }
+        poolCount: { type: integer }
+        links:
+          type: object
+          required: [site, telegram, x]
+          properties:
+            site: { type: [string, 'null'] }
+            telegram: { type: [string, 'null'] }
+            x: { type: [string, 'null'] }
+        about: { type: [string, 'null'], description: 'What its makers say of it.' }
+        chart:
+          type: object
+          description: 'First a moment (unix seconds), then the closes in US dollars, one an hour (`h`, a month) and one a day (`d`, a year); empty: not on record.'
+          required: [h, d]
+          properties:
+            h: { type: array, items: { type: number } }
+            d: { type: array, items: { type: number } }
+        similar: { type: array, items: { $ref: '#/components/schemas/CoinShort' } }
+        updatedAt: { type: integer }
     RoundAmount:
       type: object
       required: [symbol, amount]

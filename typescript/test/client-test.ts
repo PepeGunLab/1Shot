@@ -66,6 +66,18 @@ check('U3 for a person: cut off, never rounded up, thousands apart; decimals nob
   check('C4 amounts: a number, zero, a fraction refused before anything is asked', (await Promise.all([1.5, 0, 10].map((a) => thrown(() => shot.quote({ from: GRAM, to: COIN, amount: a as never }))))).every((e) => e.code === 'invalid_request') && (await thrown(() => shot.quote({ from: GRAM, to: COIN, amount: '0' }))).code === 'invalid_request' && s.calls.length === 14);
 }
 {
+  const A = JSON.parse(readFileSync(new URL('../../fixtures/answers.json', import.meta.url), 'utf8')) as Record<string, { answer: unknown }>, seen: ResponseInfo[] = [];
+  const s = server((c) => [200, A[c.url.pathname === '/v1/stats' ? 'stats' : c.url.pathname === '/v1/coins' ? 'coins' : 'coin']!.answer, { 'RateLimit-Limit': '10', 'RateLimit-Remaining': '9', 'RateLimit-Reset': '1' }]), shot = new OneShot({ apiKey: KEY, fetch: s.fetch, onResponse: (r) => { seen.push(r); } });
+  const st = await shot.stats(), all = await shot.coins(), one = await shot.coin(' jury '), none = await thrown(() => shot.coin(' '));
+  check('C10 what is open to everybody is asked without the key: how much is traded, the coins with a page, one of them by its name', JSON.stringify(s.calls.map((c) => `${c.init.method} ${c.url.pathname}`)) === JSON.stringify(['GET /v1/stats', 'GET /v1/coins', 'GET /v1/coins/jury'])
+    && s.calls.every((c) => c.init.headers.authorization === undefined) && JSON.stringify(seen.map((r) => [r.kind, r.path])) === JSON.stringify([['stats', '/v1/stats'], ['coins', '/v1/coins'], ['coins', '/v1/coins/{name}']]) && shot.limits.stats?.limit === 10 && none.code === 'invalid_request');
+  const day = Object.values(st.views.all.days)[0]!;
+  check('C11 … and what they say', st.views.bot.all.n > 0 && day.length === 3 && day[0] > 0 && st.views.all.venues[0]![2] >= st.views.all.venues[1]![2] && all.coins[0]!.name === 'gram' && all.coins[0]!.address === '' && one.symbol === 'JURY' && one.decimals === 9 && one.raw.startsWith('-1:') && one.check.verdict === 'ok' && one.pools.length > 0
+    && one.chart.h[0]! > 1_700_000_000 && formatAmount(one.supply!, one) === '2\u00a0000\u00a0000\u00a0JURY', [day, st.views.all.venues, one.symbol, formatAmount(one.supply!, one)]);
+  const bad = await Promise.all([[{ views: {} }, 'stats'], [{ coins: [{ symbol: 'X' }] }, 'coins'], [{ name: 'x', symbol: 'X', decimals: 300, raw: '0:1' }, 'coin'], [{ name: 'x', symbol: 'X', decimals: 9 }, 'coin']].map(([a, k]) => thrown(() => { const o = new OneShot({ fetch: server(() => [200, a]).fetch }); return k === 'stats' ? o.stats() : k === 'coins' ? o.coins() : o.coin('x'); })));
+  check('C12 … one that is not the API\'s is told as that', bad.every((x) => x.code === 'bad_response'), bad.map((x) => x.message));
+}
+{
   const g = globalThis as { window?: unknown; document?: unknown; WorkerGlobalScope?: unknown };
   g.window = {}; g.document = {};
   const no = await thrown(() => new OneShot({ apiKey: KEY })), own = await thrown(() => new OneShot({ apiKey: KEY, dangerouslyAllowBrowser: true })), pub = await thrown(() => new OneShot({ apiKey: 'p1s_pk_x' }));

@@ -3,7 +3,7 @@
  * on as it came: new fields and new words pass. Each function gives the answer, or in a word what of it is not as it should be.
  */
 import { whole } from './fit.js';
-import type { Balances, Build, PoolPage, Quote, Received, SendTransactionRequest, Token, TokenPage, Track, TrackLeg, Unlock } from './types.js';
+import type { Balances, Build, CoinPage, Coins, PoolPage, Quote, Received, SendTransactionRequest, Stats, Token, TokenPage, Track, TrackLeg, Unlock } from './types.js';
 
 type Any = Record<string, unknown>;
 export const isObject = (x: unknown): x is Any => typeof x === 'object' && x !== null && !Array.isArray(x);
@@ -15,6 +15,10 @@ const isCoin = (x: unknown): boolean => isToken(x) && typeof (x as Any).address 
 export const tokenOf = (x: Token): Token | string => (isCoin(x) ? x : 'its address, its symbol or its decimals');
 export const tokensOf = (x: TokenPage): TokenPage | string => (list(x.tokens, isCoin) && textOrNone(x.nextCursor) ? x : 'its tokens');
 export const poolsOf = (x: PoolPage): PoolPage | string => (list(x.pools, isObject) && textOrNone(x.nextCursor) ? x : 'its pools');
+const isPage = (x: unknown): boolean => isToken(x) && typeof (x as Any).name === 'string' && (x as Any).name !== '';
+export const coinOf = (x: CoinPage): CoinPage | string => (isPage(x) && typeof x.raw === 'string' && x.raw !== '' ? x : 'its name, its contract or its decimals');
+export const coinsOf = (x: Coins): Coins | string => (list(x.coins, isPage) ? x : 'its coins');
+export const statsOf = (x: Stats): Stats | string => (isObject(x.views) && [x.views.all, x.views.bot, x.views.site].every((v) => isObject(v) && isObject(v.all) && isObject(v.days)) ? x : 'its views');
 export const balancesOf = (x: Balances): Balances | string => (Object.values(x).every((v) => v === null || whole(v)) ? x : 'an amount that is no whole number');
 
 export function quoteOf(q: Quote): Quote | string {

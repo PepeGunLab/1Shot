@@ -26,7 +26,7 @@ func TestRecordedAnswers(t *testing.T) {
 	models := map[string]func() any{
 		"health": func() any { return new(Health) }, "token": func() any { return new(Token) }, "tokens": func() any { return new(TokenPage) }, "pools": func() any { return new(PoolPage) }, "venues": func() any { return new(Venues) },
 		"balances": func() any { return new(Balances) }, "latest": func() any { return new(LatestSwaps) }, "quote": func() any { return new(Quote) }, "build": func() any { return new(Build) }, "track": func() any { return new(Track) },
-		"unlock": func() any { return new(Unlock) }, "me": func() any { return new(Me) },
+		"unlock": func() any { return new(Unlock) }, "me": func() any { return new(Me) }, "stats": func() any { return new(Stats) }, "coins": func() any { return new(Coins) }, "coin": func() any { return new(CoinPage) },
 	}
 	good, refused := 0, 0
 	for name, x := range all {

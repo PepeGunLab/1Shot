@@ -2741,5 +2741,535 @@
     "requestId": "r_1a20e093c0027d01"
    }
   }
+ },
+ "stats": {
+  "method": "GET",
+  "path": "/v1/stats",
+  "status": 200,
+  "headers": {
+   "ratelimit-limit": "10",
+   "ratelimit-remaining": "9",
+   "ratelimit-reset": "1",
+   "x-request-id": "r_952d46aeb85df72e"
+  },
+  "answer": {
+   "updatedAt": 1798380902,
+   "gramUsd": 0.729829,
+   "views": {
+    "all": {
+     "since": "2026-10-15",
+     "all": {
+      "n": 15441,
+      "gram": 294435.77,
+      "wallets": 241,
+      "coins": 1548
+     },
+     "d30": {
+      "n": 12126,
+      "gram": 220502.71,
+      "wallets": 198,
+      "coins": 1083
+     },
+     "d7": {
+      "n": 6763,
+      "gram": 97091.16,
+      "wallets": 151,
+      "coins": 561
+     },
+     "d1": {
+      "n": 639,
+      "gram": 8971.65,
+      "wallets": 61,
+      "coins": 72
+     },
+     "days": {
+      "2026-12-25": [
+       571,
+       6964.57,
+       56
+      ],
+      "2026-12-26": [
+       660,
+       8425.3,
+       65
+      ],
+      "2026-12-27": [
+       276,
+       4405.99,
+       31
+      ]
+     },
+     "venues": [
+      [
+       "DeDust",
+       4371,
+       116363.29
+      ],
+      [
+       "STON.fi",
+       2390,
+       84413.48
+      ],
+      [
+       "moon.cx",
+       1190,
+       35600.57
+      ]
+     ],
+     "ways": [
+      [
+       "hand",
+       11381,
+       259926.19
+      ],
+      [
+       "sniper",
+       3330,
+       16300.8
+      ],
+      [
+       "limit",
+       467,
+       16046.63
+      ],
+      [
+       "copy",
+       257,
+       2153.88
+      ]
+     ]
+    },
+    "bot": {
+     "since": "2026-10-15",
+     "all": {
+      "n": 15435,
+      "gram": 294427.5,
+      "wallets": 241,
+      "coins": 1548
+     },
+     "d30": {
+      "n": 12120,
+      "gram": 220494.44,
+      "wallets": 198,
+      "coins": 1083
+     },
+     "d7": {
+      "n": 6757,
+      "gram": 97082.89,
+      "wallets": 151,
+      "coins": 561
+     },
+     "d1": {
+      "n": 639,
+      "gram": 8971.65,
+      "wallets": 61,
+      "coins": 72
+     },
+     "days": {
+      "2026-12-25": [
+       565,
+       6956.3,
+       56
+      ],
+      "2026-12-26": [
+       660,
+       8425.3,
+       65
+      ],
+      "2026-12-27": [
+       276,
+       4405.99,
+       31
+      ]
+     },
+     "venues": [
+      [
+       "DeDust",
+       4368,
+       116359.31
+      ],
+      [
+       "STON.fi",
+       2387,
+       84409.2
+      ],
+      [
+       "moon.cx",
+       1190,
+       35600.57
+      ]
+     ],
+     "ways": [
+      [
+       "hand",
+       11381,
+       259926.19
+      ],
+      [
+       "sniper",
+       3330,
+       16300.8
+      ],
+      [
+       "limit",
+       467,
+       16046.63
+      ],
+      [
+       "copy",
+       257,
+       2153.88
+      ]
+     ]
+    },
+    "site": {
+     "since": "2026-12-25",
+     "all": {
+      "n": 6,
+      "gram": 8.27,
+      "wallets": 0,
+      "coins": 2
+     },
+     "d30": {
+      "n": 6,
+      "gram": 8.27,
+      "wallets": 0,
+      "coins": 2
+     },
+     "d7": {
+      "n": 6,
+      "gram": 8.27,
+      "wallets": 0,
+      "coins": 2
+     },
+     "d1": {
+      "n": 0,
+      "gram": 0,
+      "wallets": 0,
+      "coins": 0
+     },
+     "days": {
+      "2026-12-25": [
+       6,
+       8.27,
+       0
+      ]
+     },
+     "venues": [
+      [
+       "STON.fi",
+       3,
+       4.29
+      ],
+      [
+       "DeDust",
+       3,
+       3.98
+      ]
+     ],
+     "ways": []
+    }
+   }
+  }
+ },
+ "coins": {
+  "method": "GET",
+  "path": "/v1/coins",
+  "status": 200,
+  "headers": {
+   "ratelimit-limit": "1200",
+   "ratelimit-remaining": "1199",
+   "ratelimit-reset": "1",
+   "x-request-id": "r_55ddf08f36266beb"
+  },
+  "answer": {
+   "updatedAt": 1798381203,
+   "gramUsd": 0.729829,
+   "coins": [
+    {
+     "name": "gram",
+     "address": "",
+     "symbol": "GRAM",
+     "title": "Toncoin",
+     "image": "https://pepegun.app/img/gram-320.jpg",
+     "priceUsd": 0.729829,
+     "change24h": -0.2966,
+     "liquidityUsd": 8803729,
+     "fdvUsd": null,
+     "volumeUsd": null,
+     "since": 1798342800,
+     "listed": true
+    },
+    {
+     "name": "usdt",
+     "address": "EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs",
+     "symbol": "USD₮",
+     "title": "Tether USD",
+     "image": "https://api.pepegun.app/v1/img/b113a994b5024a16719f69139328eb759596c38a25f59028b146fecdc3621dfe.webp",
+     "priceUsd": 0.999997,
+     "change24h": 0.06674,
+     "liquidityUsd": 8031308,
+     "fdvUsd": 1429971713,
+     "volumeUsd": 2200010,
+     "since": 1798342629,
+     "listed": true
+    },
+    {
+     "name": "jury",
+     "address": "Ef-_fgHqEczCswLpnBEoIvgyruJUvn_QDt5QRjecY8w3lr2i",
+     "symbol": "JURY",
+     "title": "Jury Token",
+     "image": "https://api.pepegun.app/v1/img/bf7e01ea11ccc2b302e99c112822f832aee254be7fd00ede5046379c63cc3796.webp",
+     "priceUsd": 0.143011,
+     "change24h": -14.34,
+     "liquidityUsd": 10092,
+     "fdvUsd": 286022,
+     "volumeUsd": 983,
+     "since": 1798342629,
+     "listed": true
+    }
+   ]
+  }
+ },
+ "coin": {
+  "method": "GET",
+  "path": "/v1/coins/jury",
+  "status": 200,
+  "headers": {
+   "ratelimit-limit": "1200",
+   "ratelimit-remaining": "1199",
+   "ratelimit-reset": "1",
+   "x-request-id": "r_29f6cc1d0548619e"
+  },
+  "answer": {
+   "name": "jury",
+   "address": "Ef-_fgHqEczCswLpnBEoIvgyruJUvn_QDt5QRjecY8w3lr2i",
+   "symbol": "JURY",
+   "title": "Jury Token",
+   "image": "https://api.pepegun.app/v1/img/bf7e01ea11ccc2b302e99c112822f832aee254be7fd00ede5046379c63cc3796.webp",
+   "priceUsd": 0.143011,
+   "change24h": -14.34,
+   "liquidityUsd": 10092,
+   "fdvUsd": 286022,
+   "volumeUsd": 983,
+   "since": 1798342629,
+   "listed": true,
+   "raw": "-1:bf7e01ea11ccc2b302e99c112822f832aee254be7fd00ede5046379c63cc3796",
+   "gramUsd": 0.729829,
+   "change": {
+    "h1": -0.9551,
+    "d1": -14.34,
+    "d7": -24.88,
+    "d30": -47.18
+   },
+   "chart": {
+    "h": [
+     1795791600,
+     0.27673,
+     0.27294,
+     0.26966
+    ],
+    "d": [
+     1795046400,
+     0.2485,
+     0.24549,
+     0.19645
+    ]
+   },
+   "similar": [
+    {
+     "name": "dram",
+     "address": "EQAmWEVr6CDqlGmZ6FTaU-xn8urxkTwrKAcvxUt-Gbr5yEDj",
+     "symbol": "DRAM",
+     "title": null,
+     "image": "https://api.pepegun.app/v1/img/2658456be820ea946999e854da53ec67f2eaf1913c2b28072fc54b7e19baf9c8.webp",
+     "priceUsd": 0.00038459,
+     "change24h": -12.91,
+     "liquidityUsd": 10122,
+     "fdvUsd": 38459,
+     "volumeUsd": 1511,
+     "since": 1798342629,
+     "listed": true
+    },
+    {
+     "name": "tac-8hxt",
+     "address": "EQDYIz3EJa1GPp78qEvG0ZjFJoSsBbSo2i-n00lb-h5D8HxT",
+     "symbol": "TAC",
+     "title": "Toned Ape Coin",
+     "image": "https://api.pepegun.app/v1/img/d8233dc425ad463e9efca84bc6d198c52684ac05b4a8da2fa7d3495bfa1e43f0.webp",
+     "priceUsd": 0.000265893,
+     "change24h": -0.6007,
+     "liquidityUsd": 10091,
+     "fdvUsd": 5561,
+     "volumeUsd": null,
+     "since": 1798355901,
+     "listed": true
+    }
+   ],
+   "updatedAt": 1798381204,
+   "imageLarge": "https://api.pepegun.app/v1/img/bf7e01ea11ccc2b302e99c112822f832aee254be7fd00ede5046379c63cc3796.jpg",
+   "decimals": 9,
+   "supply": "2000000000000000",
+   "priceGram": 0.195951,
+   "liquidityGram": 13828,
+   "trades": 59,
+   "volumeWeekUsd": 13835,
+   "ath": {
+    "usd": 0.62499,
+    "at": 1796164415
+   },
+   "born": 1795087600,
+   "burned": null,
+   "check": {
+    "verdict": "ok",
+    "buyTaxBps": 0,
+    "sellTaxBps": 0
+   },
+   "flags": {
+    "mintable": true,
+    "adminRevoked": false,
+    "walletStandard": false
+   },
+   "twins": {
+    "count": 11,
+    "rank": 1
+   },
+   "imitates": null,
+   "pools": [
+    {
+     "exchange": "moon.cx",
+     "with": "GRAM",
+     "liquidityUsd": 5303
+    },
+    {
+     "exchange": "DeDust",
+     "with": "GRAM",
+     "liquidityUsd": 4782
+    },
+    {
+     "exchange": "STON.fi",
+     "with": "GRAM",
+     "liquidityUsd": 7
+    }
+   ],
+   "poolCount": 18,
+   "links": {
+    "site": null,
+    "telegram": null,
+    "x": null
+   },
+   "about": "JURY is the voting token of the Telemarket oracle DAO. Holders resolve disputed oracle outcomes on Telemarket prediction markets by voting with their tokens. JURY may also be used in future projects."
+  }
+ },
+ "coin_gram": {
+  "method": "GET",
+  "path": "/v1/coins/gram",
+  "status": 200,
+  "headers": {
+   "ratelimit-limit": "1200",
+   "ratelimit-remaining": "1199",
+   "ratelimit-reset": "1",
+   "x-request-id": "r_2b03a0ce37ee8455"
+  },
+  "answer": {
+   "name": "gram",
+   "address": "",
+   "symbol": "GRAM",
+   "title": "Toncoin",
+   "image": "https://pepegun.app/img/gram-320.jpg",
+   "priceUsd": 0.729829,
+   "change24h": -0.2966,
+   "liquidityUsd": 8803729,
+   "fdvUsd": null,
+   "volumeUsd": null,
+   "since": 1798342800,
+   "listed": true,
+   "raw": "native",
+   "gramUsd": 0.729829,
+   "change": {
+    "h1": -0.1602,
+    "d1": -0.2966,
+    "d7": -3.589,
+    "d30": -25.45
+   },
+   "chart": {
+    "h": [
+     1795791600,
+     0.986,
+     0.988,
+     0.994
+    ],
+    "d": [
+     1766880000,
+     1.653,
+     1.571,
+     1.625
+    ]
+   },
+   "similar": [
+    {
+     "name": "usdt",
+     "address": "EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs",
+     "symbol": "USD₮",
+     "title": "Tether USD",
+     "image": "https://api.pepegun.app/v1/img/b113a994b5024a16719f69139328eb759596c38a25f59028b146fecdc3621dfe.webp",
+     "priceUsd": 0.999997,
+     "change24h": 0.06674,
+     "liquidityUsd": 8031308,
+     "fdvUsd": 1429971713,
+     "volumeUsd": 2200010,
+     "since": 1798342629,
+     "listed": true
+    },
+    {
+     "name": "ston",
+     "address": "EQA2kCVNwVsil2EM2mB0SkXytxCqQjS4mttjDpnXmwG9T6bO",
+     "symbol": "STON",
+     "title": null,
+     "image": "https://api.pepegun.app/v1/img/3690254dc15b2297610cda60744a45f2b710aa4234b89adb630e99d79b01bd4f.webp",
+     "priceUsd": 0.292168,
+     "change24h": 0.2498,
+     "liquidityUsd": 728353,
+     "fdvUsd": 29216800,
+     "volumeUsd": 2662,
+     "since": 1798342629,
+     "listed": true
+    }
+   ],
+   "updatedAt": 1798381205,
+   "imageLarge": "https://pepegun.app/img/gram-320.jpg",
+   "decimals": 9,
+   "supply": null,
+   "priceGram": 1,
+   "liquidityGram": 12062728,
+   "trades": null,
+   "volumeWeekUsd": null,
+   "ath": null,
+   "born": null,
+   "burned": null,
+   "check": {
+    "verdict": "ok",
+    "buyTaxBps": 0,
+    "sellTaxBps": 0
+   },
+   "flags": {
+    "mintable": null,
+    "adminRevoked": null,
+    "walletStandard": null
+   },
+   "twins": {
+    "count": 1,
+    "rank": 1
+   },
+   "imitates": null,
+   "pools": [],
+   "poolCount": 0,
+   "links": {
+    "site": null,
+    "telegram": null,
+    "x": null
+   },
+   "about": null
+  }
  }
 }

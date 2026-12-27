@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"os"
 	"reflect"
 	"strings"
 	"sync"
@@ -567,3 +568,59 @@ func TestOwnHTTPClient(t *testing.T) {
 type through func(*http.Request) (*http.Response, error)
 
 func (f through) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+func TestWhatIsOpenToEverybody(t *testing.T) {
+	b, err := os.ReadFile("../fixtures/answers.json")
+	if err != nil {
+		t.Skip("the recorded answers are not here: they live beside the libraries, not in this module")
+	}
+	var all map[string]struct{ Answer any }
+	if err := json.Unmarshal(b, &all); err != nil {
+		t.Fatal(err)
+	}
+	s := serve(t, func(c call, _ int) reply {
+		name := map[string]string{"/v1/stats": "stats", "/v1/coins": "coins"}[c.path]
+		if name == "" {
+			name = "coin"
+		}
+		return ok(all[name].Answer)
+	})
+	var seen []string
+	shot := New(testKey, WithBaseURL(s.URL), WithOnResponse(func(r ResponseInfo) { seen = append(seen, string(r.Kind)+" "+r.Path) }))
+	stats, err1 := shot.Stats(ctx)
+	coins, err2 := shot.Coins(ctx)
+	coin, err3 := shot.Coin(ctx, " jury ")
+	if err := errors.Join(err1, err2, err3); err != nil {
+		t.Fatal(err)
+	}
+	var asked []string
+	for _, c := range s.asked() {
+		if asked = append(asked, c.method+" "+c.path); c.header.Get("Authorization") != "" {
+			t.Errorf("%s with the key", c.path)
+		}
+	}
+	if want := []string{"GET /v1/stats", "GET /v1/coins", "GET /v1/coins/jury"}; !reflect.DeepEqual(asked, want) {
+		t.Error(asked)
+	}
+	if want := []string{"stats /v1/stats", "coins /v1/coins", "coins /v1/coins/{name}"}; !reflect.DeepEqual(seen, want) {
+		t.Error(seen)
+	}
+	if v := stats.Views.All; stats.Views.Bot.All.Swaps == 0 || len(v.Days) == 0 || len(v.Venues) < 2 || v.Venues[0].Name == "" || v.Venues[0].Gram < v.Venues[1].Gram {
+		t.Errorf("%+v", v)
+	}
+	if g := coins.Coins[0]; g.Name != "gram" || g.Address != "" {
+		t.Errorf("%+v", g)
+	}
+	if coin.Symbol != "JURY" || coin.Decimals == nil || *coin.Decimals != 9 || coin.Check.Verdict != "ok" || !strings.HasPrefix(coin.Raw, "-1:") || len(coin.Pools) == 0 || len(coin.Chart.H) == 0 {
+		t.Errorf("%+v", coin)
+	}
+	if text := FormatAmount(coin.Supply, coin); text != "2\u00a0000\u00a0000\u00a0JURY" {
+		t.Errorf("%q", text)
+	}
+	if _, err := shot.Coin(ctx, " "); codeOf(err) != CodeInvalidRequest {
+		t.Error(err)
+	}
+	if _, err := serve(t, func(call, int) reply { return ok(object{"symbol": "X"}) }).client().Coin(ctx, "x"); codeOf(err) != CodeBadResponse {
+		t.Error(err)
+	}
+}

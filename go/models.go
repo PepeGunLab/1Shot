@@ -3,6 +3,7 @@ package oneshot
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"strings"
 
 	"github.com/pepegunlab/1shot/go/internal/cell"
@@ -786,4 +787,157 @@ type LatestSwaps struct {
 	Swaps     []LatestSwap `json:"swaps"`
 	UpdatedAt *int64       `json:"updatedAt"`
 	Saved     *Saved       `json:"saved"` // nil: not known now
+}
+
+// StatsSum is what was traded in a stretch of time.
+type StatsSum struct {
+	Swaps   int     `json:"n"`
+	Gram    float64 `json:"gram"` // the volume
+	Wallets int     `json:"wallets"`
+	Coins   int     `json:"coins"`
+}
+
+// StatsDay is what was traded on a day.
+type StatsDay struct {
+	Swaps   int
+	Gram    float64 // the volume
+	Wallets int
+}
+
+// StatsLine is what was traded on an exchange or a launchpad, or in one way.
+type StatsLine struct {
+	Name  string
+	Swaps int
+	Gram  float64 // the volume
+}
+
+// (a line of a table comes as a bare list)
+func row(b []byte, into ...any) error {
+	var l []json.RawMessage
+	if err := json.Unmarshal(b, &l); err != nil {
+		return err
+	}
+	if len(l) < len(into) {
+		return fmt.Errorf("a line of %d where %d have to be", len(l), len(into))
+	}
+	for i, v := range into {
+		if err := json.Unmarshal(l[i], v); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (d *StatsDay) UnmarshalJSON(b []byte) error  { return row(b, &d.Swaps, &d.Gram, &d.Wallets) }
+func (l *StatsLine) UnmarshalJSON(b []byte) error { return row(b, &l.Name, &l.Swaps, &l.Gram) }
+func (d StatsDay) MarshalJSON() ([]byte, error) {
+	return json.Marshal([]any{d.Swaps, d.Gram, d.Wallets})
+}
+func (l StatsLine) MarshalJSON() ([]byte, error) { return json.Marshal([]any{l.Name, l.Swaps, l.Gram}) }
+
+// StatsView is one look at the trading: all of it, the bot's or the site's.
+type StatsView struct {
+	Since  string              `json:"since"` // the day of the first swap (UTC); "" when there is none
+	All    StatsSum            `json:"all"`
+	D30    StatsSum            `json:"d30"` // the last 30 days
+	D7     StatsSum            `json:"d7"`
+	D1     StatsSum            `json:"d1"`
+	Days   map[string]StatsDay `json:"days"`   // by day (UTC, "2026-12-25"); one without a swap is not there
+	Venues []StatsLine         `json:"venues"` // exchanges and launchpads, the largest volume first
+	Ways   []StatsLine         `json:"ways"`   // how people trade in the bot: "hand", "sniper", "limit", "copy"
+}
+
+// Stats is how much people trade through PepeGun: totals only, never a wallet or a single swap.
+type Stats struct {
+	answer
+	UpdatedAt int64    `json:"updatedAt"`
+	GramUSD   *float64 `json:"gramUsd"`
+	Views     struct {
+		All  StatsView `json:"all"`
+		Bot  StatsView `json:"bot"`  // PepeGun Bot alone
+		Site StatsView `json:"site"` // 1Shot on pepegun.app alone
+	} `json:"views"`
+}
+
+// CoinShort is a coin with a page of its own: pepegun.app/token/{name}. Prices are US dollars for one whole coin.
+type CoinShort struct {
+	Name         string   `json:"name"`    // in the address of its page; it never changes
+	Address      string   `json:"address"` // "" for GRAM
+	Symbol       string   `json:"symbol"`
+	Title        string   `json:"title"` // its full name, when it says more than the ticker
+	Image        string   `json:"image"`
+	PriceUSD     *float64 `json:"priceUsd"`
+	Change24h    *float64 `json:"change24h"`    // per cent; nil: nobody knows the price of a day ago
+	LiquidityUSD int64    `json:"liquidityUsd"` // both sides of its pools
+	FdvUSD       *int64   `json:"fdvUsd"`
+	VolumeUSD    *int64   `json:"volumeUsd"` // in 24 hours, as far as it is on record
+	Since        int64    `json:"since"`     // since when it has a page
+	Listed       bool     `json:"listed"`    // offered to search engines
+}
+
+// Coins is every coin with a page of its own, the deepest first.
+type Coins struct {
+	answer
+	UpdatedAt int64       `json:"updatedAt"`
+	GramUSD   *float64    `json:"gramUsd"`
+	Coins     []CoinShort `json:"coins"`
+}
+
+// CoinPool is a pool of a coin, by the exchange it is on.
+type CoinPool struct {
+	Exchange     string `json:"exchange"`
+	With         string `json:"with"`
+	LiquidityUSD int64  `json:"liquidityUsd"`
+}
+
+// CoinPage is what stands on the page of a coin.
+type CoinPage struct {
+	answer
+	CoinShort
+	Raw           string   `json:"raw"` // what a quote is asked with; [GRAM] for GRAM
+	Decimals      *int     `json:"decimals"`
+	Supply        Amount   `json:"supply"`
+	ImageLarge    string   `json:"imageLarge"` // 320 by 320, JPEG
+	PriceGram     *float64 `json:"priceGram"`
+	GramUSD       *float64 `json:"gramUsd"`
+	LiquidityGram int64    `json:"liquidityGram"`
+	Change        struct { // per cent, by the price in US dollars
+		H1  *float64 `json:"h1"`
+		D1  *float64 `json:"d1"`
+		D7  *float64 `json:"d7"`
+		D30 *float64 `json:"d30"`
+	} `json:"change"`
+	Trades        *int   `json:"trades"` // in 24 hours
+	VolumeWeekUSD *int64 `json:"volumeWeekUsd"`
+	Ath           *struct {
+		USD float64 `json:"usd"`
+		At  int64   `json:"at"`
+	} `json:"ath"` // the highest price it ever had
+	Born   *int64     `json:"born"`   // traded since
+	Burned *float64   `json:"burned"` // the share of the liquidity of its main pool that nobody can take out, 0 … 1
+	Check  TokenCheck `json:"check"`
+	Flags  TokenFlags `json:"flags"`
+	Twins  struct {
+		Count int `json:"count"` // how many coins have this ticker
+		Rank  int `json:"rank"`  // which of them it is by its depth
+	} `json:"twins"`
+	Imitates  *Imitated  `json:"imitates"`
+	Pools     []CoinPool `json:"pools"`
+	PoolCount int        `json:"poolCount"`
+	Links     struct {
+		Site     string `json:"site"`
+		Telegram string `json:"telegram"`
+		X        string `json:"x"`
+	} `json:"links"`
+	About string `json:"about"` // what its makers say of it
+	Chart struct {
+		H []float64 `json:"h"` // first a moment (unix seconds), then the closes in US dollars: one an hour, a month of them
+		D []float64 `json:"d"` // one a day, a year of them
+	} `json:"chart"`
+	Similar   []CoinShort `json:"similar"`
+	UpdatedAt int64       `json:"updatedAt"`
+}
+
+func (p CoinPage) coin() AssetInfo {
+	return AssetInfo{Asset: p.Raw, Friendly: p.Address, Symbol: p.Symbol, Decimals: p.Decimals}
 }

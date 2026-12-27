@@ -13,7 +13,7 @@ from pepegun_oneshot import models as m  # noqa: E402
 
 AT = ROOT.parent / "fixtures" / "answers.json"
 A = json.loads(AT.read_text("utf-8")) if AT.exists() else {}
-KIND = {"quote": m.Quote, "build": m.Build, "track": m.Track, "tokens": m.TokenPage, "token": m.Token, "pools": m.PoolPage, "health": m.Health, "venues": m.Venues, "latest": m.LatestSwaps, "unlock": m.Unlock, "me": m.Me}
+KIND = {"quote": m.Quote, "build": m.Build, "track": m.Track, "tokens": m.TokenPage, "token": m.Token, "pools": m.PoolPage, "health": m.Health, "venues": m.Venues, "latest": m.LatestSwaps, "unlock": m.Unlock, "me": m.Me, "stats": m.Stats, "coins": m.Coins, "coin": m.CoinPage}
 
 
 def strange(x, at=""):

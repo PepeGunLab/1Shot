@@ -127,6 +127,35 @@ export interface LatestSwap { from: { symbol: string; amount: number }; to: { sy
 export interface Saved { totalNano: Amount; swaps: number; largestNano: Amount; since: number }
 export interface LatestSwaps { swaps: LatestSwap[]; updatedAt: number | null; /** null: not known now */ saved: Saved | null }
 
+/** swaps, their volume, the wallets and the coins of a stretch of time */
+export interface StatsSum { /** swaps */ n: number; /** volume, GRAM */ gram: number; wallets: number; coins: number }
+export interface StatsView {
+  /** the day of the first swap (UTC); null: there is none */ since: string | null; all: StatsSum; /** the last 30 days */ d30: StatsSum; d7: StatsSum; d1: StatsSum;
+  /** a day (UTC) → its swaps, its volume in GRAM, its wallets; a day without a swap is not there */ days: Record<string, [swaps: number, gram: number, wallets: number]>;
+  /** exchanges and launchpads, the largest volume first */ venues: [name: string, swaps: number, gram: number][];
+  /** how people trade in the bot: by hand, with snipes, limit orders, copy trading */ ways: [way: Open<'hand' | 'sniper' | 'limit' | 'copy'>, swaps: number, gram: number][];
+}
+/** how much people trade through PepeGun: all of it, PepeGun Bot alone, 1Shot on pepegun.app alone. Totals only, never a wallet or a single swap */
+export interface Stats { updatedAt: number; gramUsd: number | null; views: { all: StatsView; bot: StatsView; site: StatsView } }
+
+/** a coin with a page of its own, pepegun.app/token/{name}. Prices are US dollars for one whole coin */
+export interface CoinShort {
+  /** its name in the address of its page; it never changes */ name: string; /** '' for GRAM */ address: string; symbol: string; /** its full name, when it says more than the ticker */ title: string | null; image: string | null;
+  priceUsd: number | null; /** per cent; null: nobody knows the price of a day ago */ change24h: number | null; /** both sides of its pools */ liquidityUsd: number; fdvUsd: number | null;
+  /** traded in 24 hours, as far as it is on record */ volumeUsd: number | null; /** since when it has a page */ since: number; /** offered to search engines */ listed: boolean;
+}
+export interface Coins { updatedAt: number; /** the deepest first */ coins: CoinShort[]; gramUsd: number | null }
+/** what stands on the page of a coin */
+export interface CoinPage extends CoinShort {
+  /** what a quote is asked with: 'native' for GRAM */ raw: AssetId; decimals: number | null; /** in the smallest units */ supply: Amount | null; /** its picture, 320 by 320, JPEG */ imageLarge: string | null;
+  priceGram: number | null; gramUsd: number | null; liquidityGram: number; /** per cent, by the price in US dollars */ change: { h1: number | null; d1: number | null; d7: number | null; d30: number | null };
+  /** in 24 hours */ trades: number | null; volumeWeekUsd: number | null; /** the highest price it ever had */ ath: { usd: number; at: number } | null; /** traded since */ born: number | null;
+  /** the share of the liquidity of its main pool that nobody can take out, 0 … 1 */ burned: number | null; check: TokenCheck; flags: { mintable: boolean | null; adminRevoked: boolean | null; walletStandard: boolean | null };
+  /** how many coins have this ticker, and which of them it is by its depth */ twins: { count: number; rank: number }; imitates: Imitates; pools: { exchange: string; with: string; liquidityUsd: number }[]; poolCount: number;
+  links: { site: string | null; telegram: string | null; x: string | null }; /** what its makers say of it */ about: string | null;
+  /** first a moment (unix seconds), then the closes in US dollars: one an hour (`h`, a month), one a day (`d`, a year); empty: not on record */ chart: { h: number[]; d: number[] }; similar: CoinShort[]; updatedAt: number;
+}
+
 /** a whole amount in the smallest unit; a number is refused on purpose: 0.1 + 0.2 is not 0.3 */
 export type AmountLike = string | bigint;
 export interface QuoteParams {

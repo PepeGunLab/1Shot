@@ -13,7 +13,7 @@ import types
 import typing
 from dataclasses import dataclass, field
 from functools import lru_cache
-from typing import Any, Optional, TypeVar, Union
+from typing import Any, ClassVar, Optional, TypeVar, Union
 
 T = TypeVar("T")
 _UNIONS = (Union, getattr(types, "UnionType", Union))  # (Python 3.9 knows only the first)
@@ -45,6 +45,9 @@ def _value(hint: Any, v: Any) -> Any:
     elif hint is float:
         if isinstance(v, (int, float)) and not isinstance(v, bool):
             return float(v)
+    elif origin is dict and typing.get_args(hint)[1] is not Any:
+        if isinstance(v, dict):
+            return {k: _value(typing.get_args(hint)[1], x) for k, x in v.items()}
     elif isinstance(hint, type) and dataclasses.is_dataclass(hint):
         return from_wire(hint, v)
     elif isinstance(v, origin or hint):
@@ -54,6 +57,8 @@ def _value(hint: Any, v: Any) -> Any:
 
 def from_wire(cls: "type[T]", j: Any) -> T:
     """an answer → its dataclass; what is missing and has no default, and what is not what it has to be, raises a ValueError that names it"""
+    if isinstance(j, list) and getattr(cls, "_ROW", False):  # (a line of a table comes as a bare list)
+        j = dict(zip((wire for _, wire, _, _ in _shape(cls)), j))
     if not isinstance(j, dict):
         raise ValueError(f"{cls.__name__} is no object")
     kw: dict[str, Any] = {}
@@ -501,6 +506,219 @@ class LatestSwaps:
     updated_at: Optional[int] = None
     #: None: not known now
     saved: Optional[Saved] = None
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class StatsSum:
+    """swaps, their volume, the wallets and the coins of a stretch of time"""
+
+    swaps: int = field(metadata={"wire": "n"})
+    #: volume, GRAM
+    gram: float
+    wallets: int
+    coins: int
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class StatsDay:
+    _ROW: ClassVar[bool] = True
+    swaps: int
+    #: volume, GRAM
+    gram: float
+    wallets: int
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class StatsLine:
+    """an exchange, a launchpad, or a way of trading"""
+
+    _ROW: ClassVar[bool] = True
+    name: str
+    swaps: int
+    #: volume, GRAM
+    gram: float
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class StatsView:
+    all: StatsSum
+    #: the last 30 days, the last 7, the last one
+    d30: StatsSum
+    d7: StatsSum
+    d1: StatsSum
+    #: a day (UTC, ``2026-12-25``) and what was traded on it; a day without a swap is not there
+    days: dict[str, StatsDay]
+    #: exchanges and launchpads, the largest volume first
+    venues: list[StatsLine]
+    #: how people trade in the bot: ``hand`` · ``sniper`` · ``limit`` · ``copy``
+    ways: list[StatsLine]
+    #: the day of the first swap (UTC); None: there is none
+    since: Optional[str] = None
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class StatsViews:
+    #: everything together
+    all: StatsView
+    #: PepeGun Bot alone
+    bot: StatsView
+    #: 1Shot on pepegun.app alone
+    site: StatsView
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class Stats:
+    """how much people trade through PepeGun. Totals only, never a wallet or a single swap"""
+
+    updated_at: int
+    views: StatsViews
+    gram_usd: Optional[float] = None
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class CoinShort:
+    """a coin with a page of its own, ``pepegun.app/token/{name}``. Prices are US dollars for one whole coin"""
+
+    #: its name in the address of its page; it never changes
+    name: str
+    #: "" for GRAM
+    address: str
+    symbol: str
+    #: both sides of its pools
+    liquidity_usd: int
+    #: since when it has a page
+    since: int
+    #: offered to search engines
+    listed: bool
+    #: its full name, when it says more than the ticker
+    title: Optional[str] = None
+    image: Optional[str] = None
+    price_usd: Optional[float] = None
+    #: per cent in 24 hours; None: nobody knows the price of a day ago
+    change24h: Optional[float] = None
+    fdv_usd: Optional[int] = None
+    #: traded in 24 hours, as far as it is on record
+    volume_usd: Optional[int] = None
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class Coins:
+    updated_at: int
+    #: the deepest first
+    coins: list[CoinShort]
+    gram_usd: Optional[float] = None
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class CoinChange:
+    """per cent, by the price in US dollars: an hour, a day, a week, a month"""
+
+    h1: Optional[float] = None
+    d1: Optional[float] = None
+    d7: Optional[float] = None
+    d30: Optional[float] = None
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class CoinHighest:
+    usd: float
+    at: int
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class CoinTwins:
+    """how many coins have this ticker, and which of them it is by its depth"""
+
+    count: int
+    rank: int
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class CoinPool:
+    exchange: str
+    with_: str
+    liquidity_usd: int
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class CoinLinks:
+    site: Optional[str] = None
+    telegram: Optional[str] = None
+    x: Optional[str] = None
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class CoinChart:
+    """first a moment (unix seconds), then the closes in US dollars: one an hour (``h``, a month), one a day (``d``, a year); empty: not on record"""
+
+    h: list[float]
+    d: list[float]
+    raw: dict[str, Any] = _raw()
+
+
+@dataclass(frozen=True)
+class CoinPage:
+    """what stands on the page of a coin: ``pepegun.app/token/{name}``"""
+
+    name: str
+    #: "" for GRAM
+    address: str
+    #: what a quote is asked with: ``native`` for GRAM
+    contract: str = field(metadata={"wire": "raw"})
+    symbol: str
+    liquidity_usd: int
+    liquidity_gram: int
+    since: int
+    listed: bool
+    change: CoinChange
+    check: TokenCheck
+    twins: CoinTwins
+    pools: list[CoinPool]
+    pool_count: int
+    links: CoinLinks
+    chart: CoinChart
+    similar: list[CoinShort]
+    updated_at: int
+    title: Optional[str] = None
+    image: Optional[str] = None
+    #: its picture, 320 by 320, JPEG
+    image_large: Optional[str] = None
+    decimals: Optional[int] = None
+    #: in the smallest units
+    supply: Optional[int] = None
+    price_usd: Optional[float] = None
+    price_gram: Optional[float] = None
+    gram_usd: Optional[float] = None
+    change24h: Optional[float] = None
+    fdv_usd: Optional[int] = None
+    volume_usd: Optional[int] = None
+    volume_week_usd: Optional[int] = None
+    #: in 24 hours, as far as they are on record
+    trades: Optional[int] = None
+    #: the highest price it ever had
+    ath: Optional[CoinHighest] = None
+    #: traded since
+    born: Optional[int] = None
+    #: the share of the liquidity of its main pool that nobody can take out, 0 … 1
+    burned: Optional[float] = None
+    imitates: Optional[Imitates] = None
+    flags: dict[str, Any] = field(default_factory=dict)
+    #: what its makers say of it
+    about: Optional[str] = None
     raw: dict[str, Any] = _raw()
 
 

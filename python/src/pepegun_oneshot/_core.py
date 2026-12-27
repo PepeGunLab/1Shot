@@ -15,10 +15,10 @@ from ._flow import Answer, Beside, Call, Flow, GivenAsync, Http, Sleep
 from ._line import Line, Room
 from .errors import OneShotError
 from ._fit import signable, unsound
-from .models import Build, Health, LatestSwaps, Me, PoolPage, Quote, Received, SwapResult, Token, TokenCheck, TokenPage, Track, Unlock, Venues, from_wire, track_of
+from .models import Build, CoinPage, Coins, Health, LatestSwaps, Me, PoolPage, Quote, Received, Stats, SwapResult, Token, TokenCheck, TokenPage, Track, Unlock, Venues, from_wire, track_of
 from .units import GRAM, GRAM_DECIMALS, amount_text, asset_of, name_of, parse_units, ticker_of, word_of
 
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 BASE_URL = "https://api.pepegun.app"
 
 
@@ -50,7 +50,7 @@ class ResponseInfo:
 
 
 def _pattern(path: str) -> str:
-    return re.sub(r"^(/v1/(?:tokens|wallets)/)[^/]+", r"\1{address}", path.partition("?")[0])
+    return re.sub(r"^(/v1/coins/)[^/]+", r"\1{name}", re.sub(r"^(/v1/(?:tokens|wallets)/)[^/]+", r"\1{address}", path.partition("?")[0]))
 
 
 def _query(**p: Any) -> str:
@@ -122,7 +122,9 @@ def further(q: Quote, before: Quote) -> bool:
 
 #: what the service counts together: the latest swaps are its catalog's; quotes, tables and builds are worked on in the same few places, its small questions in others
 _CLASS = {"latest": "catalog"}
-_ROOM = {"quote": "plans", "venues": "plans", "build": "plans", "health": "health"}
+_ROOM = {"quote": "plans", "venues": "plans", "build": "plans", "health": "health", "stats": "stats", "coins": "coins"}
+#: open to everybody: asked without the key, and counted by the address they come from
+_OPEN = {"health", "stats", "coins"}
 
 
 def _unlike(q: Quote, from_: str, to: str, amount: int, slippage_bps: Optional[int], wallet: Optional[str]) -> str:
@@ -237,7 +239,7 @@ class Core:
     # ── one request ──
     def ask(self, kind: str, method: str, path: str, body: "Optional[dict[str, Any]]" = None) -> Flow:
         headers = {"accept": "application/json", "user-agent": f"pepegun-1shot-python/{VERSION}"}
-        if self._key and kind != "health":
+        if self._key and kind not in _OPEN:
             headers["authorization"] = f"Bearer {self._key}"
         if body is not None:
             headers["content-type"] = "application/json"
@@ -450,6 +452,17 @@ class Core:
 
     def latest_swaps(self) -> Flow:
         return self._read(LatestSwaps, "latest", "GET", "/v1/swaps/latest")
+
+    def stats(self) -> Flow:
+        return self._read(Stats, "stats", "GET", "/v1/stats")
+
+    def coins(self) -> Flow:
+        return self._read(Coins, "coins", "GET", "/v1/coins")
+
+    def coin(self, name: str) -> Flow:
+        if not isinstance(name, str) or not name.strip():
+            raise OneShotError("invalid_request", "which coin? Its name on pepegun.app, or its address", details={"field": "name"})
+        return self._read(CoinPage, "coins", "GET", f"/v1/coins/{_url(name.strip(), safe='')}")
 
     def decimals(self, asset: str) -> Flow:
         if asset_of(asset) == GRAM:

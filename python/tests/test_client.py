@@ -160,6 +160,26 @@ class TestClient(Both):
         self.assertEqual((19, "quote", "r_9", "/v1/wallets/{address}/balances"), (shot.limits["quote"].remaining, seen[3].kind, seen[3].request_id, seen[9].path))
         self.assertNotIn(ME[2:20], repr(seen))  # (longer than what the digits of a time can show by chance)
 
+    def test_what_is_open_to_everybody(self):
+        at = ROOT.parent / "fixtures" / "answers.json"
+        if not at.exists():
+            self.skipTest("fixtures/answers.json is not here")
+        answers, seen = json.loads(at.read_text("utf-8")), []
+        s = Server(lambda a, _n: (200, answers[{"/v1/stats": "stats", "/v1/coins": "coins"}.get(a[1], "coin")]["answer"], {"RateLimit-Limit": "10", "RateLimit-Remaining": "9", "RateLimit-Reset": "1"}))
+        shot = self.shot(s, api_key=KEY, on_response=seen.append)
+        stats, coins, coin = self.do(shot.stats()), self.do(shot.coins()), self.do(shot.coin(" jury "))
+        self.assertEqual([("GET", "/v1/stats"), ("GET", "/v1/coins"), ("GET", "/v1/coins/jury")], [a[:2] for a in s.asked])
+        self.assertTrue(all("authorization" not in a[4] for a in s.asked))
+        self.assertEqual([("stats", "/v1/stats"), ("coins", "/v1/coins"), ("coins", "/v1/coins/{name}")], [(r.kind, r.path) for r in seen])
+        day, venues = next(iter(stats.views.all.days.values())), stats.views.all.venues
+        self.assertTrue(stats.views.bot.all.swaps > 0 and day.swaps > 0 and day.wallets > 0 and venues[0].name and venues[0].gram >= venues[1].gram)
+        self.assertEqual(("gram", ""), (coins.coins[0].name, coins.coins[0].address))
+        self.assertEqual(("JURY", 9, "ok", 2 * 10**15), (coin.symbol, coin.decimals, coin.check.verdict, coin.supply))
+        self.assertTrue(coin.contract.startswith("-1:") and coin.pools[0].with_ and coin.chart.h[0] > 1_700_000_000 and coin.similar[0].name)
+        self.assertEqual("invalid_request", self.fails(lambda: shot.coin(" ")).code)
+        for ask, bad in ((lambda o: o.stats(), {"views": {}}), (lambda o: o.coins(), {"updatedAt": 1, "coins": [{"symbol": "X"}]}), (lambda o: o.coin("x"), {"name": "x"})):
+            self.assertEqual("bad_response", self.fails(lambda ask=ask, bad=bad: ask(self.shot(Server(lambda *_: bad)))).code)
+
     def test_the_key_is_in_no_text(self):
         shot = self.shot(Server(lambda *_: OSError("x")), api_key=KEY, retries=0)
         e = self.fails(lambda: shot.tokens())

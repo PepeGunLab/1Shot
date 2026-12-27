@@ -10,7 +10,7 @@ from typing import Any, AsyncIterator, Awaitable, Callable, Iterable, Iterator, 
 
 from ._core import BASE_URL, Core, Limits, ResponseInfo, _signed
 from ._flow import AsyncTransport, Driver, OwnWallet, Transport
-from .models import Build, Health, LatestSwaps, Me, Pool, PoolPage, Quote, SwapResult, Token, TokenPage, Track, Unlock, Venues
+from .models import Build, CoinPage, Coins, Health, LatestSwaps, Me, Pool, PoolPage, Quote, Stats, SwapResult, Token, TokenPage, Track, Unlock, Venues
 from .transports import thread_transport, urllib_transport
 
 
@@ -201,6 +201,19 @@ class OneShot:
     def latest_swaps(self) -> LatestSwaps:
         """a few of the latest swaps, rounded, without a wallet or a transaction"""
         return self._driver.run(self._core.latest_swaps())
+
+    def stats(self) -> Stats:
+        """how much people trade through PepeGun: by day, by exchange, by the way of trading (what pepegun.app/stats shows). Needs no key"""
+        return self._driver.run(self._core.stats())
+
+    def coins(self) -> Coins:
+        """every coin with a page of its own on pepegun.app, the deepest first. Needs no key"""
+        return self._driver.run(self._core.coins())
+
+    def coin(self, name: str) -> CoinPage:
+        """What stands on the page of a coin: its price, its highest, a chart, its pools, its links. By its name there (``pepegun.app/token/<name>``) or by its address; a coin without a page
+        is ``not_found``. Needs no key"""
+        return self._driver.run(self._core.coin(name))
 
     def decimals(self, asset: str) -> int:
         """how many decimals a coin has; asked once"""
@@ -398,6 +411,19 @@ class AsyncOneShot:
     async def latest_swaps(self) -> LatestSwaps:
         """a few of the latest swaps, rounded, without a wallet or a transaction"""
         return await self._driver.arun(self._core.latest_swaps())
+
+    async def stats(self) -> Stats:
+        """how much people trade through PepeGun: by day, by exchange, by the way of trading (what pepegun.app/stats shows). Needs no key"""
+        return await self._driver.arun(self._core.stats())
+
+    async def coins(self) -> Coins:
+        """every coin with a page of its own on pepegun.app, the deepest first. Needs no key"""
+        return await self._driver.arun(self._core.coins())
+
+    async def coin(self, name: str) -> CoinPage:
+        """What stands on the page of a coin: its price, its highest, a chart, its pools, its links. By its name there (``pepegun.app/token/<name>``) or by its address; a coin without a page
+        is ``not_found``. Needs no key"""
+        return await self._driver.arun(self._core.coin(name))
 
     async def decimals(self, asset: str) -> int:
         """how many decimals a coin has; asked once"""
